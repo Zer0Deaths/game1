@@ -8,13 +8,11 @@
 --   * It sees what's in front of it (Config.TENANT.sightCone), not behind.
 --     When it spots you it stops, lifts its pale face at you and screeches
 --     (Config.TENANT.noticeSeconds) before it moves: that's your warning.
---     Get out of sight in that time and it doesn't chase, it walks to where
---     it saw you. If it does chase, it sets off slowly and runs about as
---     fast as you walk on sublevel 1 (a sprint always pulls away).
---   * Out of sight it only knows where it last saw you: it walks there,
---     stands and listens, and only then follows sounds, a step behind
---     (it re-aims every Config.TENANT.rethinkSeconds). Break line of sight
---     and go quiet to lose it.
+--     Then it chases: faster than you walk, well under a sprint.
+--   * Out of sight it only knows where it last saw you (or where it hears
+--     you): it hunts there just under walking pace, re-aiming at sounds
+--     every Config.TENANT.rethinkSeconds, then stands and listens. Break
+--     line of sight and go quiet to lose it.
 --   * Hearing has a range per sound (Config.TENANT): walking carries a
 --     few studs, sprinting a couple of cells, dropped loot further.
 --   * Catching you kills you; your loot spills where you fell.
@@ -211,6 +209,8 @@ function Tenant.create(ctx: any): Tenant
 			-- It sets off slowly and builds up to a run.
 			local ramp = math.clamp((os.clock() - chaseSince) / math.max(0.01, T.chaseRampSeconds), 0, 1)
 			return T.investigateSpeed + (full - T.investigateSpeed) * ramp
+		elseif state == "investigate" and searching then
+			return T.huntSpeed -- it has only just lost you
 		elseif state == "investigate" then
 			return T.investigateSpeed
 		end
@@ -428,7 +428,7 @@ function Tenant.create(ctx: any): Tenant
 				local at = (r :: BasePart).Position
 				route = { Vector3.new(at.X, 0, at.Z) }
 			else
-				searchAt(lastSeenAt) -- you got out of sight in time: it comes to look, at a walk
+				searchAt(lastSeenAt) -- you got out of sight in time: it hunts where it saw you instead of running you down
 			end
 			return
 		end
@@ -468,11 +468,9 @@ function Tenant.create(ctx: any): Tenant
 			return
 		end
 
-		-- 4. Got there: it stands still and listens before it does anything.
-		if searching then
-			if #route > 0 then
-				return
-			end
+		-- 4. Got there: it stands still and listens for a moment. (On the
+		-- way it still hears you: a sound re-aims it, still at hunt speed.)
+		if searching and #route == 0 then
 			searching = false
 			listenUntil = now + T.listenSeconds
 			lastNoticed = now
