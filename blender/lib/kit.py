@@ -279,9 +279,11 @@ def _material(look, colour):
     return mat
 
 
-def finish(meshes, name, budget=2000):
+def finish(meshes, name, budget=2000, bake=False, bake_size=512):
     """Convert to Blender metres, export exports/<name>.fbx and its .json.
-    budget: Jason's per-prop triangle target (raise it only for big kit pieces)."""
+    budget: Jason's per-prop triangle target (raise it only for big kit pieces).
+    bake: give the prop one baked, worn texture set (organic.bake_kit), named
+    bake_<name>, which the game wears through a SurfaceAppearance."""
     roblox_export.reset_scene()
     _materials.clear()
     to_blender = Matrix(((-STUD, 0, 0, 0), (0, 0, STUD, 0), (0, STUD, 0, 0), (0, 0, 0, 1)))
@@ -292,6 +294,9 @@ def finish(meshes, name, budget=2000):
     for m in meshes:
         bmesh.ops.remove_doubles(m.bm, verts=m.bm.verts, dist=1e-5)
         bmesh.ops.triangulate(m.bm, faces=m.bm.faces)
+    if bake:
+        import organic  # noqa: E402  (only baked props need it)
+        organic.bake_kit(meshes, f"bake_{name}", size=bake_size)
     every = [v.co for m in meshes for v in m.bm.verts]
     lo_all = Vector([min(c[i] for c in every) for i in range(3)])
     hi_all = Vector([max(c[i] for c in every) for i in range(3)])
@@ -301,7 +306,8 @@ def finish(meshes, name, budget=2000):
     for m in meshes:
         bm = m.bm
         bmesh.ops.translate(bm, vec=-origin, verts=bm.verts)
-        _uv(bm)
+        if not getattr(m, "keep_uv", False):
+            _uv(bm)  # baked models (organic.py) bring their own atlas UVs
         lo = Vector([min(v.co[i] for v in bm.verts) for i in range(3)])
         hi = Vector([max(v.co[i] for v in bm.verts) for i in range(3)])
         tris = len(bm.faces)
@@ -323,7 +329,7 @@ def finish(meshes, name, budget=2000):
         obj = bpy.data.objects.new(m.name, mesh)
         bpy.context.collection.objects.link(obj)
         objects.append(obj)
-    if total > roblox_export.MAX_TRIANGLES:
+    if total > roblox_export.MAX_TRIANGLES and budget <= roblox_export.MAX_TRIANGLES:
         raise ValueError(f"{name}: {total} triangles, limit is {roblox_export.MAX_TRIANGLES}")
     if total > budget:
         raise ValueError(f"{name}: {total} triangles, over its {budget} budget")

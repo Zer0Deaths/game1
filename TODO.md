@@ -34,8 +34,9 @@ Tick them off as you go. Nothing here is urgent unless marked.
   2. Open **View > Command Bar**, paste this and press Enter:
      `require(game.ReplicatedStorage.Shared.Surfaces).install()`
   3. **File > Save** (so the materials are kept in the place).
-  4. Play. Output should say `[Surfaces] 19 of 19 PBR sets active`. The command bar also prints `[Surfaces] lighting: ...` with what it could set.
+  4. Play. Output should say `[Surfaces] 29 of 29 PBR sets active` (19 tiling sets plus 10 baked model looks). The command bar also prints `[Surfaces] lighting: ...` with what it could set.
   Do it again only after new textures are uploaded.
+- [ ] **Entity and loot visual upgrade (29 Nov):** the Tenant, the Foreman and all 8 loot items are rebuilt sculpted, with their own baked textures (`bake_*` sets in `assets/textures`). The PC session runs `build_all.py` (it bakes them, about 10 minutes) and `python tools/upload_assets.py` (no `--audio`), then commits. Then **run the command-bar install above once more and save**, so the 10 new baked looks are saved into the place. Play: Output should say `[Surfaces] 29 of 29 PBR sets active`. Until then they show with plain materials.
 - To re-upload after changing files: `python tools/upload_assets.py` (skips anything unchanged), then commit `src/shared/AssetIds.luau` and `assets/uploaded.json`.
 - Audio is moderated: a new sound can show "not approved" for a while after upload. It starts working by itself once Roblox approves it.
 
