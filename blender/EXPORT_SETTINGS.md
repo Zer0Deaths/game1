@@ -129,3 +129,24 @@ Build only some: `... --python blender\build_all.py -- door fixture`.
 Grid: one maze cell is 20 studs (5.6 m), the ceiling 11 studs (3.08 m),
 walls 1 stud thick, doorways 9 x 8.5 studs. Wall panels are one cell long;
 a `wall_post` stands on every grid point a wall touches and covers the joins.
+
+## Baked models (entities and loot, 29 Nov)
+
+The Tenant, the Foreman and the 8 loot items carry their own baked texture
+set instead of the tiling materials: `blender/lib/organic.py`.
+
+- Entities are sculpted (metaball clay, voxel high poly with displaced skin
+  or cloth detail), decimated, cut into R15 parts and baked to one 1024 atlas.
+- Loot uses `kit.finish(..., bake=True)`: the kit meshes are unwrapped into
+  one 512 atlas and a dented, worn copy (chipped paint, grime, tarnish,
+  typed paper) is baked onto them.
+- Each writes `assets/textures/bake_<model>_{colour,normal,roughness,metalness}.png`.
+  `upload_assets.py` uploads them like any set; `Surfaces.SPECS`
+  (`SHIFT_Bake_<model>`, `baked = true`) turns each into one
+  SurfaceAppearance template, installed with the same command-bar line.
+- Bakes run on the CPU (Cycles) inside `build_all.py`: about 10 minutes
+  for all ten.
+- Previews: `blender --background --python blender/tools/preview.py -- <model> [--torch] [--close]`
+  renders `blender/exports/<model>_preview.png` from the exported FBX.
+- In the cloud the same scripts run under the `bpy` 5.3 wheel
+  (`pip install bpy==5.3.0`, Python 3.13): `python blender/scripts/tenant.py`.

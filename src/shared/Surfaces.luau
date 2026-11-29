@@ -28,6 +28,7 @@ export type Spec = {
 	fallback: string, -- what to use until it's uploaded
 	studs: number, -- studs per texture tile
 	tint: boolean, -- true: neutral texture, the part's Color tints it; false: the texture has its own colour
+	baked: boolean?, -- one model's own baked atlas (blender/lib/organic.py): a SurfaceAppearance only, no MaterialVariant
 }
 
 Surfaces.SPECS = {
@@ -50,6 +51,18 @@ Surfaces.SPECS = {
 	SHIFT_SuitFabric = { set = "suit_fabric", base = "Fabric", fallback = "Fabric", studs = 3, tint = true },
 	SHIFT_TenantSkin = { set = "tenant_skin", base = "Rubber", fallback = "Rubber", studs = 3, tint = false },
 	SHIFT_TenantCoat = { set = "tenant_coat", base = "Fabric", fallback = "Fabric", studs = 4, tint = false },
+	-- Baked per-model sets (the entities and the loot): each model's meshes
+	-- share one UV atlas, worn through one SurfaceAppearance.
+	SHIFT_Bake_tenant = { set = "bake_tenant", base = "Rubber", fallback = "Rubber", studs = 1, tint = false, baked = true },
+	SHIFT_Bake_foreman = { set = "bake_foreman", base = "Fabric", fallback = "Fabric", studs = 1, tint = false, baked = true },
+	SHIFT_Bake_item_pager = { set = "bake_item_pager", base = "Plastic", fallback = "Plastic", studs = 1, tint = false, baked = true },
+	SHIFT_Bake_item_stapler = { set = "bake_item_stapler", base = "CorrodedMetal", fallback = "CorrodedMetal", studs = 1, tint = false, baked = true },
+	SHIFT_Bake_item_reel = { set = "bake_item_reel", base = "Metal", fallback = "Metal", studs = 1, tint = false, baked = true },
+	SHIFT_Bake_item_phone = { set = "bake_item_phone", base = "Plastic", fallback = "Plastic", studs = 1, tint = false, baked = true },
+	SHIFT_Bake_item_fan = { set = "bake_item_fan", base = "Metal", fallback = "Metal", studs = 1, tint = false, baked = true },
+	SHIFT_Bake_item_cashbox = { set = "bake_item_cashbox", base = "Metal", fallback = "Metal", studs = 1, tint = false, baked = true },
+	SHIFT_Bake_item_typewriter = { set = "bake_item_typewriter", base = "Metal", fallback = "Metal", studs = 1, tint = false, baked = true },
+	SHIFT_Bake_item_idol = { set = "bake_item_idol", base = "Foil", fallback = "Foil", studs = 1, tint = false, baked = true },
 } :: { [string]: Spec }
 
 -- Built-in material -> the variant that dresses it (Surfaces.auto).
@@ -246,6 +259,28 @@ local function install(): (number, number)
 		if not ids then
 			continue
 		end
+		if spec.baked then
+			-- A model's own atlas: only a SurfaceAppearance (a tiling
+			-- MaterialVariant would be meaningless).
+			local sa = templates:FindFirstChild(name)
+			local had = sa ~= nil and sa:IsA("SurfaceAppearance") and hasMaps(sa)
+			if not (sa and sa:IsA("SurfaceAppearance")) then
+				sa = Instance.new("SurfaceAppearance")
+				sa.Name = name
+			end
+			if setMaps(sa :: SurfaceAppearance, ids) then
+				(sa :: SurfaceAppearance).Parent = templates
+				made += 1
+			elseif had then
+				made += 1 -- installed earlier from the command bar
+			else
+				blocked += 1
+				if (sa :: SurfaceAppearance).Parent == nil then
+					sa:Destroy()
+				end
+			end
+			continue
+		end
 		local v = MaterialService:FindFirstChild(name)
 		local existing = v ~= nil and v:IsA("MaterialVariant") and hasMaps(v)
 		if not (v and v:IsA("MaterialVariant")) then
@@ -315,9 +350,15 @@ end
 -- Re-check which variants exist (after install, or after they replicate).
 function Surfaces.refresh()
 	local MaterialService = game:GetService("MaterialService")
-	for name in Surfaces.SPECS do
-		local v = MaterialService:FindFirstChild(name)
-		available[name] = v ~= nil and v:IsA("MaterialVariant") and hasMaps(v)
+	local templates = ReplicatedStorage:FindFirstChild("SHIFT_Surfaces")
+	for name, spec in Surfaces.SPECS do
+		if spec.baked then
+			local sa = templates and templates:FindFirstChild(name)
+			available[name] = sa ~= nil and sa:IsA("SurfaceAppearance") and hasMaps(sa)
+		else
+			local v = MaterialService:FindFirstChild(name)
+			available[name] = v ~= nil and v:IsA("MaterialVariant") and hasMaps(v)
+		end
 	end
 end
 
@@ -524,7 +565,7 @@ function Surfaces.init()
 		local ok, made, blocked = pcall(Surfaces.install)
 		if not ok then
 			warn(`[Surfaces] install failed ({made}); using built-in materials`)
-		elseif (blocked :: number) > 0 and ready == 0 then
+		elseif (blocked :: number) > 0 then
 			warn(`[Surfaces] {total} PBR sets are uploaded but not installed in this place yet (using flat texture fallback). ONE TIME for full PBR: stop the game, paste this in View > Command Bar, press Enter, wait for "[Surfaces] DONE", then File > Save:  {COMMAND}`)
 		else
 			print(`[Surfaces] {made} of {count} PBR sets active`)
