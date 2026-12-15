@@ -773,6 +773,10 @@ local function makeDummy(name: string, at: Vector3, facing: Vector3): Model
 		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None -- no name clutter over the effect
 	end
 	-- Light grey dummies so they read against the dark floor and the gold.
+	local bodyColors = m:FindFirstChildOfClass("BodyColors")
+	if bodyColors then
+		bodyColors:Destroy()
+	end
 	for _, d in m:GetDescendants() do
 		if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" then
 			d.Color = if name == "DemoMage" then Color3.fromRGB(40, 70, 160) else Color3.fromRGB(150, 150, 155)
