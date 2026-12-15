@@ -1,0 +1,1100 @@
+<roblox version="4">
+  <Item class="Lighting" referent="0">
+    <Properties>
+      <string name="Name">Lighting</string>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="1">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="2">
+      <Properties>
+        <string name="Name">Shared</string>
+      </Properties>
+      <Item class="ModuleScript" referent="3">
+        <Properties>
+          <string name="Name">GlyphOrbConfig</string>
+          <string name="Source"><![CDATA[--!strict
+-- GlyphOrbConfig: the Glyph Orb's GAMEPLAY numbers. ASCENSION DEMO ONLY.
+--
+-- The design doc names the Mage's Skill as "Glyph Orb: lobbed area blast,
+-- element follows the tower (sun fire in Egypt)". No fighter code exists
+-- yet, so every number below is a PLACEHOLDER for this sandbox, picked to
+-- sit inside the doc's rule that telegraphs last 0.6 to 1.0 seconds.
+--
+-- The VFX never owns these. GlyphOrbVfx reads RADIUS and WINDUP from here
+-- so the ring you see is always the hitbox the server checks. When the real
+-- ability exists, point GlyphOrbVfx at its config instead and delete this.
+
+local GlyphOrbConfig = {
+	RADIUS = 8, -- studs: hitbox radius on the ground (flat cylinder)
+	HIT_HEIGHT = 6, -- studs above/below the impact point that still count
+	WINDUP = 0.75, -- seconds from cast to impact (orb flight = warning time)
+	RANGE = 40, -- studs: furthest you can lob it
+	COOLDOWN = 0.4, -- seconds (sandbox only; short so you can spam replays)
+	DAMAGE = 20, -- sandbox dummies only
+	ARC_HEIGHT = 7, -- studs: apex of the lob above the straight line
+}
+
+-- The hit test the demo server runs. A target is hit when its
+-- HumanoidRootPart's flat (XZ) distance to the impact point is <= RADIUS.
+-- That is deliberately the SAME circle the rim's outer edge is drawn on.
+function GlyphOrbConfig.isHit(impact: Vector3, root: Vector3): boolean
+	local flat = Vector3.new(root.X - impact.X, 0, root.Z - impact.Z).Magnitude
+	return flat <= GlyphOrbConfig.RADIUS and math.abs(root.Y - impact.Y) <= GlyphOrbConfig.HIT_HEIGHT
+end
+
+return GlyphOrbConfig
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="4">
+        <Properties>
+          <string name="Name">GlyphOrbLayers</string>
+          <string name="Source"><![CDATA[--!strict
+-- GlyphOrbLayers: every EDITABLE look setting for the Glyph Orb VFX.
+-- ASCENSION DEMO ONLY (Egyptian sun-disc motif is demo, not canon).
+--
+-- Textures are white on transparent; all colour is set here. Tweak a tint,
+-- alpha or timing, press Play again. Nothing here changes gameplay: the
+-- hitbox radius and windup come from GlyphOrbConfig.
+--
+-- TEXTURE IDS. Out of the box these point at Studio's local content folder
+-- (rbxasset://textures/ascension/...) so the sandbox works with NOTHING
+-- uploaded. See docs/SETUP.md for where to copy the PNGs. When you do
+-- import them for real (Asset Manager > Import), paste each id over the
+-- matching line as "rbxassetid://123..." and nothing else changes.
+
+local DIR = "rbxasset://textures/ascension/"
+
+local GlyphOrbLayers = {}
+
+GlyphOrbLayers.TEXTURES = {
+	shape = DIR .. "glyphorb_shape.png", -- impact silhouette: sun disc + ray "palms"
+	core = DIR .. "glyphorb_core.png", -- bright centre
+	rim = DIR .. "glyphorb_rim.png", -- thin ring, outer edge = hitbox edge
+	glow = DIR .. "glyphorb_glow.png", -- soft radial glow (also orb + dust puff)
+	warnRing = DIR .. "glyphorb_warn_ring.png", -- wind-up glyph band, outer edge = hitbox edge
+	warnFill = DIR .. "glyphorb_warn_fill.png", -- wind-up timer disc, grows 0 -> hitbox
+	spark = DIR .. "glyphorb_spark.png",
+	trail = DIR .. "glyphorb_trail.png",
+	shaft = DIR .. "glyphorb_shaft.png",
+}
+
+-- Optional sounds. Readability never depends on them. These two ship with
+-- Studio (no upload); swap for licensed CC0 uploads later.
+GlyphOrbLayers.SOUNDS = {
+	windup = "rbxasset://sounds/electronicpingshort.wav",
+	impact = "rbxasset://sounds/collide.wav",
+	windupVolume = 0.35,
+	impactVolume = 0.6,
+}
+
+-- Canvas contract with tools/make_glyph_orb_layers.py: 512 px canvas,
+-- 16 px padding, so radius 240 px is the hitbox edge. The ground part is
+-- scaled by this so 240 px lands exactly on RADIUS studs.
+GlyphOrbLayers.CANVAS_TO_HITBOX = 256 / 240
+
+-- Egypt tower identity: sandstone, lapis blue, gold.
+local GOLD = Color3.fromRGB(255, 196, 64)
+local HOT = Color3.fromRGB(255, 244, 214)
+local LAPIS = Color3.fromRGB(46, 92, 220)
+local SAND = Color3.fromRGB(214, 178, 120)
+local EMBER = Color3.fromRGB(255, 170, 40) -- saturated core: a pale core blooms to white
+
+-- One entry per layer. alpha = 1 - ImageTransparency at full strength.
+-- tier: which quality keeps it. "core" layers survive Low; "decor" is cut
+-- first. "silhouette" is the before/after preview: shape + warning only.
+export type Layer = {
+	tint: Color3,
+	alpha: number,
+	tier: "warning" | "core" | "decor",
+	zIndex: number?,
+}
+
+GlyphOrbLayers.WIND_UP = {
+	-- Lapis under-ring at full size, gold ring at 97% on top: the lapis
+	-- shows as a dark outer edge that keeps gold readable on bright sand,
+	-- and that outer edge is exactly the hitbox (nothing drawn past it).
+	underRing = { tint = LAPIS, alpha = 0.9, tier = "warning", zIndex = 1 } :: Layer,
+	fill = { tint = GOLD, alpha = 0.32, tier = "warning", zIndex = 2 } :: Layer,
+	ring = { tint = GOLD, alpha = 1.0, tier = "warning", zIndex = 3 } :: Layer,
+	ringScale = 0.97,
+	lastCallTint = HOT, -- ring flips to near-white for the final beat
+}
+
+GlyphOrbLayers.IMPACT = {
+	glow = { tint = GOLD, alpha = 0.55, tier = "decor", zIndex = 1 } :: Layer,
+	shape = { tint = GOLD, alpha = 1.0, tier = "warning", zIndex = 2 } :: Layer,
+	rim = { tint = HOT, alpha = 1.0, tier = "core", zIndex = 3 } :: Layer,
+	core = { tint = EMBER, alpha = 1.0, tier = "core", zIndex = 4 } :: Layer,
+}
+
+GlyphOrbLayers.ORB = {
+	color = GOLD, -- the neon ball itself (kept on Low)
+	size = 1.6, -- studs
+	glowTint = GOLD, -- decor
+	glowSize = 2.2, -- ParticleEmitter Size draws about 2x wide in Studio
+	castPuff = 2.4, -- decor: a glow at the hand on release, so the orb comes out of something
+	trailTint = GOLD, -- decor
+	trailWidth = 0.9,
+	trailLifetime = 0.18,
+}
+
+GlyphOrbLayers.PARTICLES = {
+	sparks = { tint = GOLD, count = 22, speed = NumberRange.new(14, 26), lifetime = NumberRange.new(0.18, 0.32), size = 0.35 },
+	dust = { tint = SAND, count = 14, lifetime = NumberRange.new(0.3, 0.45), size = 1.6, alpha = 0.55 },
+	shaft = { tint = GOLD, height = 22, width = 5, alpha = 0.7, scroll = 2 },
+}
+
+-- Cue timings, seconds. t = 0 is the cast; IMPACT = GlyphOrbConfig.WINDUP.
+GlyphOrbLayers.TIMING = {
+	ringIn = 0.08, -- warning ring fades in (it appears on the cast frame)
+	ringSpin = 30, -- degrees per second: motion catches the eye at range
+	lastCall = 0.15, -- seconds before impact: ring flips to HOT
+	stampIn = 0.06, -- impact shape grows from a point (0.2) to exactly the hitbox (1.0)
+	stampFrom = 0.2,
+	fadeSpin = 25, -- degrees the stamp turns while it fades (nothing holds still)
+	shapeHold = 0.08, -- shape holds full before fading
+	fade = 0.3, -- shape/rim/core fade out
+	glowFade = 0.18, -- glow goes first
+	shaftLife = 0.22,
+	cleanup = 0.6, -- everything destroyed this long after impact
+}
+
+return GlyphOrbLayers
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="5">
+        <Properties>
+          <string name="Name">GlyphOrbVfx</string>
+          <string name="Source"><![CDATA[--!strict
+-- GlyphOrbVfx: client-side playback of the Glyph Orb. ASCENSION DEMO ONLY.
+--
+-- Purely visual. It never decides a hit, moves a camera or touches input.
+-- The server sends one "windup" cue (origin, target, castAt, impactAt in
+-- server time) and later one "impact" cue with who was hit. Everything
+-- here is a function of serverTime - castAt, so every client sees the same
+-- frame at the same moment and the impact lands on the server's impact.
+--
+-- Sequence (t = 0 cast, T = GlyphOrbConfig.WINDUP):
+--   0      warning appears at the target AT FULL HITBOX SIZE: lapis+gold
+--          glyph ring. A gold timer disc grows from the centre and touches
+--          the ring at T. The orb leaves the caster on an arc.
+--   T-0.15 last call: ring flips near-white.
+--   T      impact: sun-disc stamp at exactly the hitbox, rim on the edge,
+--          hot core, (full only) glow, sun shaft, sparks, sand dust.
+--   T+0.4  stamp gone; T+0.6 every instance destroyed.
+--
+-- Quality tiers (cut decorative layers first, never the warning):
+--   full        everything
+--   low         drops glow, orb glow, trail, shaft, sparks, dust
+--   silhouette  preview only: warning + impact SHAPE, no glow/rim/core/fx
+--               (the "before" in the before/after comparison)
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserGameSettings = UserSettings():GetService("UserGameSettings")
+
+local GlyphOrbConfig = require(script.Parent:WaitForChild("GlyphOrbConfig"))
+local L = require(script.Parent:WaitForChild("GlyphOrbLayers"))
+
+export type Quality = "full" | "low" | "silhouette"
+export type Cue = {
+	id: number,
+	origin: Vector3,
+	target: Vector3,
+	castAt: number,
+	impactAt: number,
+}
+
+local GlyphOrbVfx = {}
+
+local override: Quality? = nil
+local active: { [number]: any } = {}
+
+local function now(): number
+	return workspace:GetServerTimeNow()
+end
+
+function GlyphOrbVfx.setQuality(q: Quality?)
+	override = q
+end
+
+-- Low when the player's graphics slider is 1-3 (of 10). Automatic gives no
+-- readable level, so it counts as full; the preview's keys 1/2/3 override.
+function GlyphOrbVfx.getQuality(): Quality
+	if override then
+		return override
+	end
+	local level = UserGameSettings.SavedQualityLevel
+	if level ~= Enum.SavedQualitySetting.Automatic and level.Value <= 3 then
+		return "low"
+	end
+	return "full"
+end
+
+local function keeps(quality: Quality, tier: string): boolean
+	if quality == "full" then
+		return true
+	elseif quality == "low" then
+		return tier ~= "decor"
+	end
+	return tier == "warning"
+end
+
+local function folder(): Folder
+	local f = workspace:FindFirstChild("GlyphOrbVfx")
+	if not f then
+		f = Instance.new("Folder")
+		f.Name = "GlyphOrbVfx"
+		f.Parent = workspace
+	end
+	return f :: Folder
+end
+
+-- A flat, invisible part lying on the ground, sized so the textures' 240 px
+-- radius lands on RADIUS studs, with an unlit SurfaceGui on top.
+local function groundPart(name: string, at: Vector3, brightness: number, zOffset: number): (BasePart, SurfaceGui)
+	local diameter = 2 * GlyphOrbConfig.RADIUS * L.CANVAS_TO_HITBOX
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Transparency = 1
+	p.Size = Vector3.new(diameter, 0.05, diameter)
+	p.CFrame = CFrame.new(at + Vector3.new(0, 0.06 + zOffset * 0.01, 0))
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Top
+	gui.LightInfluence = 0 -- unlit: reads the same in a dark temple
+	gui.Brightness = brightness
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
+	gui.CanvasSize = Vector2.new(512, 512)
+	gui.ZOffset = zOffset
+	gui.ClipsDescendants = false
+	gui.Adornee = p
+	gui.Parent = p
+	p.Parent = folder()
+	return p, gui
+end
+
+local function image(gui: SurfaceGui, name: string, texture: string, layer: L.Layer): ImageLabel
+	local img = Instance.new("ImageLabel")
+	img.Name = name
+	img.BackgroundTransparency = 1
+	img.Image = texture
+	img.ImageColor3 = layer.tint
+	img.ImageTransparency = 1
+	img.AnchorPoint = Vector2.new(0.5, 0.5)
+	img.Position = UDim2.fromScale(0.5, 0.5)
+	img.Size = UDim2.fromScale(1, 1)
+	img.ZIndex = layer.zIndex or 1
+	img.Parent = gui
+	return img
+end
+
+local function sound(parent: Instance, id: string, volume: number)
+	if id == "" then
+		return
+	end
+	local s = Instance.new("Sound")
+	s.SoundId = id
+	s.Volume = volume
+	s.RollOffMinDistance = 10
+	s.RollOffMaxDistance = 120
+	s.Parent = parent
+	s:Play()
+end
+
+local function emitter(parent: Attachment, texture: string): ParticleEmitter
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = texture
+	e.Enabled = false
+	e.LightEmission = 1
+	e.LightInfluence = 0
+	e.Parent = parent
+	return e
+end
+
+local function smooth(x: number): number
+	x = math.clamp(x, 0, 1)
+	return x * x * (3 - 2 * x)
+end
+
+-- Where the orb is at fraction a (0..1) of its flight.
+local function arc(origin: Vector3, target: Vector3, a: number): Vector3
+	return origin:Lerp(target, a) + Vector3.new(0, 4 * GlyphOrbConfig.ARC_HEIGHT * a * (1 - a), 0)
+end
+
+function GlyphOrbVfx.play(cue: Cue)
+	local quality = GlyphOrbVfx.getQuality()
+	local T = cue.impactAt - cue.castAt
+	local W = L.WIND_UP
+
+	-- Wind-up ground layers.
+	local warnPart, warnGui = groundPart("GlyphOrbWarn", cue.target, 1, 1)
+	local under = image(warnGui, "UnderRing", L.TEXTURES.warnRing, W.underRing)
+	local fill = image(warnGui, "Fill", L.TEXTURES.warnFill, W.fill)
+	local ring = image(warnGui, "Ring", L.TEXTURES.warnRing, W.ring)
+	ring.Size = UDim2.fromScale(W.ringScale, W.ringScale)
+	fill.Size = UDim2.fromScale(0, 0)
+	sound(warnPart, L.SOUNDS.windup, L.SOUNDS.windupVolume)
+
+	-- The orb.
+	local orb = Instance.new("Part")
+	orb.Name = "GlyphOrb"
+	orb.Shape = Enum.PartType.Ball
+	orb.Material = Enum.Material.Neon
+	orb.Color = L.ORB.color
+	orb.Size = Vector3.one * L.ORB.size
+	orb.Anchored = true
+	orb.CanCollide = false
+	orb.CanQuery = false
+	orb.CanTouch = false
+	orb.CastShadow = false
+	orb.CFrame = CFrame.new(cue.origin)
+	if keeps(quality, "decor") then
+		local a0 = Instance.new("Attachment")
+		a0.Position = Vector3.new(0, L.ORB.trailWidth / 2, 0)
+		a0.Parent = orb
+		local a1 = Instance.new("Attachment")
+		a1.Position = Vector3.new(0, -L.ORB.trailWidth / 2, 0)
+		a1.Parent = orb
+		local trail = Instance.new("Trail")
+		trail.Attachment0 = a0
+		trail.Attachment1 = a1
+		trail.Texture = L.TEXTURES.trail
+		trail.Color = ColorSequence.new(L.ORB.trailTint)
+		trail.LightEmission = 1
+		trail.LightInfluence = 0
+		trail.FaceCamera = true
+		trail.Lifetime = L.ORB.trailLifetime
+		trail.Transparency = NumberSequence.new(0.1, 1)
+		trail.Parent = orb
+		local g = emitter(a0, L.TEXTURES.glow)
+		g.Color = ColorSequence.new(L.ORB.glowTint)
+		g.Size = NumberSequence.new(L.ORB.glowSize, L.ORB.glowSize * 0.6)
+		g.Transparency = NumberSequence.new(0.35, 1)
+		g.Lifetime = NumberRange.new(0.12)
+		g.Rate = 40
+		g.Speed = NumberRange.new(0)
+		g.LockedToPart = true
+		g.Enabled = true
+	end
+	orb.Parent = folder()
+
+	-- Decor: a brief glow at the hand, so the orb comes out of something.
+	if keeps(quality, "decor") then
+		local holder = Instance.new("Part")
+		holder.Name = "GlyphOrbCast"
+		holder.Anchored = true
+		holder.CanCollide = false
+		holder.CanQuery = false
+		holder.CanTouch = false
+		holder.Transparency = 1
+		holder.Size = Vector3.one * 0.2
+		holder.CFrame = CFrame.new(cue.origin)
+		local at = Instance.new("Attachment")
+		at.Parent = holder
+		local puff = emitter(at, L.TEXTURES.glow)
+		puff.Color = ColorSequence.new(L.ORB.glowTint)
+		puff.Size = NumberSequence.new(L.ORB.castPuff * 0.2, L.ORB.castPuff)
+		puff.Transparency = NumberSequence.new(0.2, 1)
+		puff.Lifetime = NumberRange.new(0.2)
+		puff.Speed = NumberRange.new(0)
+		holder.Parent = folder()
+		puff:Emit(1)
+		task.delay(0.4, function()
+			holder:Destroy()
+		end)
+	end
+
+	local state = { impacted = false, done = false }
+	local impactParts: { Instance } = {}
+	local impactImgs: { [string]: ImageLabel } = {}
+	local impactT = 0
+
+	local function impact()
+		if state.impacted then
+			return
+		end
+		state.impacted = true
+		impactT = now() - cue.castAt
+		orb:Destroy()
+		warnPart:Destroy()
+
+		local I = L.IMPACT
+		local part, gui = groundPart("GlyphOrbImpact", cue.target, 1.6, 2)
+		table.insert(impactParts, part)
+		for _, name in { "glow", "shape", "rim", "core" } do
+			local layer: L.Layer = (I :: any)[name]
+			if keeps(quality, layer.tier) then
+				local img = image(gui, name, (L.TEXTURES :: any)[name], layer)
+				img.ImageTransparency = 1 - layer.alpha
+				impactImgs[name] = img
+			end
+		end
+		if impactImgs.shape then
+			impactImgs.shape.Size = UDim2.fromScale(L.TIMING.stampFrom, L.TIMING.stampFrom)
+		end
+		sound(part, L.SOUNDS.impact, L.SOUNDS.impactVolume)
+
+		if keeps(quality, "decor") then
+			local P = L.PARTICLES
+			local at = Instance.new("Attachment")
+			at.Parent = part
+			at.Position = Vector3.new(0, 0.1, 0)
+
+			local sparks = emitter(at, L.TEXTURES.spark)
+			sparks.Color = ColorSequence.new(P.sparks.tint)
+			sparks.Size = NumberSequence.new(P.sparks.size, 0)
+			sparks.Speed = P.sparks.speed
+			sparks.Lifetime = P.sparks.lifetime
+			sparks.SpreadAngle = Vector2.new(55, 55)
+			sparks.EmissionDirection = Enum.NormalId.Top
+			sparks.Drag = 7
+			sparks.Acceleration = Vector3.new(0, -30, 0)
+			sparks:Emit(P.sparks.count)
+
+			-- Dust puffs placed around the inside of the edge, one at a time,
+			-- so the ring of sand never spills past the hitbox.
+			local dust = emitter(at, L.TEXTURES.glow)
+			dust.Color = ColorSequence.new(P.dust.tint)
+			dust.LightEmission = 0
+			dust.LightInfluence = 1
+			dust.Size = NumberSequence.new(P.dust.size * 0.6, P.dust.size)
+			dust.Transparency = NumberSequence.new(1 - P.dust.alpha, 1)
+			dust.Lifetime = P.dust.lifetime
+			dust.Speed = NumberRange.new(2, 4)
+			dust.SpreadAngle = Vector2.new(20, 20)
+			dust.EmissionDirection = Enum.NormalId.Top
+			local r = GlyphOrbConfig.RADIUS * 0.82
+			for i = 1, P.dust.count do
+				local a = (i / P.dust.count) * math.pi * 2
+				at.WorldPosition = cue.target + Vector3.new(math.cos(a) * r, 0.3, math.sin(a) * r)
+				dust:Emit(1)
+			end
+			at.WorldPosition = cue.target + Vector3.new(0, 0.1, 0)
+
+			local top = Instance.new("Attachment")
+			top.Parent = part
+			top.Position = Vector3.new(0, P.shaft.height, 0)
+			local shaft = Instance.new("Beam")
+			shaft.Attachment0 = at
+			shaft.Attachment1 = top
+			shaft.Texture = L.TEXTURES.shaft
+			shaft.Color = ColorSequence.new(P.shaft.tint)
+			shaft.LightEmission = 1
+			shaft.LightInfluence = 0
+			shaft.FaceCamera = true
+			shaft.Width0 = P.shaft.width
+			shaft.Width1 = P.shaft.width * 0.5
+			shaft.Transparency = NumberSequence.new(1 - P.shaft.alpha)
+			shaft.TextureSpeed = P.shaft.scroll
+			shaft.TextureLength = P.shaft.height
+			shaft.Name = "Shaft"
+			shaft.Parent = part
+		end
+	end
+
+	local conn: RBXScriptConnection
+	local function finish()
+		if state.done then
+			return
+		end
+		state.done = true
+		conn:Disconnect()
+		if orb.Parent then
+			orb:Destroy()
+		end
+		if warnPart.Parent then
+			warnPart:Destroy()
+		end
+		for _, p in impactParts do
+			p:Destroy()
+		end
+		active[cue.id] = nil
+	end
+
+	local TM = L.TIMING
+	conn = RunService.RenderStepped:Connect(function()
+		local t = now() - cue.castAt
+		if not state.impacted then
+			-- Warning: full size from frame one, fades in fast, spins slowly.
+			local inA = smooth(t / TM.ringIn)
+			under.ImageTransparency = 1 - W.underRing.alpha * inA
+			ring.ImageTransparency = 1 - W.ring.alpha * inA
+			fill.ImageTransparency = 1 - W.fill.alpha * inA
+			local spin = t * TM.ringSpin
+			ring.Rotation = spin
+			under.Rotation = spin
+			-- Timer disc grows linearly so the time left is readable.
+			local k = math.clamp(t / T, 0, 1)
+			fill.Size = UDim2.fromScale(k, k)
+			ring.ImageColor3 = if t >= T - TM.lastCall then W.lastCallTint else W.ring.tint
+			-- Orb flight.
+			if orb.Parent then
+				orb.CFrame = CFrame.new(arc(cue.origin, cue.target, k))
+			end
+			if t >= T then
+				impact()
+			end
+			return
+		end
+		-- Impact and fade. Time since the stamp landed:
+		local s = t - impactT
+		local shape = impactImgs.shape
+		if shape then
+			local e = math.clamp(s / TM.stampIn, 0, 1)
+			local grow = TM.stampFrom + (1 - TM.stampFrom) * (1 - (1 - e) ^ 3) -- ease out
+			shape.Size = UDim2.fromScale(grow, grow) -- never past 1.0 = hitbox
+			local f = smooth((s - TM.shapeHold) / TM.fade)
+			shape.ImageTransparency = 1 - L.IMPACT.shape.alpha * (1 - f)
+			shape.Rotation = TM.fadeSpin * f
+		end
+		for _, name in { "rim", "core" } do
+			local img = impactImgs[name]
+			if img then
+				local f = smooth((s - TM.shapeHold) / TM.fade)
+				img.ImageTransparency = 1 - (L.IMPACT :: any)[name].alpha * (1 - f)
+			end
+		end
+		local glow = impactImgs.glow
+		if glow then
+			glow.ImageTransparency = 1 - L.IMPACT.glow.alpha * (1 - smooth(s / TM.glowFade))
+		end
+		for _, p in impactParts do
+			local shaft = p:FindFirstChild("Shaft") :: Beam?
+			if shaft then
+				local f = smooth(s / TM.shaftLife)
+				shaft.Transparency = NumberSequence.new(math.min(1, 1 - L.PARTICLES.shaft.alpha * (1 - f)))
+			end
+		end
+		if s >= TM.cleanup then
+			finish()
+		end
+	end)
+
+	local handle = {}
+	-- The server's attack event. Lands the impact now if the clock hasn't
+	-- yet (late join, clock drift), then flashes whoever was hit.
+	function handle.impact(hits: { Model })
+		if state.done then
+			return
+		end
+		impact()
+		for _, model in hits do
+			if model.Parent then
+				local h = Instance.new("Highlight")
+				h.FillColor = W.lastCallTint
+				h.OutlineColor = W.lastCallTint
+				h.FillTransparency = 0.4
+				h.DepthMode = Enum.HighlightDepthMode.Occluded
+				h.Parent = model
+				task.delay(0.15, function()
+					h:Destroy()
+				end)
+			end
+		end
+	end
+	handle.cancel = finish
+	active[cue.id] = handle
+	return handle
+end
+
+function GlyphOrbVfx.get(id: number)
+	return active[id]
+end
+
+-- Who you are, for the preview's HUD.
+function GlyphOrbVfx.localPlayer(): Player?
+	return Players.LocalPlayer
+end
+
+return GlyphOrbVfx
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="6">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Folder" referent="7">
+      <Properties>
+        <string name="Name">Server</string>
+      </Properties>
+      <Item class="Script" referent="8">
+        <Properties>
+          <string name="Name">GlyphOrbDemo</string>
+          <token name="RunContext">0</token>
+          <string name="Source"><![CDATA[--!strict
+-- GlyphOrbDemo: the SANDBOX stand-in for the Mage's Glyph Orb ability.
+-- ASCENSION DEMO ONLY. Not the real ability: there is no fighter code yet.
+--
+-- The server owns everything that matters: it accepts a cast, clamps the
+-- target, schedules the impact, runs the hit test (GlyphOrbConfig.isHit)
+-- and tells every client. Clients only draw. When the real Mage kit exists,
+-- its server should fire the same two cues and this file goes away.
+--
+-- Cues on ReplicatedStorage.GlyphOrbRemotes.Cue:
+--   ("windup", { id, origin, target, castAt, impactAt })   at the cast
+--   ("impact", id, hits: { Model })                        at impactAt
+--
+-- Also builds the test arena: a dark sandstone floor, a test pad with
+-- dummies just inside and just outside the hitbox, and a demo Mage NPC
+-- that lobs the orb at you (so you can watch it from the receiving end).
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Lighting = game:GetService("Lighting")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local GlyphOrbConfig = require(Shared:WaitForChild("GlyphOrbConfig"))
+
+local R = GlyphOrbConfig.RADIUS
+local PAD = Vector3.new(0, 0, -30) -- the test pad's centre (on the floor)
+local NPC_AT = Vector3.new(30, 0, -30)
+
+-- Remotes ------------------------------------------------------------------
+local remotes = Instance.new("Folder")
+remotes.Name = "GlyphOrbRemotes"
+local castRemote = Instance.new("RemoteEvent")
+castRemote.Name = "Cast" -- client -> server: ("player", target) | ("pad") | ("npc")
+castRemote.Parent = remotes
+local cueRemote = Instance.new("RemoteEvent")
+cueRemote.Name = "Cue"
+cueRemote.Parent = remotes
+remotes.Parent = ReplicatedStorage
+
+-- Arena --------------------------------------------------------------------
+local function part(props: { [string]: any }): Part
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	for k, v in props do
+		(p :: any)[k] = v
+	end
+	p.Parent = workspace
+	return p
+end
+
+local baseplate = workspace:FindFirstChild("Baseplate")
+if baseplate then
+	baseplate:Destroy()
+end
+part({ Name = "Floor", Size = Vector3.new(220, 2, 220), Position = Vector3.new(0, -1, 0), Material = Enum.Material.Sandstone, Color = Color3.fromRGB(196, 160, 112) })
+for i = 0, 7 do
+	local a = i / 8 * math.pi * 2
+	part({
+		Name = "Pillar",
+		Size = Vector3.new(4, 26, 4),
+		Position = Vector3.new(math.cos(a) * 60, 13, math.sin(a) * 60 - 15),
+		Material = Enum.Material.Sandstone,
+		Color = Color3.fromRGB(120, 92, 64),
+	})
+end
+-- A thin marker on the pad's centre so you can find it (not the hitbox).
+part({ Name = "TestPadCentre", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.1, 1, 1), CFrame = CFrame.new(PAD + Vector3.new(0, 0.05, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(40, 40, 40), CanCollide = false })
+
+-- Moody temple light: low ambient so the effect has to carry itself.
+Lighting.Ambient = Color3.fromRGB(95, 84, 72)
+Lighting.OutdoorAmbient = Color3.fromRGB(120, 104, 88)
+Lighting.Brightness = 2
+Lighting.ClockTime = 17.6
+if not Lighting:FindFirstChildOfClass("BloomEffect") then
+	local bloom = Instance.new("BloomEffect")
+	bloom.Intensity = 0.6
+	bloom.Size = 20
+	bloom.Threshold = 0.95
+	bloom.Parent = Lighting
+end
+
+local spawnLoc = Instance.new("SpawnLocation")
+spawnLoc.Anchored = true
+spawnLoc.Size = Vector3.new(6, 1, 6)
+-- 18 studs from the pad, facing it (-Z): a mid-range cast, the distance
+-- the wind-up has to read at.
+spawnLoc.Position = Vector3.new(3, 0.5, -12)
+spawnLoc.Transparency = 1
+spawnLoc.CanCollide = false
+spawnLoc.Neutral = true
+spawnLoc.Parent = workspace
+
+-- Dummies ------------------------------------------------------------------
+local dummies = Instance.new("Folder")
+dummies.Name = "GlyphOrbDummies"
+dummies.Parent = workspace
+
+local function makeDummy(name: string, at: Vector3, facing: Vector3): Model
+	local ok, model = pcall(function()
+		local desc = Instance.new("HumanoidDescription")
+		return Players:CreateHumanoidModelFromDescriptionAsync(desc, Enum.HumanoidRigType.R15)
+	end)
+	local m: Model
+	if ok and model then
+		m = model
+	else
+		-- Offline fallback: a block dummy with a Humanoid.
+		m = Instance.new("Model")
+		local root = Instance.new("Part")
+		root.Name = "HumanoidRootPart"
+		root.Size = Vector3.new(2, 2, 1)
+		root.Transparency = 1
+		root.Parent = m
+		local body = Instance.new("Part")
+		body.Name = "Torso"
+		body.Size = Vector3.new(2, 4, 1)
+		body.Parent = m
+		local head = Instance.new("Part")
+		head.Name = "Head"
+		head.Size = Vector3.new(1.2, 1.2, 1.2)
+		head.Parent = m
+		for _, p in { body, head } do
+			local w = Instance.new("WeldConstraint")
+			w.Part0 = root
+			w.Part1 = p
+			w.Parent = root
+		end
+		head.CFrame = root.CFrame * CFrame.new(0, 2.6, 0)
+		Instance.new("Humanoid").Parent = m
+		m.PrimaryPart = root
+	end
+	m.Name = name
+	local hum = m:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None -- no name clutter over the effect
+	end
+	-- Light grey dummies so they read against the dark floor and the gold.
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" then
+			d.Color = if name == "DemoMage" then Color3.fromRGB(40, 70, 160) else Color3.fromRGB(150, 150, 155)
+		end
+	end
+	local root = m:FindFirstChild("HumanoidRootPart") :: BasePart
+	m.PrimaryPart = root
+	m:PivotTo(CFrame.lookAt(at + Vector3.new(0, 3, 0), at + facing + Vector3.new(0, 3, 0)))
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = d == root
+		end
+	end
+	m.Parent = dummies
+	return m
+end
+
+-- Just inside / just outside the edge, on four sides, plus one dead centre.
+-- A dummy is "inside" by its HumanoidRootPart, which is what isHit tests.
+local INSIDE, OUTSIDE = R - 0.5, R + 1.5
+makeDummy("Centre", PAD, Vector3.new(0, 0, 1))
+for i, dir in { Vector3.new(1, 0, 0), Vector3.new(-1, 0, 0), Vector3.new(0, 0, 1), Vector3.new(0, 0, -1) } do
+	makeDummy("Inside" .. i, PAD + dir * INSIDE, -dir)
+	makeDummy("Outside" .. i, PAD + dir * OUTSIDE + Vector3.new(dir.Z, 0, dir.X) * 3, -dir)
+end
+local npc = makeDummy("DemoMage", NPC_AT, PAD - NPC_AT)
+
+-- Ground under a point (casts land on the floor, never in mid-air).
+local groundParams = RaycastParams.new()
+groundParams.FilterType = Enum.RaycastFilterType.Exclude
+local function ground(at: Vector3): Vector3
+	local exclude: { Instance } = { dummies }
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(exclude, p.Character)
+		end
+	end
+	groundParams.FilterDescendantsInstances = exclude
+	local hit = workspace:Raycast(at + Vector3.new(0, 20, 0), Vector3.new(0, -60, 0), groundParams)
+	return if hit then hit.Position else Vector3.new(at.X, 0, at.Z)
+end
+
+-- The ability --------------------------------------------------------------
+local nextId = 0
+local lastCast: { [any]: number } = {}
+
+local function targets(): { Model }
+	local list: { Model } = {}
+	for _, m in dummies:GetChildren() do
+		if m:IsA("Model") and m ~= npc then
+			table.insert(list, m)
+		end
+	end
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(list, p.Character)
+		end
+	end
+	return list
+end
+
+local function cast(caster: Model, from: Vector3, target: Vector3)
+	local now = workspace:GetServerTimeNow()
+	if now - (lastCast[caster] or 0) < GlyphOrbConfig.COOLDOWN then
+		return
+	end
+	lastCast[caster] = now
+	nextId += 1
+	local id = nextId
+	local flat = Vector3.new(target.X - from.X, 0, target.Z - from.Z)
+	if flat.Magnitude > GlyphOrbConfig.RANGE then
+		target = from + flat.Unit * GlyphOrbConfig.RANGE
+	end
+	target = ground(target)
+	local cue = { id = id, origin = from, target = target, castAt = now, impactAt = now + GlyphOrbConfig.WINDUP }
+	cueRemote:FireAllClients("windup", cue)
+	task.wait(GlyphOrbConfig.WINDUP)
+
+	-- THE attack event. The hit test is the config's, nothing visual.
+	local hits: { Model } = {}
+	for _, m in targets() do
+		local root = m:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local hum = m:FindFirstChildOfClass("Humanoid")
+		if m ~= caster and root and hum and GlyphOrbConfig.isHit(target, root.Position) then
+			table.insert(hits, m)
+			if m.Parent == dummies then
+				hum.Health = math.max(1, hum.Health - GlyphOrbConfig.DAMAGE)
+				task.delay(1.5, function()
+					hum.Health = hum.MaxHealth
+				end)
+			end
+		end
+	end
+	local names = {}
+	for _, m in hits do
+		table.insert(names, m.Name)
+	end
+	print(("[GlyphOrb] #%d impact at %s, hit %d: %s"):format(id, tostring(target), #hits, table.concat(names, ", ")))
+	cueRemote:FireAllClients("impact", id, hits)
+end
+
+local function handOf(m: Model): Vector3
+	local hand = m:FindFirstChild("RightHand") or m:FindFirstChild("HumanoidRootPart")
+	return (hand :: BasePart).Position + Vector3.new(0, 1, 0)
+end
+
+castRemote.OnServerEvent:Connect(function(player: Player, mode: unknown, target: unknown)
+	local character = player.Character
+	if mode == "player" and typeof(target) == "Vector3" and character then
+		task.spawn(cast, character, handOf(character), target)
+	elseif mode == "pad" and character then
+		task.spawn(cast, character, handOf(character), PAD)
+	elseif mode == "npc" and character then
+		local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root then
+			-- The NPC aims at where you stand now; move and it misses.
+			task.spawn(cast, npc, handOf(npc), root.Position)
+		end
+	end
+end)
+
+print(("[GlyphOrb] DEMO sandbox ready. Radius %d, windup %.2fs. Press the keys shown on screen."):format(R, GlyphOrbConfig.WINDUP))
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="9">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+      <float name="CameraMaxZoomDistance">60</float>
+      <float name="CameraMinZoomDistance">8</float>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="10">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="Folder" referent="11">
+        <Properties>
+          <string name="Name">Client</string>
+        </Properties>
+        <Item class="LocalScript" referent="12">
+          <Properties>
+            <string name="Name">GlyphOrbPreview</string>
+            <string name="Source"><![CDATA[--!strict
+-- GlyphOrbPreview: the sandbox's repeatable preview trigger and HUD.
+-- ASCENSION DEMO ONLY.
+--
+-- Keys (Play in Studio, F5):
+--   G   cast at your mouse (you are the attacker)
+--   T   cast at the test pad (same spot every time: use it for recordings)
+--   H   the demo Mage lobs one at YOU (you are the opponent: move to dodge)
+--   R   auto-replay T every 2.5 s, toggle
+--   1/2/3  quality: full / low / silhouette (the "before" look)
+--   0   quality: follow your graphics slider again
+--   B   show the TRUE hitbox (thin red circle drawn from GlyphOrbConfig),
+--       to check the visible ring matches it
+-- Cues come from the server; this script only asks for casts and draws.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local GlyphOrbConfig = require(Shared:WaitForChild("GlyphOrbConfig"))
+local GlyphOrbVfx = require(Shared:WaitForChild("GlyphOrbVfx"))
+local GlyphOrbLayers = require(Shared:WaitForChild("GlyphOrbLayers"))
+local ContentProvider = game:GetService("ContentProvider")
+local remotes = ReplicatedStorage:WaitForChild("GlyphOrbRemotes")
+local castRemote = remotes:WaitForChild("Cast") :: RemoteEvent
+local cueRemote = remotes:WaitForChild("Cue") :: RemoteEvent
+
+local player = Players.LocalPlayer
+local mouse = player:GetMouse()
+
+-- Cues ---------------------------------------------------------------------
+local showHitbox = false
+local hitboxParts: { BasePart } = {}
+
+local function drawHitbox(at: Vector3)
+	-- A ring of short thin segments exactly on RADIUS (not a texture).
+	local n, r = 64, GlyphOrbConfig.RADIUS
+	for i = 1, n do
+		local a0, a1 = (i - 1) / n * math.pi * 2, i / n * math.pi * 2
+		local p0 = at + Vector3.new(math.cos(a0) * r, 0.25, math.sin(a0) * r)
+		local p1 = at + Vector3.new(math.cos(a1) * r, 0.25, math.sin(a1) * r)
+		local seg = Instance.new("Part")
+		seg.Anchored = true
+		seg.CanCollide = false
+		seg.CanQuery = false
+		seg.CastShadow = false
+		seg.Material = Enum.Material.Neon
+		seg.Color = Color3.fromRGB(255, 40, 40)
+		seg.Size = Vector3.new(0.08, 0.08, (p1 - p0).Magnitude)
+		seg.CFrame = CFrame.lookAt((p0 + p1) / 2, p1)
+		seg.Parent = workspace
+		table.insert(hitboxParts, seg)
+	end
+	task.delay(GlyphOrbConfig.WINDUP + 0.8, function()
+		for _, s in hitboxParts do
+			s:Destroy()
+		end
+		table.clear(hitboxParts)
+	end)
+end
+
+cueRemote.OnClientEvent:Connect(function(kind: string, a: any, b: any)
+	if kind == "windup" then
+		GlyphOrbVfx.play(a)
+		if showHitbox then
+			drawHitbox(a.target)
+		end
+	elseif kind == "impact" then
+		local handle = GlyphOrbVfx.get(a)
+		if handle then
+			handle.impact(b)
+		end
+	end
+end)
+
+-- HUD ----------------------------------------------------------------------
+local gui = Instance.new("ScreenGui")
+gui.Name = "GlyphOrbPreviewHud"
+gui.ResetOnSpawn = false
+local label = Instance.new("TextLabel")
+label.BackgroundTransparency = 0.4
+label.BackgroundColor3 = Color3.new(0, 0, 0)
+label.TextColor3 = Color3.new(1, 1, 1)
+label.Font = Enum.Font.GothamMedium
+label.TextSize = 14
+label.TextXAlignment = Enum.TextXAlignment.Left
+label.TextYAlignment = Enum.TextYAlignment.Top
+label.Position = UDim2.fromOffset(12, 12)
+label.Size = UDim2.fromOffset(430, 170)
+label.Parent = gui
+local pad = Instance.new("UIPadding")
+pad.PaddingLeft = UDim.new(0, 8)
+pad.PaddingTop = UDim.new(0, 6)
+pad.Parent = label
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local refresh: () -> ()
+
+-- Preload every texture at join, and say loudly if any is missing: a
+-- wrong rbxasset path draws NOTHING and raises no error.
+local missing: { string } = {}
+task.spawn(function()
+	local ids = {}
+	for _, id in (GlyphOrbLayers.TEXTURES :: { [string]: string }) do
+		table.insert(ids, id)
+	end
+	ContentProvider:PreloadAsync(ids, function(id, status)
+		if status ~= Enum.AssetFetchStatus.Success then
+			table.insert(missing, id)
+			warn("[GlyphOrb] texture failed to load:", id, status, "(see docs/SETUP.md)")
+		end
+	end)
+	print(("[GlyphOrb] textures: %d of %d loaded"):format(#ids - #missing, #ids))
+	refresh()
+end)
+
+local auto = false
+refresh = function()
+	label.Text = table.concat({
+		"ASCENSION VFX DEMO: Glyph Orb (Mage skill)",
+		"Demo-only Egyptian motif, placeholder numbers",
+		("Radius %d studs, wind-up %.2f s"):format(GlyphOrbConfig.RADIUS, GlyphOrbConfig.WINDUP),
+		"",
+		"G cast at mouse    T cast at test pad    H Mage casts at you",
+		("R auto-replay: %s    B true hitbox: %s"):format(auto and "ON" or "off", showHitbox and "ON" or "off"),
+		("1 full  2 low  3 silhouette  0 auto    quality: %s"):format(GlyphOrbVfx.getQuality()),
+		if #missing > 0 then ("TEXTURES MISSING: %d, see docs/SETUP.md"):format(#missing) else "",
+	}, "\n")
+end
+refresh()
+
+-- Input --------------------------------------------------------------------
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed then
+		return
+	end
+	local k = input.KeyCode
+	if k == Enum.KeyCode.G then
+		castRemote:FireServer("player", mouse.Hit.Position)
+	elseif k == Enum.KeyCode.T then
+		castRemote:FireServer("pad")
+	elseif k == Enum.KeyCode.H then
+		castRemote:FireServer("npc")
+	elseif k == Enum.KeyCode.R then
+		auto = not auto
+		if auto then
+			task.spawn(function()
+				while auto do
+					castRemote:FireServer("pad")
+					task.wait(2.5)
+				end
+			end)
+		end
+	elseif k == Enum.KeyCode.B then
+		showHitbox = not showHitbox
+	elseif k == Enum.KeyCode.One then
+		GlyphOrbVfx.setQuality("full")
+	elseif k == Enum.KeyCode.Two then
+		GlyphOrbVfx.setQuality("low")
+	elseif k == Enum.KeyCode.Three then
+		GlyphOrbVfx.setQuality("silhouette")
+	elseif k == Enum.KeyCode.Zero then
+		GlyphOrbVfx.setQuality(nil)
+	end
+	refresh()
+end)
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="Workspace" referent="13">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <bool name="FilteringEnabled">true</bool>
+      <bool name="NeedsPivotMigration">false</bool>
+    </Properties>
+  </Item>
+</roblox>

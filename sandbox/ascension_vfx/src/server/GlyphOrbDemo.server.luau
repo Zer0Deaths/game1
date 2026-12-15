@@ -54,7 +54,7 @@ local baseplate = workspace:FindFirstChild("Baseplate")
 if baseplate then
 	baseplate:Destroy()
 end
-part({ Name = "Floor", Size = Vector3.new(220, 2, 220), Position = Vector3.new(0, -1, 0), Material = Enum.Material.Sandstone, Color = Color3.fromRGB(150, 118, 82) })
+part({ Name = "Floor", Size = Vector3.new(220, 2, 220), Position = Vector3.new(0, -1, 0), Material = Enum.Material.Sandstone, Color = Color3.fromRGB(196, 160, 112) })
 for i = 0, 7 do
 	local a = i / 8 * math.pi * 2
 	part({
@@ -69,9 +69,9 @@ end
 part({ Name = "TestPadCentre", Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.1, 1, 1), CFrame = CFrame.new(PAD + Vector3.new(0, 0.05, 0)) * CFrame.Angles(0, 0, math.rad(90)), Color = Color3.fromRGB(40, 40, 40), CanCollide = false })
 
 -- Moody temple light: low ambient so the effect has to carry itself.
-Lighting.Ambient = Color3.fromRGB(40, 34, 30)
-Lighting.OutdoorAmbient = Color3.fromRGB(70, 60, 50)
-Lighting.Brightness = 1.2
+Lighting.Ambient = Color3.fromRGB(95, 84, 72)
+Lighting.OutdoorAmbient = Color3.fromRGB(120, 104, 88)
+Lighting.Brightness = 2
 Lighting.ClockTime = 17.6
 if not Lighting:FindFirstChildOfClass("BloomEffect") then
 	local bloom = Instance.new("BloomEffect")
@@ -84,7 +84,9 @@ end
 local spawnLoc = Instance.new("SpawnLocation")
 spawnLoc.Anchored = true
 spawnLoc.Size = Vector3.new(6, 1, 6)
-spawnLoc.Position = Vector3.new(0, 0.5, 0)
+-- 18 studs from the pad, facing it (-Z): a mid-range cast, the distance
+-- the wind-up has to read at.
+spawnLoc.Position = Vector3.new(3, 0.5, -12)
 spawnLoc.Transparency = 1
 spawnLoc.CanCollide = false
 spawnLoc.Neutral = true
@@ -130,6 +132,16 @@ local function makeDummy(name: string, at: Vector3, facing: Vector3): Model
 		m.PrimaryPart = root
 	end
 	m.Name = name
+	local hum = m:FindFirstChildOfClass("Humanoid")
+	if hum then
+		hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None -- no name clutter over the effect
+	end
+	-- Light grey dummies so they read against the dark floor and the gold.
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" then
+			d.Color = if name == "DemoMage" then Color3.fromRGB(40, 70, 160) else Color3.fromRGB(150, 150, 155)
+		end
+	end
 	local root = m:FindFirstChild("HumanoidRootPart") :: BasePart
 	m.PrimaryPart = root
 	m:PivotTo(CFrame.lookAt(at + Vector3.new(0, 3, 0), at + facing + Vector3.new(0, 3, 0)))
