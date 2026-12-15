@@ -7,41 +7,27 @@ here is uploaded or published, and nothing touches the SHIFT place.
 
 ## What's in it
 
-| | Egypt | Norse | Greek | Japan |
+Every role gets gear from **every** mythology, and the shapes follow where each piece comes from. Each mythology is best at one role, its **affinity**, so it has the most variants for that role. Its gear also gives that role +8% to its main stat. The bonus is kept small so mixing towers for looks stays viable, in line with the vault's "fair if weapons are sidegrades" rule.
+
+| | Egypt (affinity: Healer) | Norse (affinity: Warrior) | Greek (affinity: Shield) | Japan (affinity: Mage) |
 |---|---|---|---|---|
-| Blades | khopesh, sun blade | longsword, seax | xiphos, kopis | katana, tsurugi |
-| Guards | crescent, falcon wings | bar, curved | flared, discs | mokko tsuba, round tsuba |
-| Pommels | lotus, scarab | five-lobed, nut | disc, ring | kashira, tassel |
-| Shields | tall, leaf | round, planks | aspis, Dipylon | tate, lames |
-| Shield faces | winged sun, eye | pinwheel, iron straps | laurel, thunderbolt | tomoe, kikko |
-| Mage heads | sun disc, was | claw crystal, runestone | brazier, thunderbolt | magatama ring, lantern |
-| Healer heads | ankh, lotus | world tree, antlers | rod of Asclepius, laurel | shakujo, gohei |
-| Armour (helm, chest, shoulders, waist) | nemes, broad collar, wing pauldrons, kilt | spangenhelm, lamellar and fur, domed pauldrons, tassets | Corinthian, muscle cuirass, shoulder flaps, pteruges | kabuto, laced do, sode, kusazuri |
+| Blades | khopesh, sun blade, obelisk, scorpion | longsword, seax, greatsword, bearded | xiphos, kopis, makhaira, hero leaf | katana, tsurugi, nodachi, chokuto |
+| Guards | crescent, falcon wings | bar, curved, **knot** | flared, discs | mokko, round |
+| Pommels | lotus, scarab | lobed, nut, **hammer** | disc, ring | kashira, tassel |
+| **Swords** | 16 | **36** | 16 | 16 |
+| Shield shapes | tall, leaf, sun | round, planks, kite | aspis, Dipylon, **pelte, tower** | tate, lames, round |
+| Shield faces | winged sun, eye | pinwheel, iron straps | laurel, thunderbolt, **trident** | tomoe, kikko |
+| **Shields** | 6 | 6 | **12** | 6 |
+| Mage heads | sun disc, was, scarab | claw crystal, runestone, frost | brazier, thunderbolt, helios | magatama, lantern, **kitsune, gunbai** |
+| Healer heads | ankh, lotus, **sistrum, Isis wings** | world tree, antlers, Idunn's apple | Asclepius, laurel, chalice | shakujo, gohei, suzu bells |
+| Armour set | nemes, broad collar, wing pauldrons, kilt | spangenhelm, lamellar and fur, domed pauldrons, tassets | Corinthian, muscle cuirass, flaps, pteruges | kabuto, laced do, sode, kusazuri |
 
-**The numbers:** 181 meshes make 68 variants (per tower: 8 swords, 4 shields,
-2 mage staffs, 2 healer staffs, 1 armour set). Each comes in 5 rarities, so
-**340 items** from 181 meshes.
+**The numbers:** 233 meshes make 144 variants. With 5 rarities each, that's **720 items**: 700 weapons and 20 armour sets.
 
-## How the variety is built
-
-1. **Modular parts.** A sword is blade + guard + grip + pommel. Two of each
-   slot is already 8 swords. All parts of an item share one item frame, so
-   the game places every part's MeshPart at the same CFrame.
-2. **Rarity is paint, not new meshes.** Every part has one role (blade, trim,
-   grip, body, gem, glow, fur, cloth). `blender/lib/palette.py` paints each
-   role per tower and rarity:
-   - Common: dull iron and leather, no glow.
-   - Rare: clean steel, tower colours (lapis, painted wood, bronze, red lacquer), blue gems.
-   - Epic: gilded trim, purple gems that glow faintly.
-   - Legendary: gold, orange Neon inlays, plus a glyph ring around the item.
-   - Mythic: the tower's divine material (obsidian, frost steel, celestial marble, blood-moon steel), red Neon, plus an orbit of tower shards (pyramids, rune stones, laurel leaves, magatama).
-3. **Cheap growth.** One new blade mesh adds 4 swords x 5 rarities = 20 items.
-   A new tower adds about 45 meshes and 85 items. Mixing parts across towers
-   would add many more, but it muddies tower identity, so I left it out.
-
-Because Jason chose power gear in chests: chests, keys and Ankhs must never be
-buyable with Robux or with anything Robux buys. If they are, Roblox treats the
-chests as paid random items.
+![Warrior line-up](renders/01_role_warrior.jpg)
+![Shield line-up](renders/02_role_shield.jpg)
+![Mage line-up](renders/03_role_mage.jpg)
+![Healer line-up](renders/04_role_healer.jpg)
 
 ## Files
 
@@ -56,7 +42,7 @@ chests as paid random items.
 | `exports/manifest.json` | Every part's size, centre, role and triangle count, and every kit's variants |
 | `src/GearManifest.luau` | The same plus the paint table, for the game |
 | `blend/<tower>.blend` | Every variant in every rarity, laid out, with materials |
-| `renders/*.jpg` | Preview sheets: rarity ladder, all variants and armour for each tower, plus the heroes |
+| `renders/*.jpg` | Role line-ups (each role in all four mythologies), affinity heroes, and for each tower a rarity ladder, every variant and the armour |
 
 ## Rebuild
 
@@ -76,8 +62,8 @@ Desktop Blender 5.3 also works: `blender --background --factory-startup --python
 - Armour: character frame around a default-scale blocky R15 body standing on
   y = 0 (`BODY` in `gear.py`). In the game, weld each piece to its body part
   using the offset from the manifest.
-- Triangles per item: swords up to 2,070, shields up to 4,170, staffs up to
-  1,470, a full armour set up to 8,500.
+- Triangles per item: swords up to 2,110, shields up to 4,170, staffs up to
+  2,090, a full armour set up to 6,900.
 
 ## Not done yet (be honest about these)
 
@@ -88,6 +74,7 @@ Desktop Blender 5.3 also works: `blender --background --factory-startup --python
   need scaling per body part, or a later move to layered clothing.
 - **No texture maps.** Materials are Roblox Material plus colour. That is cheap
   on mobile, but it means no engraving detail.
+- **Kite shield plus pinwheel face:** the pinwheel was drawn for round shields, so it hangs past the kite's edge. It needs a kite-specific face or a rule that bans that pair.
 - **One armour set per tower.** The kit supports more variants per slot.
   Armour B sets are the next cheapest way to add variety.
 - **Flair should spin in the game.** The ring and orbit are static meshes.

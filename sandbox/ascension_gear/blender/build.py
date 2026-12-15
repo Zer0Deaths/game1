@@ -333,7 +333,8 @@ RC = palette.RARITY_COLOUR
 
 
 def main():
-    manifest = {"studs_per_metre": round(1 / STUD, 6), "rarities": list(palette.RARITIES), "towers": {}}
+    manifest = {"studs_per_metre": round(1 / STUD, 6), "rarities": list(palette.RARITIES),
+                "affinity": palette.AFFINITY, "affinity_bonus": palette.AFFINITY_BONUS, "towers": {}}
     reset()
     everything = {}
     mpath = EXPORTS / "manifest.json"
@@ -364,9 +365,10 @@ def main():
                          for vid, plist in kits[kind]["variants"].items()])
         allv.append([(meshes, key, plist, "epic", kits[kind], f"{kind.split('_')[0]}-{vid}", (210, 205, 195))
                      for kind in ("mage_staff", "healer_staff") for vid, plist in kits[kind]["variants"].items()])
-        objs = layout_rows(allv, coll, gap=0.3)
+        wrapped = [row[i:i + 12] for row in allv for i in range(0, len(row), 12)]
+        objs = layout_rows(wrapped, coll, gap=0.3)
         if RENDER:
-            stage(objs, RENDERS / f"{key}_2_variants.jpg")
+            stage(objs, RENDERS / f"{key}_2_variants.jpg", res=(1920, 1920) if len(wrapped) > 4 else (1920, 1080))
         clear_scene()
         coll = new_coll(f"{key}_armour")
         mann = mannequin()
@@ -407,13 +409,27 @@ def rb(m):
     return conv
 
 
-# One hero per tower and role: (tower, role, rarity, [(kit, variant, Roblox CFrame in the character frame)])
+# Line-ups: (tower, role, rarity, [(kit, variant, where it is held)]).
 HEROES = (
-    ("egypt", "Healer", "legendary", [("healer_staff", "ankh", "staff")]),
-    ("norse", "Warrior", "mythic", [("sword", "long-bar-lobed", "sword")]),
-    ("greek", "Shield", "legendary", [("shield", "aspis-laurel", "shield"), ("sword", "xiphos-flared-disc", "sword")]),
-    ("japan", "Mage", "mythic", [("mage_staff", "magatama", "staff")]),
+    ("egypt", "Healer", "legendary", [("healer_staff", "sistrum", "staff")]),
+    ("norse", "Warrior", "mythic", [("sword", "bearded-knot-hammer", "sword")]),
+    ("greek", "Shield", "legendary", [("shield", "pelte-laurel", "shield"), ("sword", "makhaira-flared-disc", "sword")]),
+    ("japan", "Mage", "mythic", [("mage_staff", "gunbai", "staff")]),
 )
+ROLE_LINEUPS = {
+    "warrior": [("egypt", [("sword", "scorpion-wings-scarab", "sword")]),
+                ("norse", [("sword", "great-knot-hammer", "sword")]),
+                ("greek", [("sword", "hero-flared-disc", "sword")]),
+                ("japan", [("sword", "nodachi-round-tassel", "sword")])],
+    "shield": [("egypt", [("shield", "sun-eye", "shield"), ("sword", "obelisk-crescent-lotus", "sword")]),
+               ("norse", [("shield", "kite-straps", "shield"), ("sword", "bearded-bar-nut", "sword")]),
+               ("greek", [("shield", "tower-trident", "shield"), ("sword", "xiphos-discs-ring", "sword")]),
+               ("japan", [("shield", "maru-tomoe", "shield"), ("sword", "chokuto-mokko-kashira", "sword")])],
+    "mage": [("egypt", [("mage_staff", "scarab", "staff")]), ("norse", [("mage_staff", "frost", "staff")]),
+             ("greek", [("mage_staff", "helios", "staff")]), ("japan", [("mage_staff", "kitsune", "staff")])],
+    "healer": [("egypt", [("healer_staff", "isis", "staff")]), ("norse", [("healer_staff", "apple", "staff")]),
+               ("greek", [("healer_staff", "chalice", "staff")]), ("japan", [("healer_staff", "suzu", "staff")])],
+}
 
 
 def hold(where):
@@ -427,15 +443,17 @@ def hold(where):
     raise ValueError(where)
 
 
-def hero(everything):
+def lineup(everything, figures, path):
+    """figures: [(tower, caption, rarity, held, tag)] side by side, each in its tower's armour."""
     clear_scene()
-    coll = new_coll("heroes")
-    mann = everything["__mannequin__"] if "__mannequin__" in everything else mannequin()
+    coll = new_coll(path.stem)
+    mann = mannequin()
     objs = []
-    for i, (tkey, role, rarity, held) in enumerate(HEROES):
+    for i, (tkey, caption, rarity, held, tag) in enumerate(figures):
         meshes, kits = everything[tkey]
         meshes["__mannequin__"] = {"mesh": mann, "role": "cloth"}
-        base = Matrix.Translation(((i - 1.5) * 5.2 * STUD, 0, 0)) @ Matrix.Rotation(math.radians(14), 4, "Z")
+        base = Matrix.Translation(((i - (len(figures) - 1) / 2) * 5.2 * STUD, 0, 0)) @ \
+            Matrix.Rotation(math.radians(14), 4, "Z")
         arm = next(iter(kits["armour"]["variants"].values()))
         group = place_item(meshes, tkey, arm + ["__mannequin__"], rarity, base, kits["armour"], coll)
         for o in group:
@@ -446,10 +464,24 @@ def hero(everything):
                                 coll)
         lo, hi = world_bounds(group)
         objs += group
-        objs.append(label(f"{tkey.upper()}  {role.upper()}",
-                          ((lo.x + hi.x) / 2, -0.6, lo.z - 0.12), 0.11, palette.RARITY_COLOUR[rarity], coll))
-        objs.append(label(rarity.upper(), ((lo.x + hi.x) / 2, -0.6, lo.z - 0.27), 0.08, (200, 195, 185), coll))
-    stage(objs, RENDERS / "0_heroes.jpg", samples=96)
+        cx = (lo.x + hi.x) / 2
+        objs.append(label(caption, (cx, -0.6, lo.z - 0.12), 0.11, palette.RARITY_COLOUR[rarity], coll))
+        objs.append(label(tag or rarity.upper(), (cx, -0.6, lo.z - 0.27), 0.08,
+                          (255, 214, 120) if tag else (200, 195, 185), coll))
+    stage(objs, path, samples=96)
+
+
+def hero(everything):
+    lineup(everything, [(t, f"{t.upper()}  {role.upper()}", r, held, "AFFINITY  " + r.upper())
+                        for t, role, r, held in HEROES], RENDERS / "0_heroes.jpg")
+    for n, (role, figs) in enumerate(ROLE_LINEUPS.items(), start=1):
+        fig = []
+        others = iter(("epic", "legendary", "rare"))
+        for t, held in figs:
+            aff = palette.AFFINITY[t] == role
+            r = "mythic" if aff else next(others)
+            fig.append((t, f"{role.upper()}  {t.upper()}", r, held, f"AFFINITY  {r.upper()}" if aff else None))
+        lineup(everything, fig, RENDERS / f"0{n}_role_{role}.jpg")
 
 
 _mann = None
@@ -516,6 +548,10 @@ def write_luau(manifest):
              "-- Positions and sizes are studs in the item frame (weapons: grip centre, blade up +Y,",
              "-- front -Z) or the character frame (armour: default blocky R15, feet on y = 0).", "return {"]
     lines.append(f"\trarities = {luau(manifest['rarities'])},")
+    lines.append("\t-- Every role has gear from every tower; a tower's affinity role gets the most variants")
+    lines.append("\t-- and a small bonus to that role's main stat (a suggestion until the stat system exists).")
+    lines.append(f"\taffinity = {luau(manifest['affinity'])},")
+    lines.append(f"\taffinityBonus = {luau(manifest['affinity_bonus'])},")
     paint = {t: {r: {role: list(palette.paint(t, r, role)) for role in
                      ("blade", "trim", "grip", "body", "gem", "glow", "fur", "cloth")} for r in palette.RARITIES}
              for t in manifest["towers"]}

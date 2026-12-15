@@ -5,7 +5,7 @@ import math
 import random
 
 from common import Tower
-from gear import (bend, cf, circle, deg, ellipse_ring, inlay, lerp, mirror_x, orient, outline_offset,
+from gear import (arc_pts, bend, cf, circle, deg, ellipse_ring, inlay, lerp, mirror_x, orient, outline_offset,
                   smooth_profile)
 
 T = Tower("norse", "Norse")
@@ -92,11 +92,59 @@ p.plate(lobes, 0.24, at=cf(0, -GY - 0.1, 0, rz=deg(180)), bevel=0.05)
 p.box((0.9, 0.1, 0.26), cf(0, -GY - 0.05, 0), bevel=0.04)
 T.part("pommel_nut", "trim").ball(0.2, cf(0, -GY - 0.17, 0), segments=14, scale=(1.4, 0.85, 0.7))
 
+
+
+def great_spine(t):
+    return (0.0, BY + 3.6 * t)
+
+
+def great_width(t):
+    return smooth_profile([(0, 0.26), (0.75, 0.22), (0.94, 0.12), (1, 0.0)], t)
+
+
+def great_thick(t):
+    return smooth_profile([(0, 0.065), (1, 0.022)], t)
+
+
+T.part("blade_great", "blade").blade(great_spine, great_width, great_thick, samples=20)
+inlay(T.part("blade_great_runes", "glow"), great_spine, great_width, great_thick, 0.03, 0.8, w=0.06)
+
+
+def beard_spine(t):
+    return (0.0, BY + 2.6 * t)
+
+
+def beard_width(t):  # an axe-like beard swelling out near the tip
+    return smooth_profile([(0, 0.15), (0.5, 0.16), (0.78, 0.38), (0.9, 0.36), (1, 0.0)], t)
+
+
+def beard_thick(t):
+    return smooth_profile([(0, 0.065), (0.7, 0.05), (1, 0.02)], t)
+
+
+T.part("blade_bearded", "blade").blade(beard_spine, beard_width, beard_thick, single=True, back=0.07, samples=24)
+inlay(T.part("blade_bearded_runes", "glow"), beard_spine, beard_width, beard_thick, 0.08, 0.85, frac=0.35, w=0.04)
+
+# Warrior is Norse's affinity role: a third guard and pommel (4 blades x 3 x 3 = 36 swords).
+g = T.part("guard_knot", "trim")
+g.torus(0.26, 0.07, cf(0, GY + 0.08, 0, rx=deg(90)), segments=18, sides=6)
+for sgn in (-1, 1):
+    g.sweep([(sgn * 0.26, GY + 0.08, 0), (sgn * 0.55, GY + 0.16, 0), (sgn * 0.66, GY + 0.34, 0)], 0.06, sides=6,
+            radii=[0.08, 0.06, 0.03])
+T.part("guard_knot_gem", "gem").ball(0.1, cf(0, GY + 0.08, -0.07), segments=10, scale=(1, 1, 0.5))
+hm = T.part("pommel_hammer", "trim")
+hm.cyl(0.18, 0.07, cf(0, -GY - 0.08, 0), segments=8)
+hm.box((0.5, 0.26, 0.26), cf(0, -GY - 0.3, 0), bevel=0.05, segments=2)
+for sgn in (-1, 1):
+    hm.box((0.06, 0.3, 0.3), cf(sgn * 0.27, -GY - 0.3, 0), bevel=0.02)
+
 T.kit("sword", {
-    "blade": {"long": ["blade_long", "blade_long_runes"], "seax": ["blade_seax", "blade_seax_runes"]},
-    "guard": {"bar": ["guard_bar", "guard_bar_gem"], "curved": ["guard_curved", "guard_curved_gem"]},
+    "blade": {"long": ["blade_long", "blade_long_runes"], "seax": ["blade_seax", "blade_seax_runes"],
+              "great": ["blade_great", "blade_great_runes"], "bearded": ["blade_bearded", "blade_bearded_runes"]},
+    "guard": {"bar": ["guard_bar", "guard_bar_gem"], "curved": ["guard_curved", "guard_curved_gem"],
+              "knot": ["guard_knot", "guard_knot_gem"]},
     "grip": {"wrap": ["grip"]},
-    "pommel": {"lobed": ["pommel_lobed"], "nut": ["pommel_nut"]},
+    "pommel": {"lobed": ["pommel_lobed"], "nut": ["pommel_nut"], "hammer": ["pommel_hammer"]},
 }, flair=cf(0, 1.0, 0, s=0.75))
 
 # -- shields ------------------------------------------------------------------
@@ -156,8 +204,16 @@ for i in range(8):
         x, y = math.cos(a) * r, math.sin(a) * r
         straps.ball(0.05, cf(*bend((x, y, EZ - 0.03), BX, BYB)), segments=6)
 
+kite = [(0, -2.0)] + [(1.0 * math.sin(math.pi / 2 * i / 10) ** 0.7, -2.0 + 2.6 * i / 10) for i in range(1, 11)] \
+    + arc_pts(0, 0.6, 1.0, 0, 180, 15)[1:-1] + \
+    [(-1.0 * math.sin(math.pi / 2 * i / 10) ** 0.7, -2.0 + 2.6 * i / 10) for i in range(10, 0, -1)]
+T.part("shield_kite", "body").shell(kite, SD, bend_x=2.2, bend_y=BYB * 2, cuts=10)
+T.part("shield_kite_rim", "trim").sweep([bend((x, y, 0), 2.2, BYB * 2) for x, y in outline_offset(kite, 0.02)],
+                                        0.07, sides=6, closed=True)
+
 T.kit("shield", {
     "body": {"round": ["shield_round", "shield_round_rim", "shield_boss", "shield_handle"],
+             "kite": ["shield_kite", "shield_kite_rim", "shield_boss", "shield_handle"],
              "planks": ["shield_planks", "shield_planks_rim", "shield_boss", "shield_handle"]},
     "emblem": {"pinwheel": ["emblem_pinwheel"], "straps": ["emblem_straps"]},
 }, flair=cf(0, 0.0, -0.3, rx=deg(90), s=1.25))
@@ -224,14 +280,34 @@ for sgn in (-1, 1):
                   sides=5, radii=[0.04, 0.03, 0.012])
 T.part("healer_antlers_gem", "gem").ball(0.17, cf(0, TOP + 0.35, 0), segments=12)
 
+fr = T.part("mage_frost", "gem")
+for k, (ax, az, ln) in enumerate(((0, 0, 0.9), (25, 0, 0.6), (-25, 40, 0.55), (20, 140, 0.5), (-20, 230, 0.6),
+                                  (30, 300, 0.45))):
+    fr.gem(0.1, ln, cf(0, TOP + 0.15, 0, ry=deg(az)) @ cf(0, 0, 0, rz=deg(ax)) @ cf(0, ln * 0.45, 0), sides=5)
+T.part("mage_frost_collar", "trim").revolve([(TOP - 0.1, 0.1), (TOP + 0.1, 0.16), (TOP + 0.18, 0.12)],
+                                             segments=10, lobes=(5, 0.15))
+
+cr = T.part("healer_apple_cradle", "trim")
+for k in range(3):
+    a = math.radians(k * 120)
+    c, s_ = math.cos(a), math.sin(a)
+    pts = [(0, TOP), (0.15, TOP + 0.15), (0.3, TOP + 0.45), (0.26, TOP + 0.75), (0.12, TOP + 0.9)]
+    cr.sweep([(x * c, y, -x * s_) for x, y in pts], 0.04, sides=6, radii=[0.06, 0.05, 0.045, 0.035, 0.015])
+ap = T.part("healer_apple", "gem")  # Idunn's golden apple
+ap.revolve([(TOP + 0.22, 0.0), (TOP + 0.26, 0.12), (TOP + 0.38, 0.24), (TOP + 0.55, 0.25), (TOP + 0.68, 0.18),
+            (TOP + 0.66, 0.05), (TOP + 0.62, 0.0)], segments=14)
+ap.cyl(0.12, 0.02, cf(0.02, TOP + 0.72, 0, rz=deg(-15)), segments=5, bevel=0)
+
 T.kit("mage_staff", {
     "shaft": {"ash": ["staff_shaft", "staff_wraps", "staff_foot"]},
-    "head": {"claw": ["mage_claws", "mage_crystal"], "runestone": ["mage_runestone", "mage_runestone_runes"]},
+    "head": {"claw": ["mage_claws", "mage_crystal"], "runestone": ["mage_runestone", "mage_runestone_runes"],
+             "frost": ["mage_frost", "mage_frost_collar"]},
 }, flair=cf(0, TOP + 0.55, 0, s=0.75))
 T.kit("healer_staff", {
     "shaft": {"ash": ["staff_shaft", "staff_wraps", "staff_foot"]},
     "head": {"worldtree": ["healer_tree", "healer_tree_orb", "healer_tree_leaves"],
-             "antlers": ["healer_antlers", "healer_antlers_gem"]},
+             "antlers": ["healer_antlers", "healer_antlers_gem"],
+             "apple": ["healer_apple_cradle", "healer_apple"]},
 }, flair=cf(0, TOP + 0.6, 0, s=0.8))
 
 # -- armour -----------------------------------------------------------------------

@@ -4,7 +4,7 @@ thunderbolt, Asclepius and laurel staffs, Corinthian helm and muscle cuirass."""
 import math
 
 from common import Tower
-from gear import (arc_pts, bend, cf, circle, deg, ellipse_ring, inlay, lerp, mirror_x, orient,
+from gear import (arc_pts, bend, cf, circle, deg, ellipse_ring, inlay, lerp, mirror_x, orient, outline_offset,
                   smooth_profile)
 
 T = Tower("greek", "Greek")
@@ -65,8 +65,42 @@ p = T.part("pommel_ring", "trim")
 p.torus(0.16, 0.045, cf(0, -GY - 0.22, 0, rx=deg(90)), segments=16, sides=6)
 p.cyl(0.08, 0.08, cf(0, -GY - 0.03, 0), segments=10)
 
+
+
+def makh_spine(t):
+    return (-0.12 * t * t, BY + 2.5 * t)
+
+
+def makh_width(t):  # a heavy chopper that widens toward the tip
+    return smooth_profile([(0, 0.11), (0.72, 0.29), (0.9, 0.26), (1, 0.0)], t)
+
+
+def makh_thick(t):
+    return smooth_profile([(0, 0.07), (1, 0.02)], t)
+
+
+T.part("blade_makhaira", "blade").blade(makh_spine, makh_width, makh_thick, single=True, back=0.05, samples=22)
+inlay(T.part("blade_makhaira_inlay", "glow"), makh_spine, makh_width, makh_thick, 0.08, 0.85, frac=0.35, w=0.035)
+
+
+def hero_spine(t):
+    return (0.0, BY + 3.3 * t)
+
+
+def hero_width(t):  # a long leaf blade for heroes
+    return smooth_profile([(0, 0.15), (0.2, 0.13), (0.66, 0.25), (0.9, 0.14), (1, 0.0)], t)
+
+
+def hero_thick(t):
+    return smooth_profile([(0, 0.065), (1, 0.02)], t)
+
+
+T.part("blade_hero", "blade").blade(hero_spine, hero_width, hero_thick, samples=24)
+inlay(T.part("blade_hero_inlay", "glow"), hero_spine, hero_width, hero_thick, 0.03, 0.8, w=0.045)
+
 T.kit("sword", {
-    "blade": {"xiphos": ["blade_xiphos", "blade_xiphos_inlay"], "kopis": ["blade_kopis", "blade_kopis_inlay"]},
+    "blade": {"xiphos": ["blade_xiphos", "blade_xiphos_inlay"], "kopis": ["blade_kopis", "blade_kopis_inlay"],
+              "makhaira": ["blade_makhaira", "blade_makhaira_inlay"], "hero": ["blade_hero", "blade_hero_inlay"]},
     "guard": {"flared": ["guard_flared", "guard_flared_gem"], "discs": ["guard_discs", "guard_discs_gem"]},
     "grip": {"bound": ["grip"]},
     "pommel": {"disc": ["pommel_disc"], "ring": ["pommel_ring"]},
@@ -122,10 +156,34 @@ bolt = [(-0.12, 0.95), (0.18, 0.95), (0.02, 0.25), (0.28, 0.25), (-0.12, -0.95),
 T.part("emblem_bolt", "glow").shell(bolt[::-1], 0.05, bend_x=B, bend_y=B, at=cf(0, 0, EZ), cuts=6, bevel=0.015)
 T.part("emblem_bolt_gem", "gem").ball(0.08, cf(0, 0.06, EZ - 0.05), segments=8)
 
+# Shield is Greece's affinity role: four shield shapes and three faces (12 shields).
+pelte = arc_pts(0, 0.75, 1.7, 160, 380, 26) + arc_pts(0, 1.55, 0.7, -10, -170, 14)
+T.part("shield_pelte", "body").shell(pelte, SD, bend_x=B, bend_y=B * 2, cuts=10)
+T.part("shield_pelte_rim", "trim").sweep([bend((x, y, 0), B, B * 2) for x, y in outline_offset(pelte, 0.03)], 0.08,
+                                         sides=6, closed=True)
+tower = [(-1.0, -1.75), (1.0, -1.75), (1.0, 1.3)] + arc_pts(0, 1.3, 1.0, 0, 180, 15)[1:-1] + [(-1.0, 1.3)]
+T.part("shield_tower", "body").shell(tower, SD, bend_x=1.35, bend_y=8.0, cuts=12)
+tr = T.part("shield_tower_rim", "trim")
+tr.sweep([bend((x, y, 0), 1.35, 8.0) for x, y in outline_offset(tower, 0.02)], 0.07, sides=6, closed=True)
+tr.sweep([bend((0, y, -0.1), 1.35, 8.0) for y in (-1.7, -0.5, 0.6, 2.1)], 0.07, sides=6)  # centre spine
+
+trident = T.part("emblem_trident", "glow")
+trident.shell([(-0.05, -1.0), (0.05, -1.0), (0.05, 0.3), (-0.05, 0.3)], 0.05, bend_x=B, bend_y=B,
+              at=cf(0, 0, EZ), cuts=6, bevel=0.012)
+trident.shell([(-0.42, 0.25), (0.42, 0.25), (0.42, 0.35), (-0.42, 0.35)], 0.05, bend_x=B, bend_y=B,
+              at=cf(0, 0, EZ), cuts=6, bevel=0.012)
+for x in (-0.37, 0.0, 0.37):
+    trident.shell([(x - 0.06, 0.3), (x + 0.06, 0.3), (x + 0.05, 0.75), (x + 0.12, 0.72), (x, 0.98),
+                   (x - 0.12, 0.72), (x - 0.05, 0.75)], 0.05, bend_x=B, bend_y=B, at=cf(0, 0, EZ), cuts=3, bevel=0.01)
+T.part("emblem_trident_gem", "gem").ball(0.07, cf(0, 0.3, EZ - 0.05), segments=8)
+
 T.kit("shield", {
     "body": {"aspis": ["shield_aspis", "shield_aspis_rim", "shield_handle"],
-             "dipylon": ["shield_dipylon", "shield_dipylon_rim", "shield_handle"]},
-    "emblem": {"laurel": ["emblem_laurel", "emblem_laurel_gem"], "bolt": ["emblem_bolt", "emblem_bolt_gem"]},
+             "dipylon": ["shield_dipylon", "shield_dipylon_rim", "shield_handle"],
+             "pelte": ["shield_pelte", "shield_pelte_rim", "shield_handle"],
+             "tower": ["shield_tower", "shield_tower_rim", "shield_handle"]},
+    "emblem": {"laurel": ["emblem_laurel", "emblem_laurel_gem"], "bolt": ["emblem_bolt", "emblem_bolt_gem"],
+               "trident": ["emblem_trident", "emblem_trident_gem"]},
 }, flair=cf(0, 0.0, -0.4, rx=deg(90), s=1.3))
 
 # -- staffs --------------------------------------------------------------------------
@@ -180,14 +238,33 @@ for i in range(16):
 laurel.sweep([(0, TOP, 0), (0, TOP + 0.2, 0)], 0.05, sides=6)
 T.part("healer_laurel_orb", "gem").ball(0.2, cf(0, TOP + 0.55, 0), segments=14)
 
+hel = T.part("mage_helios", "trim")
+hel.cyl(0.08, 0.3, cf(0, TOP + 0.55, 0, rx=deg(90)), segments=20)
+for i in range(12):
+    a = 2 * math.pi * i / 12
+    ln = 0.34 if i % 2 else 0.24
+    hel.plate([(0.28, -0.07), (0.28 + ln, 0.0), (0.28, 0.07)], 0.05,
+              at=cf(0, TOP + 0.55, 0, rz=a), bevel=0.01)
+hel.cyl(0.3, 0.07, cf(0, TOP + 0.12, 0), segments=8)
+T.part("mage_helios_gem", "gem").cyl(0.06, 0.2, cf(0, TOP + 0.55, -0.05, rx=deg(90)), segments=16)
+
 T.kit("mage_staff", {
     "shaft": {"column": ["staff_shaft", "staff_caps"]},
-    "head": {"brazier": ["mage_brazier", "mage_flame"], "bolt": ["mage_bolt", "mage_bolt_gem"]},
+    "head": {"brazier": ["mage_brazier", "mage_flame"], "bolt": ["mage_bolt", "mage_bolt_gem"],
+             "helios": ["mage_helios", "mage_helios_gem"]},
 }, flair=cf(0, TOP + 0.6, 0, s=0.8))
+ch = T.part("healer_chalice", "trim")  # Hygieia's bowl
+ch.revolve([(TOP, 0.09), (TOP + 0.2, 0.06), (TOP + 0.3, 0.12), (TOP + 0.36, 0.38), (TOP + 0.48, 0.46),
+            (TOP + 0.5, 0.42), (TOP + 0.42, 0.34), (TOP + 0.38, 0.0)], segments=24)
+for sgn in (-1, 1):
+    ch.torus(0.1, 0.025, cf(sgn * 0.48, TOP + 0.4, 0, rx=deg(90)), segments=12, sides=4)
+T.part("healer_chalice_orb", "gem").ball(0.22, cf(0, TOP + 0.62, 0), segments=14)
+
 T.kit("healer_staff", {
     "shaft": {"column": ["staff_shaft", "staff_caps"]},
     "head": {"asclepius": ["healer_snake", "healer_snake_eyes", "healer_rod_top"],
-             "laurel": ["healer_laurel", "healer_laurel_orb"]},
+             "laurel": ["healer_laurel", "healer_laurel_orb"],
+             "chalice": ["healer_chalice", "healer_chalice_orb"]},
 }, flair=cf(0, TOP + 0.55, 0, s=0.8))
 
 # -- armour -------------------------------------------------------------------------

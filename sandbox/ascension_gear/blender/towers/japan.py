@@ -84,8 +84,38 @@ p.torus(0.07, 0.025, cf(0, -GY - 0.12, 0, rx=deg(90)), segments=10, sides=5)
 T.part("pommel_tassel_cord", "cloth").sweep([(0, -GY - 0.18, 0), (0.05, -GY - 0.4, -0.02), (0.02, -GY - 0.62, 0.02),
                                             (0.08, -GY - 0.78, 0)], 0.04, sides=6, radii=[0.03, 0.04, 0.05, 0.07])
 
+
+
+def nodachi_spine(t):
+    return (0.3 * t * t, BY + 4.1 * t)
+
+
+def nodachi_width(t):
+    return smooth_profile([(0, 0.17), (0.88, 0.14), (0.94, 0.13), (1, 0.0)], t)
+
+
+T.part("blade_nodachi", "blade").blade(nodachi_spine, nodachi_width, katana_thick, single=True, back=0.045,
+                                       samples=32)
+inlay(T.part("blade_nodachi_hamon", "glow"), nodachi_spine, nodachi_width, katana_thick, 0.03, 0.9, frac=0.55,
+      w=0.03, lift=0.006)
+
+
+def chokuto_spine(t):
+    return (0.0, BY + 2.9 * t)
+
+
+def chokuto_width(t):  # straight single edge with an angled kissaki
+    return smooth_profile([(0, 0.17), (0.9, 0.17), (1, 0.0)], t)
+
+
+T.part("blade_chokuto", "blade").blade(chokuto_spine, chokuto_width, tsurugi_thick, single=True, back=0.045,
+                                       samples=14)
+inlay(T.part("blade_chokuto_hamon", "glow"), chokuto_spine, chokuto_width, tsurugi_thick, 0.03, 0.88, frac=0.55,
+      w=0.03, lift=0.006)
+
 T.kit("sword", {
-    "blade": {"katana": ["blade_katana", "blade_katana_hamon"], "tsurugi": ["blade_tsurugi", "blade_tsurugi_inlay"]},
+    "blade": {"katana": ["blade_katana", "blade_katana_hamon"], "tsurugi": ["blade_tsurugi", "blade_tsurugi_inlay"],
+              "nodachi": ["blade_nodachi", "blade_nodachi_hamon"], "chokuto": ["blade_chokuto", "blade_chokuto_hamon"]},
     "guard": {"mokko": ["guard_mokko", "guard_mokko_gem"], "round": ["guard_round", "guard_round_gem"]},
     "grip": {"ito": ["grip"]},
     "pommel": {"kashira": ["pommel_kashira"], "tassel": ["pommel_tassel", "pommel_tassel_cord"]},
@@ -152,8 +182,16 @@ for k in range(3):
                  cuts=2, bevel=0.012)
 T.part("emblem_kikko_gem", "gem").ball(0.09, cf(0, 0.2, EZ - 0.04), segments=8)
 
+T.part("shield_maru", "body").shell(circle(1.45, 36), SD, bend_x=B, bend_y=B, cuts=10)
+mr = T.part("shield_maru_rim", "trim")
+mr.sweep([bend((x, y, 0), B, B) for x, y in circle(1.49, 36)], 0.09, sides=6, closed=True)
+for i in range(8):  # studs around the rim
+    a = 2 * math.pi * i / 8 + 0.2
+    mr.ball(0.07, cf(*bend((1.25 * math.cos(a), 1.25 * math.sin(a), -SD / 2 - 0.02), B, B)), segments=6)
+
 T.kit("shield", {
     "body": {"tate": ["shield_tate", "shield_tate_rim", "shield_handle"],
+             "maru": ["shield_maru", "shield_maru_rim", "shield_handle"],
              "lames": ["shield_lames", "shield_lames_lace", "shield_handle"]},
     "emblem": {"tomoe": ["emblem_tomoe"], "kikko": ["emblem_kikko", "emblem_kikko_gem"]},
 }, flair=cf(0, 0.2, -0.3, rx=deg(90), s=1.3))
@@ -217,15 +255,45 @@ gh.cyl(0.5, 0.07, cf(0, TOP + 0.4, 0), segments=8)
 gh.gem(0.08, 0.3, cf(0, TOP + 0.8, 0), sides=4)
 T.part("healer_gohei_gem", "gem").ball(0.12, cf(0, TOP + 0.38, -0.06), segments=10)
 
+# Mage is Japan's affinity role: two extra heads.
+kb = T.part("mage_kitsune_branch", "trim")
+kb.sweep([(0, TOP - 0.1, 0), (0.1, TOP + 0.3, 0), (0.05, TOP + 0.7, 0), (-0.25, TOP + 1.0, 0), (-0.5, TOP + 0.95, 0)],
+         0.05, sides=6, radii=[0.07, 0.06, 0.05, 0.04, 0.02])
+for (x, y), ln in (((0.08, TOP + 0.45), 0.3), ((-0.12, TOP + 0.88), 0.28)):
+    kb.sweep([(x, y, 0), (x + 0.2, y + ln * 0.7, 0.02), (x + 0.3, y + ln, 0)], 0.03, sides=5, radii=[0.035, 0.025, 0.01])
+kf = T.part("mage_kitsune_fire", "gem")  # three fox-fire wisps hanging off the branch
+for x, y in ((0.38, TOP + 0.6), (-0.5, TOP + 0.75), (0.2, TOP + 1.25)):
+    kf.revolve([(y - 0.15, 0.0), (y - 0.1, 0.11), (y + 0.02, 0.13), (y + 0.15, 0.08), (y + 0.3, 0.0)],
+               segments=10, lobes=(4, 0.2), at=cf(x, 0, 0))
+fan = T.part("mage_gunbai", "trim")
+gourd = [(0.0, 0.0), (0.14, 0.04), (0.42, 0.2), (0.52, 0.48), (0.46, 0.8), (0.26, 1.02), (0.0, 1.08)]
+fan.plate(mirror_x(gourd[::-1]), 0.06, at=cf(0, TOP + 0.05, 0), bevel=0.02)
+T.part("mage_gunbai_mon", "glow").torus(0.22, 0.035, cf(0, TOP + 0.62, -0.05, rx=deg(90)), segments=20, sides=5)
+T.part("mage_gunbai_gem", "gem").ball(0.11, cf(0, TOP + 0.62, -0.05), segments=10, scale=(1, 1, 0.5))
+
 T.kit("mage_staff", {
     "shaft": {"bamboo": ["staff_shaft", "staff_fittings"]},
     "head": {"magatama": ["mage_magatama", "mage_magatama_frame", "mage_magatama_orb"],
-             "lantern": ["mage_lantern", "mage_lantern_light"]},
+             "lantern": ["mage_lantern", "mage_lantern_light"],
+             "kitsune": ["mage_kitsune_branch", "mage_kitsune_fire"],
+             "gunbai": ["mage_gunbai", "mage_gunbai_mon", "mage_gunbai_gem"]},
 }, flair=cf(0, TOP + 0.7, 0, s=0.85))
+sz = T.part("healer_suzu", "trim")  # kagura bell tree
+for y, r in ((TOP + 0.2, 0.34), (TOP + 0.55, 0.26), (TOP + 0.85, 0.18)):
+    sz.torus(r, 0.025, cf(0, y, 0), segments=18, sides=4)
+sz.cyl(1.15, 0.05, cf(0, TOP + 0.55, 0), segments=8)
+sz.gem(0.06, 0.24, cf(0, TOP + 1.2, 0), sides=4)
+bells = T.part("healer_suzu_bells", "gem")
+for y, r, n in ((TOP + 0.2, 0.34, 7), (TOP + 0.55, 0.26, 5), (TOP + 0.85, 0.18, 3)):
+    for i in range(n):
+        a = 2 * math.pi * i / n
+        bells.ball(0.065, cf(r * math.cos(a), y - 0.07, r * math.sin(a)), segments=8)
+
 T.kit("healer_staff", {
     "shaft": {"bamboo": ["staff_shaft", "staff_fittings"]},
     "head": {"shakujo": ["healer_shakujo", "healer_shakujo_gem"],
-             "gohei": ["healer_gohei", "healer_gohei_top", "healer_gohei_gem"]},
+             "gohei": ["healer_gohei", "healer_gohei_top", "healer_gohei_gem"],
+             "suzu": ["healer_suzu", "healer_suzu_bells"]},
 }, flair=cf(0, TOP + 0.7, 0, s=0.8))
 
 # -- armour ----------------------------------------------------------------------------

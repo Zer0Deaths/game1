@@ -4,7 +4,7 @@ staffs, nemes and broad-collar armour."""
 import math
 
 from common import Tower
-from gear import (orient, arc_pts, cf, deg, ellipse_ring, inlay, lerp, mirror_x, outline_offset,
+from gear import (orient, arc_pts, cf, circle, deg, ellipse_ring, inlay, lerp, mirror_x, outline_offset,
                   smooth_profile, bend, spine_frame)
 
 T = Tower("egypt", "Egypt")
@@ -90,8 +90,51 @@ pom.ball(0.19, cf(0, -0.62, 0), segments=14, scale=(1.15, 0.85, 0.75))
 pom.torus(0.13, 0.035, cf(0, -0.47, 0), segments=14, sides=6)
 T.part("pommel_scarab_gem", "gem").ball(0.08, cf(0, -0.62, -0.13), segments=8, scale=(1, 1.2, 0.5))
 
+
+
+def obelisk_spine(t):
+    return (0.0, BY + 2.8 * t)
+
+
+def obelisk_width(t):  # tapers like an obelisk, then a sharp pyramidion tip
+    return smooth_profile([(0, 0.2), (0.86, 0.12), (0.9, 0.115), (1, 0.0)], t)
+
+
+def obelisk_thick(t):
+    return smooth_profile([(0, 0.085), (0.88, 0.05), (1, 0.02)], t)
+
+
+T.part("blade_obelisk", "blade").blade(obelisk_spine, obelisk_width, obelisk_thick, samples=16)
+ob = T.part("blade_obelisk_glyphs", "glow")
+inlay(ob, obelisk_spine, obelisk_width, obelisk_thick, 0.04, 0.84, w=0.045)
+for i in range(6):  # cartouche bars across the face
+    t = 0.12 + i * 0.12
+    for zs in (-1, 1):
+        ob.box((obelisk_width(t) * 1.1, 0.03, 0.02), cf(0, BY + 2.8 * t, zs * (obelisk_thick(t) + 0.004)), bevel=0)
+
+
+def scorpion_spine(t):  # an S-curve that hooks forward at the tip like a stinger
+    hook = max(0.0, t - 0.68) / 0.32
+    return (-0.12 * math.sin(math.pi * t) + 0.34 * hook * hook, BY + 2.7 * t - 0.12 * hook * hook)
+
+
+def scorpion_width(t):
+    return smooth_profile([(0, 0.13), (0.55, 0.21), (0.88, 0.13), (1, 0.0)], t)
+
+
+def scorpion_thick(t):
+    return smooth_profile([(0, 0.065), (1, 0.02)], t)
+
+
+T.part("blade_scorpion", "blade").blade(scorpion_spine, scorpion_width, scorpion_thick, single=True, back=0.06,
+                                        samples=30)
+inlay(T.part("blade_scorpion_inlay", "glow"), scorpion_spine, scorpion_width, scorpion_thick, 0.05, 0.85,
+      frac=0.35, w=0.035)
+
 T.kit("sword", {
-    "blade": {"khopesh": ["blade_khopesh", "blade_khopesh_inlay"], "sunblade": ["blade_sun", "blade_sun_inlay"]},
+    "blade": {"khopesh": ["blade_khopesh", "blade_khopesh_inlay"], "sunblade": ["blade_sun", "blade_sun_inlay"],
+              "obelisk": ["blade_obelisk", "blade_obelisk_glyphs"],
+              "scorpion": ["blade_scorpion", "blade_scorpion_inlay"]},
     "guard": {"crescent": ["guard_crescent", "guard_crescent_gem"], "wings": ["guard_wings", "guard_wings_gem"]},
     "grip": {"wrap": ["grip"]},
     "pommel": {"lotus": ["pommel_lotus"], "scarab": ["pommel_scarab", "pommel_scarab_gem"]},
@@ -140,8 +183,18 @@ em.sweep([bend((x, y, EZ), BEND) for x, y in
 em.sweep([bend((x, y, EZ), BEND) for x, y in [(-0.2, 0.13), (-0.32, -0.25), (-0.42, -0.45)]], 0.04, sides=6)
 T.part("emblem_eye_gem", "gem").cyl(0.06, 0.15, cf(0, 0.32, EZ - 0.05, rx=deg(90)), segments=14)
 
+sun = circle(1.45, 36)
+T.part("shield_sun", "body").shell(sun, SD, bend_x=BEND, bend_y=BEND * 2, cuts=10)
+sr = T.part("shield_sun_rim", "trim")
+sr.sweep([bend((x, y, 0), BEND, BEND * 2) for x, y in circle(1.48, 36)], 0.08, sides=6, closed=True)
+for i in range(16):  # sun rays around the rim
+    a = 2 * math.pi * i / 16
+    x, y = 1.6 * math.cos(a), 1.6 * math.sin(a)
+    sr.gem(0.07, 0.3, cf(*bend((x, y, 0), BEND, BEND * 2), rz=a - math.pi / 2), sides=4)
+
 T.kit("shield", {
     "body": {"tall": ["shield_tall", "shield_tall_rim", "shield_handle"],
+             "sun": ["shield_sun", "shield_sun_rim", "shield_handle"],
              "leaf": ["shield_leaf", "shield_leaf_rim", "shield_handle"]},
     "emblem": {"sundisc": ["emblem_sundisc", "emblem_sundisc_gem"], "eye": ["emblem_eye", "emblem_eye_gem"]},
 }, flair=cf(0, 0.0, -0.3, rx=deg(90), s=1.6))
@@ -181,13 +234,46 @@ lotus.revolve([(TOP - 0.05, 0.08), (TOP + 0.15, 0.1), (TOP + 0.35, 0.3), (TOP + 
                (TOP + 0.5, 0.3), (TOP + 0.3, 0.16), (TOP + 0.28, 0.0)], segments=32, lobes=(8, 0.18))
 T.part("healer_lotus_gem", "gem").ball(0.2, cf(0, TOP + 0.6, 0), segments=14)
 
+scar = T.part("mage_scarab", "trim")
+scar.ball(0.22, cf(0, TOP + 0.2, 0.0), segments=14, scale=(1.0, 1.2, 0.75))  # beetle body
+scar.ball(0.11, cf(0, TOP + 0.46, -0.02), segments=10, scale=(1.2, 0.8, 0.8))  # head
+for sgn in (-1, 1):
+    for k, y in enumerate((0.05, 0.2, 0.35)):
+        scar.sweep([(sgn * 0.18, TOP + y, 0), (sgn * 0.34, TOP + y + 0.05, -0.02), (sgn * 0.38, TOP + y - 0.1, -0.06)],
+                   0.025, sides=4)
+    scar.sweep([(sgn * 0.08, TOP + 0.5, 0), (sgn * 0.22, TOP + 0.7, -0.02), (sgn * 0.2, TOP + 0.9, 0)], 0.035,
+               sides=5)  # front legs lift the sun
+T.part("mage_scarab_sun", "gem").ball(0.24, cf(0, TOP + 1.05, 0), segments=14)
+
 T.kit("mage_staff", {
     "shaft": {"lapis": ["staff_shaft", "staff_bands", "staff_foot"]},
-    "head": {"sundisc": ["mage_horns", "mage_sun"], "was": ["mage_was", "mage_was_gem"]},
+    "head": {"sundisc": ["mage_horns", "mage_sun"], "was": ["mage_was", "mage_was_gem"],
+             "scarab": ["mage_scarab", "mage_scarab_sun"]},
 }, flair=cf(0, TOP + 0.6, 0, s=0.8))
+# Healer is Egypt's affinity role: two extra heads.
+sis = T.part("healer_sistrum", "trim")
+sis.sweep([(0.28 * math.sin(a), TOP + 0.2 + 0.55 * (1 - math.cos(a)) * 0.95, 0) for a in
+           [lerp(-math.pi * 0.98, math.pi * 0.98, i / 22) for i in range(23)]] , 0.05, sides=6)
+for y in (TOP + 0.5, TOP + 0.75, TOP + 1.0):
+    sis.cyl(0.66, 0.022, cf(0, y, 0, rz=deg(90)), segments=6, bevel=0)
+    for sgn in (-1, 1):
+        sis.cyl(0.03, 0.06, cf(sgn * 0.12, y, 0, rz=deg(90)), segments=10, bevel=0)  # jingling discs
+sis.cyl(0.25, 0.08, cf(0, TOP + 0.1, 0), segments=10)
+T.part("healer_sistrum_gem", "gem").ball(0.1, cf(0, TOP + 1.25, 0), segments=10)
+
+isis = T.part("healer_isis", "trim")
+for sgn in (-1, 1):
+    wing = [(0.08, 0.0), (0.35, 0.1), (0.62, 0.32), (0.78, 0.6), (0.7, 0.58), (0.66, 0.46), (0.56, 0.42),
+            (0.52, 0.3), (0.4, 0.26), (0.36, 0.16), (0.2, 0.1), (0.08, 0.08)]
+    isis.plate([(sgn * x, y) for x, y in wing][::sgn], 0.08, at=cf(0, TOP + 0.3, 0), bevel=0.02)
+isis.cyl(0.4, 0.1, cf(0, TOP + 0.2, 0), segments=10)
+isis.torus(0.26, 0.035, cf(0, TOP + 0.75, 0, rx=deg(90)), segments=18, sides=5)
+T.part("healer_isis_orb", "gem").ball(0.2, cf(0, TOP + 0.75, 0), segments=14)
+
 T.kit("healer_staff", {
     "shaft": {"lapis": ["staff_shaft", "staff_bands", "staff_foot"]},
-    "head": {"ankh": ["healer_ankh", "healer_ankh_gem"], "lotus": ["healer_lotus", "healer_lotus_gem"]},
+    "head": {"ankh": ["healer_ankh", "healer_ankh_gem"], "lotus": ["healer_lotus", "healer_lotus_gem"],
+             "sistrum": ["healer_sistrum", "healer_sistrum_gem"], "isis": ["healer_isis", "healer_isis_orb"]},
 }, flair=cf(0, TOP + 0.6, 0, s=0.8))
 
 # -- armour (character frame, blocky R15 at default scale) --------------------

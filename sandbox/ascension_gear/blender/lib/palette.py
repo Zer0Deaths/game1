@@ -17,6 +17,12 @@ Roblox, glow > 1 means Material Neon.
 RARITIES = ("common", "rare", "epic", "legendary", "mythic")
 TOWERS = ("egypt", "norse", "greek", "japan")
 
+# Every role gets gear from every tower. Each tower is best at one role: it has
+# the most variants for it, and its gear gives that role a small bonus. Kept
+# small on purpose so players still mix towers for the look they want.
+AFFINITY = {"norse": "warrior", "greek": "shield", "japan": "mage", "egypt": "healer"}
+AFFINITY_BONUS = 0.08  # +8% to the role's main stat when the gear's tower matches the player's role
+
 RARITY_COLOUR = {
     "common": (158, 152, 140),
     "rare": (60, 140, 255),
