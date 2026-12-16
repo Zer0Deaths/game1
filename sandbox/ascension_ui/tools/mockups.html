@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!-- Offline mockups of the Ascension UI sandbox. Same layout numbers as the Luau
+     (900 x 420 design pixels). Rendered to PNG by tools/render_mockups.py.
+     These are pictures of the design, not Studio captures. -->
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@600;700&family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0A0E1A;--night:#121A2E;--lapis:#1E3A78;--line:#3A4A6E;--sand:#F3E6C8;--mute:#9AA3B8;--gold:#FFC83D;--goldDeep:#8A5A12;--robux:#00B06F;--robuxDeep:#0B3B2A;--boss:#E0313B;
+--war:#FF9F1C;--mag:#6C5CFF;--shd:#1FD1C1;--hea:#2EE27A;--common:#B9B4AA;--rare:#3C8CFF;--epic:#AA50FF;--leg:#FFAA28;--myth:#FF2D55}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:900px;height:420px;overflow:hidden;font-family:Montserrat,sans-serif;color:var(--sand);background:#000}
+.screen{position:relative;width:900px;height:420px;overflow:hidden}
+.arena{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 120%,#6b5236 0%,#3a2c20 35%,#151018 75%);}
+.arena .pillar{position:absolute;bottom:60px;width:26px;background:linear-gradient(#5c4630,#2a2018);}
+.arena .floor{position:absolute;left:0;right:0;bottom:0;height:150px;background:linear-gradient(#5d4630,#2e2219);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+.boss{position:absolute;left:390px;top:110px;width:150px;height:200px}
+.boss .b{position:absolute;background:#2e4a3a;border-radius:20px}
+.hero{position:absolute;left:430px;top:268px;width:26px;height:58px;background:#c9a27a;border-radius:8px 8px 4px 4px}
+.hero:after{content:"";position:absolute;left:-14px;top:10px;width:6px;height:46px;background:#ddd;transform:rotate(-25deg)}
+.ring{position:absolute;left:345px;top:262px;width:240px;height:60px;border:3px solid rgba(224,49,59,.9);border-radius:50%;background:rgba(224,49,59,.18)}
+.panel{background:rgba(10,14,26,.65);border-radius:12px}
+.t{position:absolute;white-space:nowrap}
+.bar{position:absolute;background:rgba(10,14,26,.85);border-radius:3px;overflow:hidden}
+.bar>i{display:block;height:100%;border-radius:3px}
+.title{font-family:'Bodoni Moda',serif;font-weight:700}
+.crest{position:absolute;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center}
+.btn{position:absolute;border-radius:50%;background:rgba(18,26,46,.82);display:flex;align-items:center;justify-content:center;font-weight:900;overflow:hidden}
+.btn .fill{position:absolute;left:0;right:0;bottom:0}
+.btn span{position:relative;z-index:2}
+.pill{position:absolute;border-radius:18px;background:rgba(10,14,26,.7);display:flex;align-items:center;gap:6px;padding:0 12px;font-weight:900}
+.ankh{display:inline-block;position:relative;width:13px;height:21px}
+.ankh:before{content:"";position:absolute;left:2px;top:0;width:9px;height:9px;border:2.5px solid currentColor;border-radius:50%}
+.ankh:after{content:"";position:absolute;left:5.5px;top:10px;width:2.5px;height:11px;background:currentColor;box-shadow:-5.5px 0 0 -0px transparent}
+.ankh i{position:absolute;left:0;top:10px;width:13px;height:2.5px;background:currentColor}
+.sq{position:absolute;border-radius:10px}
+.chip{display:inline-block;padding:6px 12px;border-radius:13px;background:var(--night);color:var(--mute);font-size:11px;font-weight:700;margin-right:6px}
+.chip.on{background:var(--lapis);color:#fff}
+.card{position:absolute;width:124px;height:150px;background:var(--night);border-radius:10px;overflow:hidden}
+.card .top{position:absolute;left:0;right:0;top:0;height:70px;opacity:.18}
+.card .r{position:absolute;left:8px;top:5px;font-size:9px;font-weight:900}
+.card .home{position:absolute;right:6px;top:54px;font-size:8px;font-weight:900}
+.card .n{position:absolute;left:8px;top:76px;font-size:12px;font-weight:700;width:110px;white-space:normal;line-height:1.15}
+.card .s{position:absolute;left:8px;top:106px;font-size:9px;color:var(--mute);font-weight:500}
+.card .p{position:absolute;left:8px;top:128px;font-size:11px;font-weight:900}
+.icon{position:absolute;left:35px;top:14px;width:54px;height:54px;transform-origin:50% 50%;scale:.82}
+.icon i{position:absolute;background:currentColor;border-radius:2px}
+.rail{position:absolute;left:0;top:0;bottom:0;width:170px;background:var(--night);border-radius:16px}
+.rb{position:absolute;left:10px;width:150px;height:36px;border-radius:8px;font-size:14px;font-weight:700;color:var(--mute);padding-left:16px;display:flex;align-items:center}
+.rb.on{background:var(--ink);color:#fff}
+.rb.on:before{content:"";position:absolute;left:0;top:8px;width:4px;height:20px;border-radius:2px;background:var(--c)}
+.shopPanel{position:absolute;left:10px;top:10px;width:880px;height:400px;background:rgba(10,14,26,.97);border:1px solid var(--line);border-radius:16px}
+.close{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:8px;background:var(--night);display:flex;align-items:center;justify-content:center;font-size:17px}
+.label{position:absolute;font-family:Montserrat;font-weight:800;font-size:11px;color:#fff;background:#E0313B;padding:3px 8px;border-radius:4px}
+</style></head><body>
+<div id="root"></div>
+<script>
+const R={common:['Common','●','var(--common)'],rare:['Rare','◆','var(--rare)'],epic:['Epic','▲','var(--epic)'],legendary:['Legendary','★','var(--leg)'],mythic:['Mythic','✦','var(--myth)']};
+const ROLE={Warrior:'var(--war)',Mage:'var(--mag)',Shield:'var(--shd)',Healer:'var(--hea)'};
+function crest(role,size,x,y){
+  const c=ROLE[role],s=size,inner=s*.56;let h='';
+  if(role==='Warrior')h=`<div style="position:absolute;width:${inner}px;height:${inner}px;border-radius:50%;background:${c}"></div><div style="position:absolute;width:${inner*.82}px;height:${inner*.82}px;border-radius:50%;background:var(--ink);transform:translate(${inner*.24}px,${-inner*.12}px)"></div>`;
+  if(role==='Mage')h=`<div style="position:absolute;width:${inner}px;height:${inner}px;border-radius:50%;border:${Math.max(2,s/14)}px solid ${c}"></div><div style="position:absolute;width:${inner*.3}px;height:${inner*.3}px;border-radius:50%;background:${c}"></div>`;
+  if(role==='Shield'){for(let i=0;i<3;i++)h+=`<div style="position:absolute;width:${inner*.58}px;height:${inner}px;background:${c};transform:rotate(${i*60}deg)"></div>`;h+=`<div style="position:absolute;width:${inner*.3}px;height:${inner*.3}px;border-radius:50%;background:var(--ink)"></div>`}
+  if(role==='Healer'){for(let i=0;i<2;i++)h+=`<div style="position:absolute;width:${inner*.42}px;height:${inner}px;border-radius:50%;background:${c};transform:rotate(${45+i*90}deg)"></div>`}
+  return `<div class="crest" style="left:${x}px;top:${y}px;width:${s}px;height:${s}px;border:${Math.max(1,s/24)}px solid ${c}">${h}</div>`;
+}
+function bar(x,y,w,h,k,c){return `<div class="bar" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"><i style="width:${k*100}%;background:${c}"></i></div>`}
+function ankh(c='var(--gold)'){return `<span class="ankh" style="color:${c}"><i></i></span>`}
+function icon(kit,c){
+  let h='';
+  if(kit==='sword')h=`<div class="icon" style="color:${c};transform:rotate(35deg)"><i style="left:24px;top:0;width:6.5px;height:34px"></i><i style="left:14px;top:34px;width:25px;height:4.5px"></i><i style="left:24px;top:38px;width:4.5px;height:11px"></i></div>`;
+  if(kit==='shield')h=`<div class="icon" style="color:${c}"><i style="left:8px;top:5px;width:38px;height:44px;border-radius:12px"></i><i style="left:21px;top:21px;width:13px;height:13px;border-radius:50%;background:var(--night)"></i></div>`;
+  if(kit==='mage_staff')h=`<div class="icon" style="color:${c};transform:rotate(20deg)"><i style="left:25px;top:10px;width:4.5px;height:42px"></i><i style="left:18px;top:2px;width:18px;height:18px;border-radius:50%;background:none;border:4px solid ${c}"></i></div>`;
+  if(kit==='healer_staff')h=`<div class="icon" style="color:${c};transform:rotate(20deg)"><i style="left:25px;top:10px;width:4.5px;height:42px"></i><i style="left:16px;top:3px;width:9px;height:16px;border-radius:50%;transform:rotate(-35deg)"></i><i style="left:29px;top:3px;width:9px;height:16px;border-radius:50%;transform:rotate(35deg)"></i></div>`;
+  if(kit==='armour')h=`<div class="icon" style="color:${c}"><i style="left:13px;top:18px;width:28px;height:27px"></i><i style="left:6px;top:14px;width:16px;height:9px;border-radius:5px;transform:rotate(-20deg)"></i><i style="left:32px;top:14px;width:16px;height:9px;border-radius:5px;transform:rotate(20deg)"></i><i style="left:22px;top:16px;width:11px;height:6px;border-radius:50%;background:var(--night)"></i></div>`;
+  return h;
+}
+function card(x,y,it,sel){
+  const r=R[it.r];
+  return `<div class="card" style="left:${x}px;top:${y}px;border:${sel?3:1.5}px solid ${r[2]}"><div class="top" style="background:${r[2]}"></div>${icon(it.k,r[2])}<div class="r" style="color:${r[2]}">${r[1]} ${r[0].toUpperCase()}</div>${it.home?`<div class="home" style="color:${it.hc}">HOME</div>`:''}<div class="n">${it.n}</div><div class="s">${it.t} · ${it.role||'Any role'}</div><div class="p" style="color:${it.eq?'var(--gold)':'var(--sand)'}">${it.foot||(it.eq?'EQUIPPED':'PWR '+it.pw)}</div></div>`;
+}
+function arena(){return `<div class="arena"><div class="floor"></div>${[70,190,700,820].map(x=>`<div class="pillar" style="left:${x}px;height:${x<300||x>600?300:260}px"></div>`).join('')}</div>
+<div class="ring"></div><div class="boss"><div class="b" style="left:20px;top:40px;width:110px;height:150px"></div><div class="b" style="left:-30px;top:10px;width:120px;height:46px;border-radius:30px 10px 10px 30px;background:#365a46"></div><div class="b" style="left:-36px;top:46px;width:90px;height:14px;background:#24382c;border-radius:4px"></div><div style="position:absolute;left:-12px;top:22px;width:8px;height:8px;background:#ffd36b;border-radius:50%"></div></div>
+<div style="position:absolute;left:360px;top:96px;width:150px;height:150px">${(()=>{let s='';for(let i=0;i<4;i++){const a=(i*90+45)*Math.PI/180;s+=`<div style="position:absolute;left:${75+Math.cos(a)*62-8}px;top:${75+Math.sin(a)*62-8}px;width:16px;height:16px;border-top:3px solid #fff;border-left:3px solid #fff;transform:rotate(${(i*90+180)%360}deg)"></div>`}return s})()}</div>
+<div class="hero"></div>`}
+function playerCard(hp=0.76,ult=0.82,role='Warrior'){
+  let segs='';for(let i=0;i<4;i++)segs+=bar(68+i*44.3,48,41,6,Math.max(0,Math.min(1,(ult*100-i*25)/25)),'var(--gold)');
+  return `<div class="panel" style="position:absolute;left:16px;top:16px;width:250px;height:78px">${crest(role,52,8,8)}
+  <div class="t" style="left:68px;top:7px;font-size:14px;font-weight:900">${role.toUpperCase()}</div>
+  <div class="t title" style="left:196px;top:5px;font-size:13px;letter-spacing:2px"><span style="color:#FFC83D">S</span> <span style="color:#C8875A">A</span></div>
+  ${bar(68,28,174,14,hp,ROLE[role])}<div class="t" style="left:68px;top:28px;width:174px;text-align:center;font-size:11px;font-weight:700;line-height:14px;text-shadow:0 0 3px #000">${Math.round(240*hp)} / 240</div>
+  ${segs}<div class="t" style="left:68px;top:58px;font-size:11px;color:var(--mute);font-weight:500">Lv 14 · Floor 10</div></div>`;
+}
+function wallet(){return `<div class="pill" style="left:732px;top:16px;height:36px;width:112px;border:1px solid var(--goldDeep);color:var(--gold);font-size:15px">${ankh()} 2,400</div><div class="pill" style="left:848px;top:16px;width:40px;height:36px;padding:0;justify-content:center;border-radius:10px;font-size:19px">⚙</div>`}
+function abtn(x,y,s,label,stroke,fillK=0,fillC='',timer='',dim=false,sw=2.5,hint=''){
+  return `<div class="btn" style="left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px;border:${sw}px solid ${stroke};opacity:${dim?.7:1}"><div class="fill" style="height:${fillK*100}%;background:${fillC};opacity:.45"></div><span style="font-size:${timer?22:(s>80?15:(s<50?9:11))}px">${timer||label}</span></div>`;
+}
+const screens={
+hud(){
+  const C={x:900-16-46,y:420-16-46};
+  return `${arena()}${playerCard()}
+  <div style="position:absolute;left:16px;top:102px;width:190px">
+   ${[['Nefer','Healer',.64,''],['Bjorn','Shield',.9,''],['Kaito','Mage',0,'DOWN · REVIVE 4s']].map((r,i)=>`<div class="panel" style="position:absolute;top:${i*30}px;width:190px;height:26px;border-radius:8px;${r[3]?'background:rgba(107,115,137,.75)':''}">${crest(r[1],20,3,3)}<div class="t" style="left:28px;top:1px;font-size:11px;font-weight:700">${r[0]}</div>${r[3]?`<div class="t" style="left:28px;top:12px;font-size:10px;font-weight:900">${r[3]}</div>`:bar(28,16,154,6,r[2],ROLE[r[1]])}</div>`).join('')}
+  </div>
+  <div style="position:absolute;left:280px;top:12px;width:340px">
+   <div class="t" style="width:340px;text-align:center;font-size:10px;color:var(--mute);font-weight:700">FLOOR 10 · CURSE 0</div>
+   <div class="t title" style="top:12px;font-size:19px;text-shadow:0 1px 4px #000">SOBEK, THE TIDE-JAW</div>
+   <div class="t" style="left:298px;top:18px">${[0,1,2].map(i=>`<i style="display:inline-block;width:9px;height:9px;margin-left:5px;transform:rotate(45deg);border:1px solid rgba(255,255,255,.7);background:${i>=1?'var(--boss)':'transparent'}"></i>`).join('')}</div>
+   ${bar(0,37,340,12,.52,'var(--boss)')}${bar(0,52,340,5,.7,'var(--gold)')}
+  </div>
+  <div style="position:absolute;left:350px;top:94px;width:200px;height:30px;background:rgba(10,14,26,.8);border:2px solid var(--boss);border-radius:8px"><div class="t" style="width:196px;text-align:center;top:3px;font-size:14px;font-weight:900;color:#fff">⚠ TAIL SWEEP</div><div style="position:absolute;left:8px;top:23px;width:110px;height:3px;background:var(--boss)"></div></div>
+  ${wallet()}
+  ${abtn(C.x,C.y,92,'ATTACK','var(--war)',.55,'var(--war)','',false,4.2)}
+  ${abtn(C.x-90,C.y+6,64,'SKILL','#fff',.6,'#fff','4',true)}
+  ${abtn(C.x-66,C.y-64,64,'ULT','var(--gold)',.82,'var(--gold)','82%',true)}
+  ${abtn(C.x+4,C.y-92,64,'DODGE','#fff')}
+  ${abtn(C.x-168,C.y+20,46,'JUMP','var(--mute)')}
+  ${abtn(C.x-46,C.y-150,46,'SWITCH','#fff')}
+  <div style="position:absolute;left:60px;top:300px;width:90px;height:90px;border-radius:50%;border:2px solid rgba(255,255,255,.25)"><div style="position:absolute;left:28px;top:28px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.25)"></div></div>
+  <div class="t" style="left:54px;top:392px;font-size:9px;color:rgba(255,255,255,.5)">Roblox thumbstick</div>`;
+},
+hub(){
+  return `<div class="arena" style="background:radial-gradient(ellipse at 50% 100%,#8a6a44 0%,#4a3626 40%,#1a1420 80%)"><div class="floor" style="background:linear-gradient(#b08a5c,#5a4430)"></div></div>
+  <div style="position:absolute;left:380px;top:150px;width:140px;height:120px;background:#7a5a36;border:3px solid #C8875A;border-radius:10px 10px 4px 4px"></div><div class="t title" style="left:340px;top:120px;width:220px;text-align:center;font-size:12px;color:var(--gold)">CHEST ALTAR</div>
+  ${playerCard(1,.35,'Healer').replace('240 / 240','190 / 190')}
+  <div class="panel" style="position:absolute;left:16px;top:102px;width:250px;height:56px;display:flex;justify-content:center;gap:8px;padding-top:4px">
+   ${['Warrior','Mage','Shield','Healer'].map((r,i)=>`<div style="position:relative;width:50px;height:46px">${crest(r,30,10,0)}<div class="t" style="top:32px;width:50px;text-align:center;font-size:9px;color:${r==='Healer'?'#fff':'var(--mute)'}">${['WAR','MAG','SHD','HEA'][i]}</div></div>`).join('')}
+  </div>
+  ${wallet()}
+  <div class="sq" style="left:734px;top:346px;width:150px;height:58px;background:var(--gold);color:var(--ink);font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center">SHOP</div>
+  <div class="sq" style="left:614px;top:346px;width:110px;height:58px;background:var(--night);font-size:18px;font-weight:900;display:flex;align-items:center;justify-content:center">BAG</div>
+  <div class="t" style="left:285px;top:396px;font-size:10px;color:var(--mute)">[sandbox strip: to Combat · +Floor · +God · +Divine]</div>`;
+},
+shopBase(page,store){
+  const rail=`<div class="rail">
+   <div class="t" style="left:16px;top:14px;font-size:11px;font-weight:900;color:var(--robux)">R$ ROBUX STORE</div><div class="t" style="left:16px;top:28px;font-size:9px;color:var(--mute)">Looks only. Never power.</div>
+   ${['Featured','Ascent Pass','VIP Server'].map((l,i)=>`<div class="rb ${page===l?'on':''}" style="top:${46+i*40}px;--c:var(--robux)">${l}</div>`).join('')}
+   <div style="position:absolute;left:16px;top:174px;width:138px;height:1px;background:var(--line)"></div>
+   <div class="t" style="left:16px;top:186px;font-size:11px;font-weight:900;color:var(--gold)">TEMPLE TREASURY</div><div class="t" style="left:16px;top:200px;font-size:9px;color:var(--mute)">Earned in the climb only.</div>
+   ${['Chests','Shard Shop','Bag'].map((l,i)=>`<div class="rb ${page===l?'on':''}" style="top:${218+i*40}px;--c:var(--gold)">${l}</div>`).join('')}
+  </div>`;
+  const robux=store==='robux';
+  const head=`<div class="t title" style="left:186px;top:12px;font-size:26px">${page}</div>
+  <div class="t" style="left:186px;top:46px;font-size:10px;font-weight:700;color:${robux?'var(--robux)':'var(--gold)'}">${robux?'Robux buys looks only. Never gear, chests, Ankhs or keys.':'Earned in the climb. Ankhs, keys and chests can\'t be bought with Robux.'}</div>
+  ${robux?'':`<div style="position:absolute;right:58px;top:14px;display:flex;gap:8px">
+   <div class="pill" style="position:relative;height:28px;width:86px;background:var(--night);color:var(--gold);font-size:13px">${ankh()} 2,400</div>
+   <div class="pill" style="position:relative;height:28px;width:86px;background:var(--night);color:#8FD8FF;font-size:13px"><i style="display:inline-block;width:12px;height:12px;background:#8FD8FF;transform:rotate(45deg);border-radius:2px"></i> 180</div>
+   <div class="pill" style="position:relative;height:28px;width:86px;background:var(--night);color:var(--gold);font-size:13px">⚷ 1</div></div>`}
+  <div class="close">✕</div>`;
+  return `<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 100%,#8a6a44 0%,#4a3626 40%,#1a1420 80%)"></div><div style="position:absolute;inset:0;background:rgba(10,14,26,.6)"></div><div class="shopPanel">${rail}${head}<div style="position:absolute;left:186px;top:64px;right:14px;bottom:12px;overflow:hidden">`;
+},
+chests(){
+  const ch=[['Temple Chest','500 Ankhs',{common:60,rare:28,epic:10,legendary:1.9,mythic:0.1},'#8A6A44','#C8875A','OPEN · 500',''],['Gilded Chest','1,500 Ankhs or 1 god key',{common:15,rare:45,epic:30,legendary:9,mythic:1},'#B8862B','#FFC83D','OPEN · 1,500','or use a god key  (1)'],['Divine Chest','Cursed god kills and Weekly Trials only',{legendary:90,mythic:10},'#1E3A78','#F5F1E6','OPEN  (1)','']];
+  return this.shopBase('Chests','t')+ch.map((c,i)=>`<div style="position:absolute;left:${i*224}px;top:0;width:212px;height:306px;background:var(--night);border:1.5px solid var(--goldDeep);border-radius:12px">
+   <div style="position:absolute;left:51px;top:14px;width:110px;height:74px"><div style="position:absolute;left:6px;top:30px;width:98px;height:44px;background:${c[3]};border:2px solid ${c[4]};border-radius:4px"></div><div style="position:absolute;left:2px;top:8px;width:106px;height:26px;background:${c[3]};border:2px solid ${c[4]};border-radius:12px"></div><div style="position:absolute;left:48px;top:8px;width:14px;height:66px;background:${c[4]}"></div><div style="position:absolute;left:47px;top:30px;width:16px;height:16px;background:var(--ink);border:2px solid ${c[4]};transform:rotate(45deg)"></div></div>
+   <div class="t title" style="left:0;top:92px;width:212px;text-align:center;font-size:18px">${c[0]}</div>
+   <div class="t" style="left:0;top:116px;width:212px;text-align:center;font-size:10px;color:var(--mute);white-space:normal">${c[1]}</div>
+   ${Object.entries(c[2]).map(([k,p],j)=>`<div class="t" style="left:20px;top:${136+j*16}px;font-size:11px;font-weight:700;color:${R[k][2]}">${R[k][1]}&nbsp; ${R[k][0]}</div><div class="t" style="left:120px;width:72px;text-align:right;top:${136+j*16}px;font-size:11px;font-weight:700">${p}%</div>`).join('')}
+   <div class="t" style="left:0;top:218px;width:212px;text-align:center;font-size:9px;color:var(--mute)">Legendary+ guaranteed within 33</div>
+   ${c[6]?`<div class="sq" style="left:14px;top:230px;width:184px;height:22px;background:var(--ink);color:var(--gold);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border-radius:6px">${c[6]}</div>`:''}
+   <div class="sq" style="left:14px;top:256px;width:184px;height:38px;background:var(--gold);color:var(--ink);font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:8px">${c[5]} ${i<2?ankh('var(--ink)'):''}</div></div>`).join('')+
+  `<div class="t" style="left:0;top:310px;font-size:9px;font-weight:700;color:var(--gold)">Chests hold real gear. Ankhs, keys and chests are earned only and can never be bought with Robux.</div></div></div>`;
+},
+reveal(){
+  const it={k:'mage_staff',r:'legendary',n:'Magatama Staff',t:'Japan',role:'Mage',pw:221,home:true,hc:'#FF9EC8'};
+  return this.shopBase('Chests','t')+`</div><div style="position:absolute;inset:0;background:rgba(10,14,26,.94);border-radius:16px">
+  <div style="position:absolute;left:290px;top:5px;width:300px;height:380px;background:linear-gradient(90deg,transparent,rgba(255,170,40,.45),transparent)"></div>
+  <div class="t title" style="left:0;width:880px;text-align:center;top:18px;font-size:26px;color:var(--leg)">NEW · ★ LEGENDARY</div>
+  <div class="t" style="left:0;width:880px;text-align:center;top:54px;font-size:12px;color:var(--mute)">Japanese Mage staff · Magatama</div>
+  <div style="position:absolute;left:378px;top:92px;transform:scale(1.45);transform-origin:top left">${card(0,0,it)}</div>
+  <div style="position:absolute;left:190px;top:338px;width:500px;display:flex;justify-content:center;gap:10px">
+   <div class="sq" style="position:relative;width:140px;height:44px;background:var(--gold);color:var(--ink);font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center">EQUIP</div>
+   <div class="sq" style="position:relative;width:160px;height:44px;background:var(--night);font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center">OPEN ANOTHER</div>
+   <div class="sq" style="position:relative;width:120px;height:44px;background:var(--night);font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center">DONE</div></div></div></div>`;
+},
+bag(){
+  const items=[{k:'mage_staff',r:'legendary',n:'Magatama Staff',t:'Japan',role:'Mage',pw:221,home:true,hc:'#FF9EC8'},{k:'healer_staff',r:'epic',n:'Ankh Staff',t:'Egypt',role:'Healer',pw:178,home:true,hc:'#FFC83D'},{k:'sword',r:'rare',n:'Khopesh Blade',t:'Egypt',role:'Warrior',pw:130,eq:true},{k:'shield',r:'rare',n:'Aspis Shield',t:'Greek',role:'Shield',pw:140,home:true,hc:'#C98B3A'},{k:'armour',r:'rare',n:'Egyptian Armour',t:'Egypt',pw:130,eq:true},{k:'sword',r:'common',n:'Long Blade',t:'Norse',role:'Warrior',pw:108,home:true,hc:'#BFE6FF'}];
+  return this.shopBase('Bag','t')+`<div><span class="chip on">All</span><span class="chip">Swords</span><span class="chip">Shields</span><span class="chip">Mage</span><span class="chip">Healer</span><span class="chip">Armour</span></div>`+
+  items.map((it,i)=>card(2+(i%3)*134,38+Math.floor(i/3)*160,it,i===0)).join('')+
+  `<div style="position:absolute;right:0;top:34px;width:212px;bottom:0;background:var(--night);border:1.5px solid var(--leg);border-radius:12px">
+   <div style="position:absolute;left:66px;top:16px;transform:scale(1.48);transform-origin:top left">${icon('mage_staff','var(--leg)')}</div>
+   <div class="t" style="left:14px;top:104px;font-size:11px;font-weight:900;color:var(--leg)">★ LEGENDARY</div>
+   <div class="t title" style="left:14px;top:118px;font-size:18px">Magatama Staff</div>
+   <div class="t" style="left:14px;top:144px;font-size:10px;color:var(--mute)">Japanese Mage staff · Magatama</div>
+   <div class="t" style="left:14px;top:172px;font-size:13px;font-weight:700">Power 221 (placeholder)</div>
+   <div class="t" style="left:14px;top:194px;font-size:10px;font-weight:700;color:#FF9EC8">Home gear: +8% for Mage</div>
+   <div class="sq" style="left:14px;bottom:14px;width:184px;height:40px;background:var(--gold);color:var(--ink);font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;border-radius:8px">EQUIP</div></div></div></div>`;
+},
+featured(){
+  const f=[['OUTFIT','Sun Priest Robes','Linen and gold, hub and climb.',399,'#FFC83D'],['WEAPON SKIN','Obsidian Edge','Re-tints any sword you own.',249,'#FFC83D'],['EMOTE','Weighing of Hearts','Hub emote.',149,'#F3E6C8'],['AURA COLOURWAY','Violet Tide',"Colourway for Sobek's tidal ring. Needs the ring.",299,'#FFC83D'],['TITLE','Title: The Unbowed','Shown over your name.',99,'#F3E6C8'],['TRAIL','Frost Rune Trail','Hub trail.',199,'#BFE6FF']];
+  return this.shopBase('Featured','robux')+f.map((c,i)=>`<div style="position:absolute;left:${(i%3)*224}px;top:${Math.floor(i/3)*154}px;width:214px;height:146px;background:var(--night);border:1.5px solid var(--robuxDeep);border-radius:10px">
+   <div style="position:absolute;left:0;top:10px;width:4px;height:130px;background:${c[4]};border-radius:2px"></div>
+   <div class="t" style="left:14px;top:10px;font-size:9px;font-weight:900;color:var(--robux)">${c[0]}</div>
+   <div class="t title" style="left:14px;top:24px;font-size:16px">${c[1]}</div>
+   <div class="t" style="left:14px;top:50px;width:186px;white-space:normal;font-size:11px;color:var(--mute);font-weight:500">${c[2]}</div>
+   <div class="sq" style="left:14px;top:100px;width:186px;height:34px;background:var(--robux);color:#fff;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;border-radius:8px">R$ ${c[3]}</div></div>`).join('')+
+  `<div class="t" style="left:0;top:310px;font-size:9px;color:var(--mute)">Rotates daily. Direct purchases: you see exactly what you get.</div></div></div>`;
+},
+pass(){
+  const rows=[[1,'Title: Climber','Lapis Robes'],[5,'Emote: Salute','Gilded Khopesh skin'],[10,'Hub trail: Sand','Aura colourway: Dusk'],[25,'Banner: Eye','Outfit: Bennu Plumes'],[50,'Title: Ascended','Aura colourway: Eclipse Gold']];
+  return this.shopBase('Ascent Pass','robux')+`<div class="t title" style="font-size:20px">Ascent Pass: Season 1</div>
+  <div class="t" style="top:26px;width:440px;white-space:normal;font-size:11px;color:var(--mute)">50 tiers. The premium track holds cosmetics and titles only: no Ankhs, no keys, no gear.</div>
+  <div class="sq" style="right:0;top:4px;width:170px;height:44px;background:var(--robux);font-weight:900;font-size:15px;display:flex;align-items:center;justify-content:center;border-radius:8px">R$ 449</div>
+  <div style="position:absolute;left:0;right:0;top:64px;height:230px;background:var(--night);border-radius:10px">
+   <div class="t" style="left:14px;top:10px;font-size:10px;font-weight:900;color:var(--mute)">TIER</div><div class="t" style="left:84px;top:10px;font-size:10px;font-weight:900;color:var(--mute)">FREE TRACK</div><div class="t" style="left:364px;top:10px;font-size:10px;font-weight:900;color:var(--robux)">PREMIUM TRACK</div>
+   ${rows.map((r,i)=>`<div style="position:absolute;left:10px;right:10px;top:${42+i*38}px;height:1px;background:var(--line)"></div><div class="t title" style="left:14px;top:${48+i*38}px;font-size:18px;color:var(--gold)">${r[0]}</div><div class="t" style="left:84px;top:${52+i*38}px;font-size:13px;font-weight:700">${r[1]}</div><div class="t" style="left:364px;top:${52+i*38}px;font-size:13px;font-weight:700">${r[2]}</div>`).join('')}
+  </div><div class="t" style="top:302px;font-size:10px;font-weight:700;color:var(--robux)">Tiers come from playing. The pass never gives Ankhs, keys, chests, gear or XP.</div></div></div>`;
+}};
+const name=new URLSearchParams(location.search).get('s')||'hud';
+document.getElementById('root').innerHTML=`<div class="screen">${screens[name].call(screens)}</div>`;
+</script></body></html>

@@ -1,0 +1,33 @@
+{
+  "name": "AscensionUI_Sandbox",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "AscensionUI": {
+        "$path": "src/shared"
+      }
+    },
+    "ServerScriptService": {
+      "AscensionUIServer": {
+        "$path": "src/server"
+      }
+    },
+    "StarterPlayer": {
+      "$properties": {
+        "CameraMaxZoomDistance": 40,
+        "CameraMinZoomDistance": 10
+      },
+      "StarterPlayerScripts": {
+        "AscensionUIClient": {
+          "$path": "src/client"
+        }
+      }
+    },
+    "Workspace": {
+      "$properties": {
+        "FilteringEnabled": true
+      }
+    },
+    "Lighting": {}
+  }
+}
