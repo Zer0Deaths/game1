@@ -5,6 +5,7 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
+local task = require("@lune/task")
 
 local Harness = {}
 
@@ -107,6 +108,7 @@ local function requireNode(n)
 		end,
 		Vector3 = roblox.Vector3,
 		CFrame = roblox.CFrame,
+		task = task,
 	}, { __index = _G })
 	local fn = luau.load(src, { debugName = file, environment = env })
 	local result = fn()
