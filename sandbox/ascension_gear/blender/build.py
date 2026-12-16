@@ -29,6 +29,7 @@ import bmesh  # noqa: E402
 from mathutils import Matrix, Vector  # noqa: E402
 
 import palette  # noqa: E402
+import toon  # noqa: E402
 from roblox_export import FBX_SETTINGS  # noqa: E402  (SHIFT's checked export settings)
 
 STUD = 0.28
@@ -37,7 +38,16 @@ BLENDS = ROOT / "blend"
 RENDERS = ROOT / "renders"
 # Roblox (x, y, z) -> Blender (-x, z, y): Roblox front (-Z) becomes Blender front (-Y).
 AXES = Matrix(((-1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
-BUDGET = {"sword": 3000, "shield": 4500, "mage_staff": 3000, "healer_staff": 3000, "armour": 9000}
+# Toon restyle (v2, 16 Dec): every weapon is widened and thickened about its
+# grip axis so it reads as chunky next to Astra's cartoon UI. (x, y, z) in the
+# item frame; y (length) never changes. Armour is fitted to the body: untouched.
+CHUNK = {"sword": (1.45, 1.0, 1.6), "shield": (1.0, 1.0, 1.7),
+         "mage_staff": (1.4, 1.0, 1.4), "healer_staff": (1.4, 1.0, 1.4)}
+# Staff heads grow as a whole (uniformly) about the top of the shaft instead.
+HEAD_SCALE, HEAD_PIVOT = 1.45, (0.0, 3.0, 0.0)
+# Doubled in v2: the outline hull copies every non-glow triangle. Still well under
+# the vault's 20k cap per item.
+BUDGET = {"sword": 6000, "shield": 9000, "mage_staff": 6000, "healer_staff": 6000, "armour": 18000}
 
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 RENDER = "--no-render" not in args
@@ -65,7 +75,10 @@ def prepare(part):
     bmesh.ops.triangulate(bm, faces=bm.faces)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     lo, hi = bounds(bm)
+    outline = toon.bake(bm, part.role, max(hi - lo))  # shading, UVs, outline hull (lib/toon.py)
+    lo, hi = bounds(bm)
     return {
+        "outline_tris": outline,
         "name": part.name,
         "role": part.role,
         "tris": len(bm.faces),
@@ -84,6 +97,78 @@ def to_mesh(part, scale):
     me.set_sharp_from_angle(angle=math.radians(38))
     me.materials.append(None)  # one slot; each instance fills it at object level
     return me
+
+
+LUAU_GEO = ROOT / "roblox" / "src" / "geometry"
+
+
+def _fmt(x):
+    x = round(x, 3)
+    return "0" if x == 0 else f"{x:g}"
+
+
+def export_luau_geometry(part, tower_key, piece):
+    """The part as a Luau module in Astra's geometry format (centre, v = x,y,z,
+    normal index; n = normals; f = triangle corners), plus v2 fields: c = one
+    shade byte per vertex (0-255, multiplies Part.Color), uv = u,v per vertex,
+    and o = outline width. The outline hull itself is NOT in the module (it
+    would double its size): the forge rebuilds it from v and f exactly as
+    lib/toon.py does. centre already includes the hull, so the MeshPart's
+    size and centre match the manifest. Studs, Roblox axes."""
+    bm = part.bm.copy()
+    hull = bm.faces.layers.int.get("hull")
+    wl = bm.faces.layers.float.get("hull_width")
+    width = 0.0
+    if hull is not None:
+        width = max(f[wl] for f in bm.faces) if len(bm.faces) else 0.0
+        lo = Vector([min(v.co[i] for v in bm.verts) for i in range(3)])
+        hi = Vector([max(v.co[i] for v in bm.verts) for i in range(3)])
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f[hull]], context="FACES_ONLY")
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+    else:
+        lo = Vector([min(v.co[i] for v in bm.verts) for i in range(3)])
+        hi = Vector([max(v.co[i] for v in bm.verts) for i in range(3)])
+    me = bpy.data.meshes.new("geo")
+    bm.to_mesh(me)
+    bm.free()
+    me.shade_smooth()
+    me.set_sharp_from_angle(angle=math.radians(38))
+    me.calc_loop_triangles()
+    col = me.color_attributes["Col"].data
+    uvl = me.uv_layers["UVMap"].data
+    cn = me.corner_normals
+    co = [v.co.copy() for v in me.vertices]
+    centre = (lo + hi) / 2
+    normals, verts, corners = {}, {}, []
+    vlist, clist, uvlist = [], [], []
+    for tri in me.loop_triangles:
+        for li in tri.loops:
+            vi = me.loops[li].vertex_index
+            n = cn[li].vector
+            nk = ",".join(_fmt(x) for x in n.normalized())
+            ni = normals.setdefault(nk, len(normals) + 1)
+            shade = int(round(max(0.0, min(1.0, col[li].color_srgb[0])) * 255))
+            u, v = uvl[li].uv
+            key = (vi, ni, shade, round(u, 3), round(v, 3))
+            idx = verts.get(key)
+            if idx is None:
+                idx = verts[key] = len(verts) + 1
+                p = co[vi] - centre
+                vlist.append(f"{_fmt(p.x)},{_fmt(p.y)},{_fmt(p.z)},{ni}")
+                clist.append(str(shade))
+                uvlist.append(f"{_fmt(u)},{_fmt(1 - v)}")
+            corners.append(str(idx))
+    bpy.data.meshes.remove(me)
+    out = LUAU_GEO / tower_key / f"{piece}.luau"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    text = ("-- WRITTEN BY sandbox/ascension_gear/blender/build.py (v2 toon): don't edit by hand.\n"
+            "-- Astra's geometry format plus c (shade byte per vertex) and uv. Studs, Roblox axes.\n"
+            "return {\n centre=Vector3.new(" + ",".join(_fmt(x) for x in centre) + "),\n"
+            " v={" + ",".join(vlist) + "},\n n={" + ",".join(normals) + "},\n"
+            " f={" + ",".join(corners) + "},\n c={" + ",".join(clist) + "},\n uv={" + ",".join(uvlist) + "},\n"
+            " o=" + _fmt(width) + "\n}\n")
+    out.write_text(text)
+    return len(text)
 
 
 def export_fbx(part, folder):
@@ -137,10 +222,41 @@ def build_tower(key):
         if mod in palette.TOWERS:
             del sys.modules[mod]
     tower = importlib.import_module(key).T
+    kind_of, heads = {}, set()
+    for kind, kit in tower.kits.items():
+        for slot, options in kit["slots"].items():
+            for plist in options.values():
+                for p in plist:
+                    kind_of.setdefault(p, kind)
+                    if slot == "head" and kind.endswith("_staff"):
+                        heads.add(p)
+    # Each staff head option grows about its own lowest point, so it stays seated on the shaft.
+    for kind, kit in tower.kits.items():
+        if not kind.endswith("_staff"):
+            continue
+        for plist in kit["slots"].get("head", {}).values():
+            low = min(v.co.y for p in plist for v in tower.parts[p].bm.verts)
+            for p in plist:
+                bm = tower.parts[p].bm
+                bmesh.ops.scale(bm, vec=(HEAD_SCALE,) * 3, verts=bm.verts,
+                                space=Matrix.Translation((0.0, -min(low, HEAD_PIVOT[1]), 0.0)))
+                # A head that floated above the shaft (the shakujo did) is seated on it.
+                drop = low - (HEAD_PIVOT[1] - 0.05)
+                if drop > 0:
+                    bmesh.ops.translate(bm, vec=(0.0, -drop, 0.0), verts=bm.verts)
+    for name, part in tower.parts.items():
+        if name in heads:
+            continue
+        k = CHUNK.get(kind_of.get(name))
+        if k:
+            bmesh.ops.scale(part.bm, vec=k, verts=part.bm.verts)
     info = {}
     for name, part in tower.parts.items():
         info[name] = prepare(part)
         export_fbx(part, EXPORTS / key)
+        chars = export_luau_geometry(part, key, name)
+        if chars > 190_000:
+            print(f"[gear] WARNING {key}/{name}: geometry module is {chars} chars")
     kits = {}
     for kind, kit in tower.kits.items():
         variants = tower.variants(kind)

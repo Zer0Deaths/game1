@@ -31,59 +31,64 @@ RARITY_COLOUR = {
     "mythic": (255, 45, 85),
 }
 
-IRON = ("Metal", (104, 102, 98), 0.6, 1.0, 0)
-STEEL = ("Metal", (172, 177, 184), 0.32, 1.0, 0)
-BRIGHT = ("Metal", (205, 210, 216), 0.22, 1.0, 0)
-GOLD = ("Foil", (236, 184, 72), 0.25, 1.0, 0)
-BRONZE = ("Metal", (150, 104, 58), 0.45, 1.0, 0)
-DARK_BRONZE = ("Metal", (104, 76, 46), 0.6, 1.0, 0)
-LEATHER = ("Leather", (82, 56, 38), 0.75, 0.0, 0)
-WOOD = ("Wood", (112, 80, 50), 0.8, 0.0, 0)
+# Toon palette (v2, 16 Dec): bright, saturated, mostly SmoothPlastic so it reads
+# the same in a ViewportFrame (one flat light, no reflections) as in the world.
+# Shading comes from the vertex colours baked by roblox_look.py, which only
+# darken, so base colours sit at the highlight end.
+SP = "SmoothPlastic"
+IRON = (SP, (150, 158, 170), 0.6, 0.0, 0)
+STEEL = (SP, (190, 205, 222), 0.35, 0.0, 0)
+BRIGHT = (SP, (212, 222, 238), 0.25, 0.0, 0)
+GOLD = ("Foil", (255, 200, 60), 0.25, 1.0, 0)
+BRONZE = (SP, (200, 130, 70), 0.45, 0.0, 0)
+DARK_BRONZE = (SP, (170, 115, 65), 0.6, 0.0, 0)
+LEATHER = (SP, (125, 80, 50), 0.75, 0.0, 0)
+WOOD = (SP, (170, 115, 65), 0.8, 0.0, 0)
 
 # Tower identity: what each tower's gear is made of at rare and above, and
 # its mythic "divine material".
 TOWER = {
     "egypt": {
-        "body_rare": ("Plastic", (34, 70, 150), 0.4, 0.0, 0),      # lapis
-        "cloth": ("Fabric", (226, 214, 180), 0.9, 0.0, 0),          # linen
-        "grip_rare": ("Fabric", (30, 130, 130), 0.8, 0.0, 0),       # turquoise wrap
-        "trim_rare": ("Metal", (196, 148, 64), 0.35, 1.0, 0),
-        "mythic_blade": ("Basalt", (28, 24, 34), 0.15, 0.3, 0),     # obsidian
-        "mythic_body": ("Basalt", (24, 20, 30), 0.2, 0.2, 0),
+        "body_rare": (SP, (40, 95, 215), 0.4, 0.0, 0),        # lapis
+        "cloth": (SP, (248, 238, 208), 0.9, 0.0, 0),          # linen
+        "grip_rare": (SP, (40, 195, 190), 0.8, 0.0, 0),       # turquoise wrap
+        "trim_rare": (SP, (240, 180, 70), 0.35, 0.0, 0),
+        "mythic_blade": (SP, (70, 45, 110), 0.15, 0.0, 0),    # obsidian, violet sheen
+        "mythic_body": (SP, (55, 38, 90), 0.2, 0.0, 0),
         "mythic_trim": GOLD,
     },
     "norse": {
-        "body_rare": ("Wood", (128, 36, 28), 0.7, 0.0, 0),          # painted planks
-        "cloth": ("Fabric", (70, 62, 54), 0.95, 0.0, 0),            # wool
-        "grip_rare": ("Leather", (54, 38, 28), 0.7, 0.0, 0),
-        "trim_rare": ("Metal", (176, 140, 72), 0.4, 1.0, 0),        # brass
-        "mythic_blade": ("Ice", (170, 216, 242), 0.15, 0.5, 0),     # frost steel
-        "mythic_body": ("Ice", (150, 196, 228), 0.2, 0.3, 0),
-        "mythic_trim": ("Metal", (232, 238, 246), 0.2, 1.0, 0),
+        "body_rare": (SP, (205, 55, 40), 0.7, 0.0, 0),        # painted planks
+        "cloth": (SP, (130, 112, 95), 0.95, 0.0, 0),          # wool
+        "grip_rare": (SP, (110, 72, 48), 0.7, 0.0, 0),
+        "trim_rare": (SP, (220, 172, 85), 0.4, 0.0, 0),       # brass
+        "mythic_blade": (SP, (165, 228, 255), 0.15, 0.0, 0),  # frost steel
+        "mythic_body": (SP, (130, 205, 250), 0.2, 0.0, 0),
+        "mythic_trim": (SP, (245, 250, 255), 0.2, 0.0, 0),
     },
     "greek": {
-        "body_rare": ("Metal", (182, 118, 62), 0.35, 1.0, 0),       # polished bronze
-        "cloth": ("Fabric", (150, 36, 32), 0.9, 0.0, 0),            # crimson
-        "grip_rare": ("Leather", (120, 40, 34), 0.7, 0.0, 0),
-        "trim_rare": ("Metal", (190, 130, 70), 0.35, 1.0, 0),
-        "mythic_blade": ("Marble", (238, 232, 218), 0.3, 0.2, 0),   # celestial marble
-        "mythic_body": ("Marble", (240, 236, 226), 0.35, 0.1, 0),
+        "body_rare": (SP, (225, 145, 65), 0.35, 0.0, 0),      # polished bronze
+        "cloth": (SP, (215, 48, 42), 0.9, 0.0, 0),            # crimson
+        "grip_rare": (SP, (175, 55, 45), 0.7, 0.0, 0),
+        "trim_rare": (SP, (230, 160, 80), 0.35, 0.0, 0),
+        "mythic_blade": (SP, (252, 248, 238), 0.3, 0.0, 0),   # celestial marble
+        "mythic_body": (SP, (250, 246, 236), 0.35, 0.0, 0),
         "mythic_trim": GOLD,
     },
     "japan": {
-        "body_rare": ("Plastic", (142, 26, 30), 0.25, 0.0, 0),      # red lacquer
-        "cloth": ("Fabric", (34, 40, 84), 0.9, 0.0, 0),             # indigo
-        "grip_rare": ("Fabric", (30, 34, 70), 0.85, 0.0, 0),
-        "trim_rare": ("Metal", (70, 48, 40), 0.4, 1.0, 0),          # shakudo
-        "mythic_blade": ("Metal", (150, 20, 34), 0.18, 1.0, 0),     # blood-moon steel
-        "mythic_body": ("Plastic", (20, 16, 18), 0.15, 0.0, 0),     # black lacquer
+        "body_rare": (SP, (220, 40, 48), 0.25, 0.0, 0),       # red lacquer
+        "cloth": (SP, (55, 68, 160), 0.9, 0.0, 0),            # indigo
+        "grip_rare": (SP, (50, 62, 140), 0.85, 0.0, 0),
+        "trim_rare": (SP, (125, 85, 65), 0.4, 0.0, 0),        # shakudo
+        "mythic_blade": (SP, (230, 45, 70), 0.18, 0.0, 0),    # blood-moon steel
+        "mythic_body": (SP, (45, 32, 48), 0.15, 0.0, 0),      # black lacquer
         "mythic_trim": GOLD,
     },
 }
 
 
 def _glow(rarity, strength):
-    return ("Neon" if strength >= 2 else "Glass", RARITY_COLOUR[rarity], 0.2, 0.0, strength)
+    return ("Neon" if strength >= 2 else SP, RARITY_COLOUR[rarity], 0.2, 0.0, strength)
 
 
 def paint(tower, rarity, role):
@@ -97,24 +102,24 @@ def paint(tower, rarity, role):
                 "mythic": t["mythic_trim"]}[r]
     if role == "grip":
         return {"common": LEATHER, "rare": t["grip_rare"], "epic": t["grip_rare"],
-                "legendary": ("Leather", (40, 30, 26), 0.6, 0.0, 0), "mythic": ("Leather", (26, 20, 22), 0.5, 0.0, 0)}[r]
+                "legendary": (SP, (70, 50, 40), 0.6, 0.0, 0), "mythic": (SP, (45, 35, 40), 0.5, 0.0, 0)}[r]
     if role == "body":
         return {"common": WOOD, "rare": t["body_rare"], "epic": t["body_rare"],
-                "legendary": ("Metal", (236, 226, 200), 0.3, 1.0, 0), "mythic": t["mythic_body"]}[r]
+                "legendary": (SP, (255, 242, 210), 0.3, 0.0, 0), "mythic": t["mythic_body"]}[r]
     if role == "gem":
-        return {"common": ("Slate", (96, 90, 84), 0.8, 0.0, 0), "rare": _glow("rare", 0.6),
-                "epic": _glow("epic", 0.9), "legendary": _glow("legendary", 2.5), "mythic": _glow("mythic", 3)}[r]
+        return {"common": (SP, (130, 140, 152), 0.8, 0.0, 0), "rare": _glow("rare", 0.6),
+                "epic": _glow("epic", 2.0), "legendary": _glow("legendary", 2.5), "mythic": _glow("mythic", 3)}[r]
     if role == "glow":
-        return {"common": ("Metal", (70, 62, 52), 0.6, 1.0, 0), "rare": ("Metal", RARITY_COLOUR["rare"], 0.3, 0.6, 0),
-                "epic": _glow("epic", 0.9), "legendary": _glow("legendary", 2.2), "mythic": _glow("mythic", 2.6)}[r]
+        return {"common": (SP, (110, 118, 130), 0.6, 0.0, 0), "rare": (SP, RARITY_COLOUR["rare"], 0.3, 0.0, 0),
+                "epic": _glow("epic", 2.0), "legendary": _glow("legendary", 2.2), "mythic": _glow("mythic", 2.6)}[r]
     if role == "fur":
-        return {"common": ("Fabric", (110, 92, 72), 1.0, 0.0, 0), "rare": ("Fabric", (88, 78, 70), 1.0, 0.0, 0),
-                "epic": ("Fabric", (60, 56, 54), 1.0, 0.0, 0), "legendary": ("Fabric", (232, 228, 220), 1.0, 0.0, 0),
-                "mythic": ("Fabric", (30, 28, 32), 1.0, 0.0, 0)}[r]
+        return {"common": (SP, (175, 145, 108), 1.0, 0.0, 0), "rare": (SP, (150, 130, 112), 1.0, 0.0, 0),
+                "epic": (SP, (110, 100, 96), 1.0, 0.0, 0), "legendary": (SP, (250, 246, 238), 1.0, 0.0, 0),
+                "mythic": (SP, (60, 52, 66), 1.0, 0.0, 0)}[r]
     if role == "cloth":
         if r == "common":
-            return ("Fabric", (120, 108, 88), 0.95, 0.0, 0)
+            return (SP, (195, 175, 140), 0.95, 0.0, 0)
         if r == "mythic":
-            return ("Fabric", (36, 30, 36), 0.9, 0.0, 0)
+            return (SP, (70, 55, 75), 0.9, 0.0, 0)
         return t["cloth"]
     raise ValueError(role)

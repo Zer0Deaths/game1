@@ -19,58 +19,62 @@
    "title": "Egypt",
    "parts": {
     "blade_khopesh": {
+     "outline_tris": 398,
      "name": "egypt_blade_khopesh",
      "role": "blade",
-     "tris": 398,
+     "tris": 796,
      "size": [
-      1.3622,
-      1.8467,
-      0.14
+      2.0347,
+      1.9051,
+      0.2784
      ],
      "centre": [
-      0.5846,
-      1.5234,
+      0.8479,
+      1.5241,
       0.0
      ]
     },
     "blade_khopesh_inlay": {
+     "outline_tris": 0,
      "name": "egypt_blade_khopesh_inlay",
      "role": "glow",
      "tris": 382,
      "size": [
-      1.18,
+      1.711,
       0.5463,
-      0.1427
+      0.2283
      ],
      "centre": [
-      0.5661,
+      0.8209,
       2.0264,
       0.0
      ]
     },
     "blade_sun": {
+     "outline_tris": 382,
      "name": "egypt_blade_sun",
      "role": "blade",
-     "tris": 382,
+     "tris": 764,
      "size": [
-      0.5,
-      2.9,
-      0.13
+      0.7946,
+      2.9665,
+      0.2769
      ],
      "centre": [
       0.0,
-      2.05,
+      2.0516,
       0.0
      ]
     },
     "blade_sun_inlay": {
+     "outline_tris": 0,
      "name": "egypt_blade_sun_inlay",
      "role": "glow",
      "tris": 254,
      "size": [
-      0.088,
+      0.1276,
       2.204,
-      0.1536
+      0.2457
      ],
      "centre": [
       0.0,
@@ -79,43 +83,46 @@
      ]
     },
     "guard_crescent": {
+     "outline_tris": 332,
      "name": "egypt_guard_crescent",
      "role": "trim",
-     "tris": 332,
+     "tris": 664,
      "size": [
-      1.1162,
-      0.485,
-      0.22
+      1.678,
+      0.5433,
+      0.4089
      ],
      "centre": [
-      0.0,
-      0.6949,
-      0.0
+      -0.0001,
+      0.6941,
+      0.0001
      ]
     },
     "guard_crescent_gem": {
+     "outline_tris": 12,
      "name": "egypt_guard_crescent_gem",
      "role": "gem",
-     "tris": 12,
+     "tris": 24,
      "size": [
-      0.18,
-      0.1559,
-      0.22
+      0.321,
+      0.2116,
+      0.412
      ],
      "centre": [
       0.0,
       0.53,
-      -0.108
+      -0.1728
      ]
     },
     "guard_wings": {
+     "outline_tris": 308,
      "name": "egypt_guard_wings",
      "role": "trim",
-     "tris": 308,
+     "tris": 616,
      "size": [
-      1.6839,
-      0.6043,
-      0.14
+      2.4935,
+      0.6634,
+      0.2837
      ],
      "centre": [
       0.0,
@@ -124,28 +131,30 @@
      ]
     },
     "guard_wings_gem": {
+     "outline_tris": 100,
      "name": "egypt_guard_wings_gem",
      "role": "gem",
-     "tris": 100,
+     "tris": 200,
      "size": [
-      0.1902,
-      0.2,
-      0.12
+      0.333,
+      0.26,
+      0.252
      ],
      "centre": [
-      -0.0,
+      0.0,
       0.56,
-      -0.08
+      -0.128
      ]
     },
     "grip": {
+     "outline_tris": 456,
      "name": "egypt_grip",
      "role": "grip",
-     "tris": 456,
+     "tris": 912,
      "size": [
-      0.2244,
-      0.9,
-      0.236
+      0.3819,
+      0.9596,
+      0.4376
      ],
      "centre": [
       0.0,
@@ -154,13 +163,14 @@
      ]
     },
     "pommel_lotus": {
+     "outline_tris": 238,
      "name": "egypt_pommel_lotus",
      "role": "trim",
-     "tris": 238,
+     "tris": 476,
      "size": [
-      0.4332,
-      0.39,
-      0.3752
+      0.6851,
+      0.4499,
+      0.6479
      ],
      "centre": [
       0.0,
@@ -169,58 +179,62 @@
      ]
     },
     "pommel_scarab": {
+     "outline_tris": 336,
      "name": "egypt_pommel_scarab",
      "role": "trim",
-     "tris": 336,
+     "tris": 672,
      "size": [
-      0.4154,
-      0.3378,
-      0.3217
+      0.6573,
+      0.3967,
+      0.5727
      ],
      "centre": [
-      0.0,
+      -0.0,
       -0.6086,
       0.0
      ]
     },
     "pommel_scarab_gem": {
+     "outline_tris": 80,
      "name": "egypt_pommel_scarab_gem",
      "role": "gem",
-     "tris": 80,
+     "tris": 160,
      "size": [
-      0.16,
-      0.192,
-      0.08
+      0.292,
+      0.252,
+      0.188
      ],
      "centre": [
       0.0,
       -0.62,
-      -0.13
+      -0.208
      ]
     },
     "blade_obelisk": {
+     "outline_tris": 254,
      "name": "egypt_blade_obelisk",
      "role": "blade",
-     "tris": 254,
+     "tris": 508,
      "size": [
-      0.4,
-      2.8,
-      0.17
+      0.6437,
+      2.8572,
+      0.3376
      ],
      "centre": [
       0.0,
-      2.0,
+      2.005,
       0.0
      ]
     },
     "blade_obelisk_glyphs": {
+     "outline_tris": 0,
      "name": "egypt_blade_obelisk_glyphs",
      "role": "glow",
      "tris": 398,
      "size": [
-      0.2153,
+      0.3122,
       2.24,
-      0.1945
+      0.3111
      ],
      "centre": [
       0.0,
@@ -229,223 +243,238 @@
      ]
     },
     "blade_scorpion": {
+     "outline_tris": 298,
      "name": "egypt_blade_scorpion",
      "role": "blade",
-     "tris": 298,
+     "tris": 596,
      "size": [
-      0.6691,
-      2.5979,
-      0.13
+      1.0205,
+      2.644,
+      0.2672
      ],
      "centre": [
-      0.0054,
-      1.881,
+      0.0019,
+      1.8826,
       0.0
      ]
     },
     "blade_scorpion_inlay": {
+     "outline_tris": 0,
      "name": "egypt_blade_scorpion_inlay",
      "role": "glow",
      "tris": 254,
      "size": [
-      0.2344,
+      0.3399,
       2.1578,
-      0.1533
+      0.2454
      ],
      "centre": [
-      -0.1147,
+      -0.1662,
       1.807,
       0.0
      ]
     },
     "shield_tall": {
+     "outline_tris": 756,
      "name": "egypt_shield_tall",
      "role": "body",
-     "tris": 756,
+     "tris": 1512,
      "size": [
-      2.0,
-      3.0,
-      0.2931
+      2.0719,
+      3.072,
+      0.5683
      ],
      "centre": [
-      0.0,
+      -0.0,
       0.05,
-      0.0766
+      0.1292
      ]
     },
     "shield_tall_rim": {
+     "outline_tris": 228,
      "name": "egypt_shield_tall_rim",
      "role": "trim",
-     "tris": 228,
+     "tris": 456,
      "size": [
-      2.1706,
-      3.1559,
-      0.3118
+      2.2436,
+      3.226,
+      0.6031
      ],
      "centre": [
       -0.0004,
-      0.0618,
-      0.0817
+      0.0644,
+      0.1386
      ]
     },
     "shield_leaf": {
+     "outline_tris": 784,
      "name": "egypt_shield_leaf",
      "role": "body",
-     "tris": 784,
+     "tris": 1568,
      "size": [
-      2.1,
-      3.3,
-      0.3123
+      2.1739,
+      3.328,
+      0.6099
      ],
      "centre": [
       0.0,
       0.0,
-      0.0861
+      0.1463
      ]
     },
     "shield_leaf_rim": {
+     "outline_tris": 384,
      "name": "egypt_shield_leaf_rim",
      "role": "trim",
-     "tris": 384,
+     "tris": 768,
      "size": [
-      2.2746,
-      3.4806,
-      0.3288
+      2.3571,
+      3.5626,
+      0.6408
      ],
      "centre": [
-      0.0004,
-      -0.0006,
-      0.0894
+      0.0005,
+      -0.0007,
+      0.1527
      ]
     },
     "shield_handle": {
+     "outline_tris": 132,
      "name": "egypt_shield_handle",
      "role": "grip",
-     "tris": 132,
+     "tris": 264,
      "size": [
-      0.18,
-      0.9,
-      0.35
+      0.2396,
+      0.9585,
+      0.6522
      ],
      "centre": [
       0.0,
       0.0,
-      0.225
+      0.3823
      ]
     },
     "emblem_sundisc": {
+     "outline_tris": 892,
      "name": "egypt_emblem_sundisc",
      "role": "trim",
-     "tris": 892,
+     "tris": 1784,
      "size": [
-      1.9526,
-      0.68,
-      0.2376
+      2.0058,
+      0.7386,
+      0.4607
      ],
      "centre": [
       0.0,
-      0.35,
-      -0.0612
+      0.3501,
+      -0.1056
      ]
     },
     "emblem_sundisc_gem": {
+     "outline_tris": 156,
      "name": "egypt_emblem_sundisc_gem",
      "role": "gem",
-     "tris": 156,
+     "tris": 312,
      "size": [
-      0.48,
-      0.48,
-      0.06
+      0.5376,
+      0.5379,
+      0.162
      ],
      "centre": [
       0.0,
-      0.35,
-      -0.19
+      0.3502,
+      -0.323
      ]
     },
     "emblem_eye": {
+     "outline_tris": 672,
      "name": "egypt_emblem_eye",
      "role": "trim",
-     "tris": 672,
+     "tris": 1344,
      "size": [
-      1.2377,
-      1.519,
-      0.1285
+      1.2968,
+      1.5771,
+      0.2757
      ],
      "centre": [
-      0.0001,
-      0.0203,
-      -0.1004
+      0.0006,
+      0.0211,
+      -0.1704
      ]
     },
     "emblem_eye_gem": {
+     "outline_tris": 108,
      "name": "egypt_emblem_eye_gem",
      "role": "gem",
-     "tris": 108,
+     "tris": 216,
      "size": [
-      0.2925,
-      0.3,
-      0.06
+      0.3503,
+      0.3582,
+      0.1619
      ],
      "centre": [
-      0.0,
-      0.32,
-      -0.17
+      0.0001,
+      0.3197,
+      -0.289
      ]
     },
     "shield_sun": {
+     "outline_tris": 832,
      "name": "egypt_shield_sun",
      "role": "body",
-     "tris": 832,
+     "tris": 1664,
      "size": [
-      2.9,
-      2.9,
-      0.4685
+      2.9666,
+      2.9693,
+      0.8634
      ],
      "centre": [
+      -0.0014,
       0.0,
-      0.0,
-      0.1643
+      0.2779
      ]
     },
     "shield_sun_rim": {
+     "outline_tris": 560,
      "name": "egypt_shield_sun_rim",
      "role": "trim",
-     "tris": 560,
+     "tris": 1120,
      "size": [
-      3.56,
-      3.56,
-      0.3785
+      3.6454,
+      3.6454,
+      0.7284
      ],
      "centre": [
       0.0,
       0.0,
-      0.2807
+      0.4775
      ]
     },
     "staff_shaft": {
+     "outline_tris": 76,
      "name": "egypt_staff_shaft",
      "role": "body",
-     "tris": 76,
+     "tris": 152,
      "size": [
-      0.1616,
-      5.6,
-      0.1699
+      0.3558,
+      5.7342,
+      0.3716
      ],
      "centre": [
-      0.0,
+      0.0009,
       0.2,
       -0.0
      ]
     },
     "staff_bands": {
+     "outline_tris": 720,
      "name": "egypt_staff_bands",
      "role": "trim",
-     "tris": 720,
+     "tris": 1440,
      "size": [
-      0.24,
-      5.002,
-      0.24
+      0.456,
+      5.1194,
+      0.456
      ],
      "centre": [
       0.0,
@@ -454,268 +483,286 @@
      ]
     },
     "staff_foot": {
+     "outline_tris": 58,
      "name": "egypt_staff_foot",
      "role": "trim",
-     "tris": 58,
+     "tris": 116,
      "size": [
-      0.1821,
-      0.35,
-      0.1915
+      0.3105,
+      0.41,
+      0.3265
      ],
      "centre": [
-      0.0,
+      0.0001,
       -2.75,
-      0.0
+      -0.0001
      ]
     },
     "mage_horns": {
+     "outline_tris": 260,
      "name": "egypt_mage_horns",
      "role": "trim",
-     "tris": 260,
+     "tris": 520,
      "size": [
-      1.11,
-      1.1258,
-      0.22
+      1.6694,
+      1.6866,
+      0.3783
      ],
      "centre": [
       0.0,
-      3.5017,
-      0.0
+      3.7527,
+      -0.0
      ]
     },
     "mage_sun": {
+     "outline_tris": 224,
      "name": "egypt_mage_sun",
      "role": "gem",
-     "tris": 224,
+     "tris": 448,
      "size": [
-      0.6,
-      0.6,
-      0.6
+      0.93,
+      0.9299,
+      0.93
      ],
      "centre": [
       0.0,
-      3.6,
+      3.8975,
       0.0
      ]
     },
     "mage_was": {
+     "outline_tris": 116,
      "name": "egypt_mage_was",
      "role": "trim",
-     "tris": 116,
+     "tris": 232,
      "size": [
-      0.5939,
-      1.1139,
-      0.16
+      0.9201,
+      1.6582,
+      0.292
      ],
      "centre": [
-      0.1976,
-      3.5369,
+      0.2867,
+      3.7497,
       0.0
      ]
     },
     "mage_was_gem": {
+     "outline_tris": 12,
      "name": "egypt_mage_was_gem",
      "role": "gem",
-     "tris": 12,
+     "tris": 24,
      "size": [
-      0.14,
-      0.1212,
-      0.16
+      0.263,
+      0.2278,
+      0.292
      ],
      "centre": [
-      0.14,
-      3.7,
-      -0.074
+      0.203,
+      3.994,
+      -0.1073
      ]
     },
     "healer_ankh": {
+     "outline_tris": 408,
      "name": "egypt_healer_ankh",
      "role": "trim",
-     "tris": 408,
+     "tris": 816,
      "size": [
-      0.95,
-      1.21,
-      0.15
+      1.4329,
+      1.8122,
+      0.2775
      ],
      "centre": [
       0.0,
-      3.54,
+      3.8134,
       0.0
      ]
     },
     "healer_ankh_gem": {
+     "outline_tris": 12,
      "name": "egypt_healer_ankh_gem",
      "role": "gem",
-     "tris": 12,
+     "tris": 24,
      "size": [
-      0.24,
-      0.34,
-      0.2078
+      0.408,
+      0.553,
+      0.3533
      ],
      "centre": [
       0.0,
-      3.794,
+      4.1806,
       0.0
      ]
     },
     "healer_lotus": {
+     "outline_tris": 446,
      "name": "egypt_healer_lotus",
      "role": "trim",
-     "tris": 446,
+     "tris": 892,
      "size": [
-      0.9912,
-      0.67,
-      0.9912
+      1.4939,
+      1.03,
+      1.4939
      ],
      "centre": [
       0.0,
-      3.285,
+      3.4362,
       0.0
      ]
     },
     "healer_lotus_gem": {
+     "outline_tris": 168,
      "name": "egypt_healer_lotus_gem",
      "role": "gem",
-     "tris": 168,
+     "tris": 336,
      "size": [
-      0.3802,
-      0.39,
-      0.4
+      0.6086,
+      0.6238,
+      0.64
      ],
      "centre": [
       -0.0,
-      3.6,
+      3.8924,
       0.0
      ]
     },
     "mage_scarab": {
+     "outline_tris": 440,
      "name": "egypt_mage_scarab",
      "role": "trim",
-     "tris": 440,
+     "tris": 880,
      "size": [
-      0.806,
-      0.9626,
-      0.33
+      1.2246,
+      1.43,
+      0.5385
      ],
      "centre": [
       0.0,
-      3.4235,
+      3.629,
       0.0
      ]
     },
     "mage_scarab_sun": {
+     "outline_tris": 168,
      "name": "egypt_mage_scarab_sun",
      "role": "gem",
-     "tris": 168,
+     "tris": 336,
      "size": [
-      0.4562,
-      0.468,
-      0.48
+      0.7195,
+      0.7373,
+      0.756
      ],
      "centre": [
       0.0,
-      4.05,
+      4.5484,
       0.0
      ]
     },
     "healer_sistrum": {
+     "outline_tris": 624,
      "name": "egypt_healer_sistrum",
      "role": "trim",
-     "tris": 624,
+     "tris": 1248,
      "size": [
-      0.66,
-      1.3094,
-      0.16
+      0.9821,
+      1.9553,
+      0.2914
      ],
      "centre": [
       0.0,
-      3.6297,
+      3.8978,
       0.0
      ]
     },
     "healer_sistrum_gem": {
+     "outline_tris": 100,
      "name": "egypt_healer_sistrum_gem",
      "role": "gem",
-     "tris": 100,
+     "tris": 200,
      "size": [
-      0.1902,
-      0.2,
-      0.2
+      0.3333,
+      0.3499,
+      0.35
      ],
      "centre": [
-      -0.0,
-      4.25,
+      0.0002,
+      4.7988,
       0.0
      ]
     },
     "healer_isis": {
+     "outline_tris": 536,
      "name": "egypt_healer_isis",
      "role": "trim",
-     "tris": 536,
+     "tris": 1072,
      "size": [
-      1.5402,
-      1.0405,
-      0.2
+      2.285,
+      1.568,
+      0.3496
      ],
      "centre": [
       0.0,
-      3.5203,
+      3.704,
       0.0
      ]
     },
     "healer_isis_orb": {
+     "outline_tris": 168,
      "name": "egypt_healer_isis_orb",
      "role": "gem",
-     "tris": 168,
+     "tris": 336,
      "size": [
-      0.3802,
-      0.39,
-      0.4
+      0.6086,
+      0.6242,
+      0.64
      ],
      "centre": [
       -0.0,
-      3.75,
+      4.0376,
       0.0
      ]
     },
     "helm_nemes": {
+     "outline_tris": 580,
      "name": "egypt_helm_nemes",
      "role": "body",
-     "tris": 580,
+     "tris": 1160,
      "size": [
-      1.7039,
-      2.16,
-      1.1062
+      1.7597,
+      2.2146,
+      1.1512
      ],
      "centre": [
       0.0,
-      4.28,
-      0.1699
+      4.2826,
+      0.1774
      ]
     },
     "helm_nemes_trim": {
+     "outline_tris": 616,
      "name": "egypt_helm_nemes_trim",
      "role": "trim",
-     "tris": 616,
+     "tris": 1232,
      "size": [
-      1.7376,
-      2.1209,
-      1.6799
+      1.7969,
+      2.1789,
+      1.7395
      ],
      "centre": [
       0.0,
-      4.3855,
-      -0.0299
+      4.3847,
+      -0.03
      ]
     },
     "helm_nemes_gem": {
+     "outline_tris": 80,
      "name": "egypt_helm_nemes_gem",
      "role": "gem",
-     "tris": 80,
+     "tris": 160,
      "size": [
-      0.12,
-      0.12,
-      0.12
+      0.18,
+      0.1798,
+      0.18
      ],
      "centre": [
       0.0,
@@ -724,21 +771,23 @@
      ]
     },
     "chest_collar": {
+     "outline_tris": 336,
      "name": "egypt_chest_collar",
      "role": "trim",
-     "tris": 336,
+     "tris": 672,
      "size": [
-      2.64,
-      0.26,
-      1.56
+      2.6796,
+      0.323,
+      1.6216
      ],
      "centre": [
       0.0,
-      3.87,
+      3.8702,
       0.0
      ]
     },
     "chest_collar_glow": {
+     "outline_tris": 0,
      "name": "egypt_chest_collar_glow",
      "role": "glow",
      "tris": 448,
@@ -754,43 +803,46 @@
      ]
     },
     "chest_tunic": {
+     "outline_tris": 384,
      "name": "egypt_chest_tunic",
      "role": "cloth",
-     "tris": 384,
+     "tris": 768,
      "size": [
-      2.2439,
-      1.6296,
-      1.2405
+      2.2999,
+      1.6565,
+      1.3004
      ],
      "centre": [
       0.0,
-      3.1648,
+      3.1746,
       0.0
      ]
     },
     "shoulder_l": {
+     "outline_tris": 448,
      "name": "egypt_shoulder_l",
      "role": "trim",
-     "tris": 448,
+     "tris": 896,
      "size": [
-      0.885,
-      0.6743,
-      1.24
+      0.9181,
+      0.7215,
+      1.2998
      ],
      "centre": [
-      -1.4783,
-      3.8813,
+      -1.4869,
+      3.8876,
       0.0
      ]
     },
     "shoulder_l_gem": {
+     "outline_tris": 80,
      "name": "egypt_shoulder_l_gem",
      "role": "gem",
-     "tris": 80,
+     "tris": 160,
      "size": [
-      0.18,
-      0.108,
-      0.18
+      0.24,
+      0.168,
+      0.24
      ],
      "centre": [
       -1.25,
@@ -799,28 +851,30 @@
      ]
     },
     "shoulder_r": {
+     "outline_tris": 448,
      "name": "egypt_shoulder_r",
      "role": "trim",
-     "tris": 448,
+     "tris": 896,
      "size": [
-      0.885,
-      0.6743,
-      1.24
+      0.9181,
+      0.7215,
+      1.2998
      ],
      "centre": [
-      1.4783,
-      3.8813,
+      1.4869,
+      3.8876,
       0.0
      ]
     },
     "shoulder_r_gem": {
+     "outline_tris": 80,
      "name": "egypt_shoulder_r_gem",
      "role": "gem",
-     "tris": 80,
+     "tris": 160,
      "size": [
-      0.18,
-      0.108,
-      0.18
+      0.24,
+      0.168,
+      0.24
      ],
      "centre": [
       1.25,
@@ -829,13 +883,14 @@
      ]
     },
     "waist_belt": {
+     "outline_tris": 192,
      "name": "egypt_waist_belt",
      "role": "trim",
-     "tris": 192,
+     "tris": 384,
      "size": [
-      2.2836,
-      0.4,
-      1.2803
+      2.343,
+      0.4131,
+      1.3391
      ],
      "centre": [
       0.0,
@@ -844,28 +899,30 @@
      ]
     },
     "waist_kilt": {
+     "outline_tris": 288,
      "name": "egypt_waist_kilt",
      "role": "cloth",
-     "tris": 288,
+     "tris": 576,
      "size": [
-      2.5584,
-      1.0567,
-      1.4375
+      2.6197,
+      1.0733,
+      1.4988
      ],
      "centre": [
       0.0,
-      1.5283,
+      1.5275,
       0.0
      ]
     },
     "waist_apron": {
+     "outline_tris": 176,
      "name": "egypt_waist_apron",
      "role": "body",
-     "tris": 176,
+     "tris": 352,
      "size": [
-      0.8355,
-      1.0,
-      0.0988
+      0.8872,
+      1.0493,
+      0.1587
      ],
      "centre": [
       0.0,
@@ -874,6 +931,7 @@
      ]
     },
     "flair_ring": {
+     "outline_tris": 0,
      "name": "egypt_flair_ring",
      "role": "glow",
      "tris": 552,
@@ -889,6 +947,7 @@
      ]
     },
     "flair_orbit": {
+     "outline_tris": 0,
      "name": "egypt_flair_orbit",
      "role": "glow",
      "tris": 30,
@@ -1115,7 +1174,7 @@
        "pommel_scarab_gem"
       ]
      },
-     "max_tris": 2060
+     "max_tris": 3738
     },
     "shield": {
      "frame": "item",
@@ -1218,7 +1277,7 @@
        "emblem_eye_gem"
       ]
      },
-     "max_tris": 2572
+     "max_tris": 5144
     },
     "mage_staff": {
      "frame": "item",
@@ -1294,7 +1353,7 @@
        "mage_scarab_sun"
       ]
      },
-     "max_tris": 1462
+     "max_tris": 2924
     },
     "healer_staff": {
      "frame": "item",
@@ -1381,7 +1440,7 @@
        "healer_isis_orb"
       ]
      },
-     "max_tris": 1578
+     "max_tris": 3156
     },
     "armour": {
      "frame": "character",
@@ -1434,7 +1493,7 @@
        "waist_apron"
       ]
      },
-     "max_tris": 4156
+     "max_tris": 7864
     }
    }
   },
@@ -1442,28 +1501,30 @@
    "title": "Norse",
    "parts": {
     "blade_long": {
+     "outline_tris": 318,
      "name": "norse_blade_long",
      "role": "blade",
-     "tris": 318,
+     "tris": 636,
      "size": [
-      0.42,
-      3.0,
-      0.11
+      0.6802,
+      3.0628,
+      0.2472
      ],
      "centre": [
       0.0,
-      2.085,
+      2.0896,
       0.0
      ]
     },
     "blade_long_runes": {
+     "outline_tris": 0,
      "name": "norse_blade_long_runes",
      "role": "glow",
      "tris": 374,
      "size": [
-      0.1454,
+      0.2108,
       2.04,
-      0.1352
+      0.2163
      ],
      "centre": [
       0.0,
@@ -1472,73 +1533,78 @@
      ]
     },
     "blade_seax": {
+     "outline_tris": 198,
      "name": "norse_blade_seax",
      "role": "blade",
-     "tris": 198,
+     "tris": 396,
      "size": [
-      0.3498,
-      2.4,
-      0.12
+      0.5536,
+      2.4574,
+      0.2502
      ],
      "centre": [
-      -0.0251,
-      1.785,
+      -0.043,
+      1.7863,
       0.0
      ]
     },
     "blade_seax_runes": {
+     "outline_tris": 0,
      "name": "norse_blade_seax_runes",
      "role": "glow",
      "tris": 254,
      "size": [
-      0.0944,
+      0.1369,
       1.56,
-      0.1437
+      0.2299
      ],
      "centre": [
-      -0.0648,
+      -0.0939,
       1.485,
       0.0
      ]
     },
     "guard_bar": {
+     "outline_tris": 308,
      "name": "norse_guard_bar",
      "role": "trim",
-     "tris": 308,
+     "tris": 616,
      "size": [
-      1.2074,
-      0.22,
-      0.26
+      1.8085,
+      0.28,
+      0.4751
      ],
      "centre": [
-      0.0,
+      -0.0002,
       0.5,
       0.0
      ]
     },
     "guard_bar_gem": {
+     "outline_tris": 8,
      "name": "norse_guard_bar_gem",
      "role": "gem",
-     "tris": 8,
+     "tris": 16,
      "size": [
-      0.14,
-      0.14,
-      0.16
+      0.263,
+      0.2,
+      0.316
      ],
      "centre": [
       0.0,
       0.5,
-      -0.124
+      -0.1984
      ]
     },
     "guard_curved": {
+     "outline_tris": 300,
      "name": "norse_guard_curved",
      "role": "trim",
-     "tris": 300,
+     "tris": 600,
      "size": [
-      1.28,
-      0.57,
-      0.22
+      1.916,
+      0.63,
+      0.4108
      ],
      "centre": [
       0.0,
@@ -1547,28 +1613,30 @@
      ]
     },
     "guard_curved_gem": {
+     "outline_tris": 80,
      "name": "norse_guard_curved_gem",
      "role": "gem",
-     "tris": 80,
+     "tris": 160,
      "size": [
-      0.14,
-      0.14,
-      0.07
+      0.263,
+      0.2,
+      0.172
      ],
      "centre": [
       0.0,
       0.525,
-      -0.11
+      -0.176
      ]
     },
     "grip": {
+     "outline_tris": 456,
      "name": "norse_grip",
      "role": "grip",
-     "tris": 456,
+     "tris": 912,
      "size": [
-      0.2283,
-      0.85,
-      0.204
+      0.3893,
+      0.9099,
+      0.3864
      ],
      "centre": [
       0.0,
@@ -1577,13 +1645,14 @@
      ]
     },
     "pommel_lobed": {
+     "outline_tris": 180,
      "name": "norse_pommel_lobed",
      "role": "trim",
-     "tris": 180,
+     "tris": 360,
      "size": [
-      0.9,
-      0.5346,
-      0.26
+      1.3488,
+      0.5941,
+      0.4628
      ],
      "centre": [
       0.0,
@@ -1592,13 +1661,14 @@
      ]
     },
     "pommel_nut": {
+     "outline_tris": 168,
      "name": "norse_pommel_nut",
      "role": "trim",
-     "tris": 168,
+     "tris": 336,
      "size": [
-      0.5323,
-      0.3315,
-      0.28
+      0.8245,
+      0.3904,
+      0.508
      ],
      "centre": [
       0.0,
@@ -1607,28 +1677,30 @@
      ]
     },
     "blade_great": {
+     "outline_tris": 318,
      "name": "norse_blade_great",
      "role": "blade",
-     "tris": 318,
+     "tris": 636,
      "size": [
-      0.52,
-      3.6,
-      0.13
+      0.8389,
+      3.6758,
+      0.2934
      ],
      "centre": [
       0.0,
-      2.385,
+      2.3903,
       0.0
      ]
     },
     "blade_great_runes": {
+     "outline_tris": 0,
      "name": "norse_blade_great_runes",
      "role": "glow",
      "tris": 254,
      "size": [
-      0.128,
+      0.1856,
       2.772,
-      0.1538
+      0.246
      ],
      "centre": [
       0.0,
@@ -1637,253 +1709,270 @@
      ]
     },
     "blade_bearded": {
+     "outline_tris": 238,
      "name": "norse_blade_bearded",
      "role": "blade",
-     "tris": 238,
+     "tris": 476,
      "size": [
-      0.4495,
-      2.6,
-      0.13
+      0.707,
+      2.6584,
+      0.2679
      ],
      "centre": [
-      -0.1547,
-      1.885,
+      -0.2279,
+      1.887,
       0.0
      ]
     },
     "blade_bearded_runes": {
+     "outline_tris": 0,
      "name": "norse_blade_bearded_runes",
      "role": "glow",
      "tris": 254,
      "size": [
-      0.1446,
+      0.2096,
       2.002,
-      0.1529
+      0.2447
      ],
      "centre": [
-      -0.0828,
+      -0.12,
       1.794,
       0.0
      ]
     },
     "guard_knot": {
+     "outline_tris": 280,
      "name": "norse_guard_knot",
      "role": "trim",
-     "tris": 280,
+     "tris": 560,
      "size": [
-      1.3643,
-      0.65,
-      0.16
+      2.0322,
+      0.7093,
+      0.3143
      ],
      "centre": [
-      0.0,
+      -0.0,
       0.505,
       0.0
      ]
     },
     "guard_knot_gem": {
+     "outline_tris": 100,
      "name": "norse_guard_knot_gem",
      "role": "gem",
-     "tris": 100,
+     "tris": 200,
      "size": [
-      0.1902,
-      0.2,
-      0.1
-     ],
-     "centre": [
-      -0.0,
-      0.505,
-      -0.07
-     ]
-    },
-    "pommel_hammer": {
-     "name": "norse_pommel_hammer",
-     "role": "trim",
-     "tris": 256,
-     "size": [
-      0.6,
-      0.46,
-      0.3
+      0.333,
+      0.26,
+      0.22
      ],
      "centre": [
       0.0,
-      -0.645,
+      0.505,
+      -0.112
+     ]
+    },
+    "pommel_hammer": {
+     "outline_tris": 256,
+     "name": "norse_pommel_hammer",
+     "role": "trim",
+     "tris": 512,
+     "size": [
+      0.9298,
+      0.5191,
+      0.5325
+     ],
+     "centre": [
+      0.0,
+      -0.6446,
       0.0
      ]
     },
     "shield_round": {
+     "outline_tris": 832,
      "name": "norse_shield_round",
      "role": "body",
-     "tris": 832,
+     "tris": 1664,
      "size": [
-      3.1,
-      3.1,
-      0.4069
+      3.1709,
+      3.1733,
+      0.7649
      ],
      "centre": [
+      -0.0012,
       0.0,
-      0.0,
-      0.1335
+      0.2262
      ]
     },
     "shield_round_rim": {
+     "outline_tris": 432,
      "name": "norse_shield_round_rim",
      "role": "trim",
-     "tris": 432,
+     "tris": 864,
      "size": [
-      3.2986,
-      3.2986,
-      0.16
+      3.3736,
+      3.3736,
+      0.3511
      ],
      "centre": [
       0.0,
       0.0,
-      0.2774
+      0.4715
      ]
     },
     "shield_planks": {
+     "outline_tris": 1704,
      "name": "norse_shield_planks",
      "role": "body",
-     "tris": 1704,
+     "tris": 3408,
      "size": [
-      3.07,
-      3.097,
-      0.3953
+      3.1443,
+      3.1707,
+      0.7427
      ],
      "centre": [
       0.0,
       0.0,
-      0.1385
+      0.2346
      ]
     },
     "shield_planks_rim": {
+     "outline_tris": 432,
      "name": "norse_shield_planks_rim",
      "role": "trim",
-     "tris": 432,
+     "tris": 864,
      "size": [
-      3.3159,
-      3.3159,
-      0.18
+      3.3913,
+      3.3913,
+      0.3856
      ],
      "centre": [
       0.0,
       0.0,
-      0.2774
+      0.4715
      ]
     },
     "shield_boss": {
+     "outline_tris": 178,
      "name": "norse_shield_boss",
      "role": "trim",
-     "tris": 178,
+     "tris": 356,
      "size": [
-      0.9454,
-      0.96,
-      0.42
+      0.9976,
+      1.0125,
+      0.774
      ],
      "centre": [
-      0.0,
-      0.0,
-      -0.26
+      -0.0026,
+      0.0032,
+      -0.442
      ]
     },
     "shield_handle": {
+     "outline_tris": 132,
      "name": "norse_shield_handle",
      "role": "grip",
-     "tris": 132,
+     "tris": 264,
      "size": [
-      0.9,
-      0.16,
-      0.31
+      0.9584,
+      0.2196,
+      0.5844
      ],
      "centre": [
       0.0,
       0.0,
-      0.205
+      0.349
      ]
     },
     "emblem_pinwheel": {
+     "outline_tris": 0,
      "name": "norse_emblem_pinwheel",
      "role": "glow",
      "tris": 1296,
      "size": [
       2.896,
       2.896,
-      0.237
+      0.4029
      ],
      "centre": [
       0.0,
       0.0,
-      0.0269
+      0.0457
      ]
     },
     "emblem_straps": {
+     "outline_tris": 0,
      "name": "norse_emblem_straps",
      "role": "glow",
      "tris": 1728,
      "size": [
       2.4866,
       2.5,
-      0.2774
+      0.4716
      ],
      "centre": [
       0.0,
       0.0,
-      0.0132
+      0.0224
      ]
     },
     "shield_kite": {
+     "outline_tris": 816,
      "name": "norse_shield_kite",
      "role": "body",
-     "tris": 816,
+     "tris": 1632,
      "size": [
-      2.0,
-      3.6,
-      0.3808
+      2.0856,
+      3.6643,
+      0.728
      ],
      "centre": [
       0.0,
-      -0.2,
-      0.1218
+      -0.1891,
+      0.2042
      ]
     },
     "shield_kite_rim": {
+     "outline_tris": 408,
      "name": "norse_shield_kite_rim",
      "role": "trim",
-     "tris": 408,
+     "tris": 816,
      "size": [
-      2.1621,
-      3.7719,
-      0.2567
+      2.2483,
+      3.8611,
+      0.5263
      ],
      "centre": [
-      -0.0003,
-      -0.2023,
-      0.2044
+      -0.0004,
+      -0.2021,
+      0.3478
      ]
     },
     "staff_shaft": {
+     "outline_tris": 220,
      "name": "norse_staff_shaft",
      "role": "body",
-     "tris": 220,
+     "tris": 440,
      "size": [
-      0.243,
-      5.76,
-      0.2127
+      0.4745,
+      5.8157,
+      0.434
      ],
      "centre": [
-      -0.0012,
-      0.1261,
-      0.0018
+      -0.0033,
+      0.1294,
+      0.0028
      ]
     },
     "staff_wraps": {
+     "outline_tris": 228,
      "name": "norse_staff_wraps",
      "role": "grip",
-     "tris": 228,
+     "tris": 456,
      "size": [
-      0.1997,
-      3.42,
-      0.21
+      0.3596,
+      3.502,
+      0.376
      ],
      "centre": [
       0.0,
@@ -1892,253 +1981,270 @@
      ]
     },
     "staff_foot": {
+     "outline_tris": 60,
      "name": "norse_staff_foot",
      "role": "trim",
-     "tris": 60,
+     "tris": 120,
      "size": [
-      0.1921,
-      0.3,
-      0.1921
+      0.3285,
+      0.3596,
+      0.3279
      ],
      "centre": [
       -0.0,
-      -2.8,
-      0.0
+      -2.8002,
+      -0.0001
      ]
     },
     "mage_claws": {
+     "outline_tris": 244,
      "name": "norse_mage_claws",
      "role": "trim",
-     "tris": 244,
+     "tris": 488,
      "size": [
-      0.5406,
-      1.0633,
-      0.6175
+      0.8413,
+      1.5952,
+      0.9553
      ],
      "centre": [
-      0.0729,
-      3.4816,
+      0.1047,
+      3.7176,
       0.0
      ]
     },
     "mage_crystal": {
+     "outline_tris": 12,
      "name": "norse_mage_crystal",
      "role": "gem",
-     "tris": 12,
+     "tris": 24,
      "size": [
-      0.4,
-      0.75,
-      0.3464
+      0.64,
+      1.1475,
+      0.5543
      ],
      "centre": [
       0.0,
-      3.625,
+      3.9288,
       0.0
      ]
     },
     "mage_runestone": {
+     "outline_tris": 80,
      "name": "norse_mage_runestone",
      "role": "trim",
-     "tris": 80,
+     "tris": 160,
      "size": [
-      0.6327,
-      0.9562,
-      0.2
+      0.9742,
+      1.4428,
+      0.3499
      ],
      "centre": [
       0.0,
-      3.4581,
-      0.0
+      3.643,
+      -0.0
      ]
     },
     "mage_runestone_runes": {
+     "outline_tris": 0,
      "name": "norse_mage_runestone_runes",
      "role": "glow",
      "tris": 120,
      "size": [
-      0.3954,
-      0.65,
-      0.24
+      0.5733,
+      0.9425,
+      0.348
      ],
      "centre": [
       -0.0,
-      3.475,
+      3.6678,
       0.0
      ]
     },
     "healer_tree": {
+     "outline_tris": 272,
      "name": "norse_healer_tree",
      "role": "body",
-     "tris": 272,
+     "tris": 544,
      "size": [
-      0.5924,
-      1.1989,
-      0.5974
+      0.9174,
+      1.7931,
+      0.9256
      ],
      "centre": [
       0.0,
-      3.4698,
+      3.742,
       0.0
      ]
     },
     "healer_tree_orb": {
+     "outline_tris": 168,
      "name": "norse_healer_tree_orb",
      "role": "gem",
-     "tris": 168,
+     "tris": 336,
      "size": [
-      0.4562,
-      0.468,
-      0.48
+      0.7197,
+      0.7371,
+      0.756
      ],
      "centre": [
       0.0,
-      3.62,
+      3.9575,
       0.0
      ]
     },
     "healer_tree_leaves": {
+     "outline_tris": 0,
      "name": "norse_healer_tree_leaves",
      "role": "glow",
      "tris": 80,
      "size": [
-      0.8234,
-      0.7677,
-      0.7498
+      1.1939,
+      1.1131,
+      1.0872
      ],
      "centre": [
-      0.0112,
-      3.6724,
+      0.0162,
+      4.0333,
       -0.0002
      ]
     },
     "healer_antlers": {
+     "outline_tris": 216,
      "name": "norse_healer_antlers",
      "role": "trim",
-     "tris": 216,
+     "tris": 432,
      "size": [
-      1.0693,
-      1.235,
-      0.1406
+      1.6059,
+      1.8237,
+      0.2611
      ],
      "centre": [
       0.0,
-      3.5863,
-      -0.0003
+      3.8374,
+      -0.0014
      ]
     },
     "healer_antlers_gem": {
+     "outline_tris": 120,
      "name": "norse_healer_antlers_gem",
      "role": "gem",
-     "tris": 120,
+     "tris": 240,
      "size": [
-      0.34,
-      0.34,
-      0.34
+      0.553,
+      0.5529,
+      0.553
      ],
      "centre": [
       0.0,
-      3.35,
+      3.5027,
       0.0
      ]
     },
     "mage_frost": {
+     "outline_tris": 60,
      "name": "norse_mage_frost",
      "role": "gem",
-     "tris": 60,
+     "tris": 120,
      "size": [
-      0.4532,
-      0.9255,
-      0.3697
+      0.6795,
+      1.398,
+      0.5581
      ],
      "centre": [
-      -0.0396,
-      3.6322,
-      -0.0198
+      -0.059,
+      3.9638,
+      -0.0306
      ]
     },
     "mage_frost_collar": {
+     "outline_tris": 56,
      "name": "norse_mage_frost_collar",
      "role": "trim",
-     "tris": 56,
+     "tris": 112,
      "size": [
-      0.3043,
-      0.28,
-      0.32
+      0.4987,
+      0.4619,
+      0.5238
      ],
      "centre": [
       0.0,
-      3.04,
+      3.1042,
       0.0
      ]
     },
     "healer_apple_cradle": {
+     "outline_tris": 168,
      "name": "norse_healer_apple_cradle",
      "role": "trim",
-     "tris": 168,
+     "tris": 336,
      "size": [
-      0.5311,
-      0.9497,
-      0.6066
+      0.8269,
+      1.4263,
+      0.9389
      ],
      "centre": [
-      0.0728,
-      3.4352,
+      0.1042,
+      3.6368,
       0.0
      ]
     },
     "healer_apple": {
+     "outline_tris": 156,
      "name": "norse_healer_apple",
      "role": "gem",
-     "tris": 156,
+     "tris": 312,
      "size": [
-      0.4875,
-      0.5629,
-      0.5
+      0.765,
+      0.8552,
+      0.784
      ],
      "centre": [
       0.0,
-      3.5014,
+      3.7241,
       0.0
      ]
     },
     "helm_dome": {
+     "outline_tris": 230,
      "name": "norse_helm_dome",
      "role": "blade",
-     "tris": 230,
+     "tris": 460,
      "size": [
-      1.4799,
-      1.57,
-      1.368
+      1.5397,
+      1.6,
+      1.4278
      ],
      "centre": [
       0.0,
-      4.735,
+      4.75,
       0.019
      ]
     },
     "helm_trim": {
+     "outline_tris": 908,
      "name": "norse_helm_trim",
      "role": "trim",
-     "tris": 908,
+     "tris": 1816,
      "size": [
-      1.5334,
-      1.6257,
-      1.53
+      1.5859,
+      1.678,
+      1.5888
      ],
      "centre": [
       0.0,
-      4.7379,
-      -0.005
+      4.741,
+      -0.0044
      ]
     },
     "chest_fur": {
+     "outline_tris": 2080,
      "name": "norse_chest_fur",
      "role": "fur",
-     "tris": 2080,
+     "tris": 4160,
      "size": [
-      2.5166,
-      0.4401,
-      1.5385
+      2.577,
+      0.5005,
+      1.5989
      ],
      "centre": [
       -0.0162,
@@ -2147,58 +2253,62 @@
      ]
     },
     "chest_tunic": {
+     "outline_tris": 384,
      "name": "norse_chest_tunic",
      "role": "cloth",
-     "tris": 384,
+     "tris": 768,
      "size": [
-      2.2432,
-      1.7789,
-      1.2404
+      2.3023,
+      1.8053,
+      1.3002
      ],
      "centre": [
       0.0,
-      3.0894,
+      3.099,
       0.0
      ]
     },
     "chest_lamellar": {
+     "outline_tris": 1024,
      "name": "norse_chest_lamellar",
      "role": "blade",
-     "tris": 1024,
+     "tris": 2048,
      "size": [
-      2.3,
-      1.1612,
-      1.3
+      2.3598,
+      1.1773,
+      1.3598
      ],
      "centre": [
       0.0,
-      2.9994,
+      2.9997,
       0.0
      ]
     },
     "shoulder_l": {
+     "outline_tris": 240,
      "name": "norse_shoulder_l",
      "role": "blade",
-     "tris": 240,
+     "tris": 480,
      "size": [
-      1.3289,
-      1.0867,
-      1.254
+      1.3827,
+      1.1238,
+      1.3096
      ],
      "centre": [
-      -1.5192,
-      3.7305,
+      -1.5222,
+      3.7414,
       0.0
      ]
     },
     "shoulder_l_fur": {
+     "outline_tris": 420,
      "name": "norse_shoulder_l_fur",
      "role": "fur",
-     "tris": 420,
+     "tris": 840,
      "size": [
-      0.2252,
-      0.208,
-      1.16
+      0.2775,
+      0.268,
+      1.22
      ],
      "centre": [
       -1.25,
@@ -2207,28 +2317,30 @@
      ]
     },
     "shoulder_r": {
+     "outline_tris": 240,
      "name": "norse_shoulder_r",
      "role": "blade",
-     "tris": 240,
+     "tris": 480,
      "size": [
-      1.3289,
-      1.0867,
-      1.254
+      1.3827,
+      1.1238,
+      1.3096
      ],
      "centre": [
-      1.5192,
-      3.7305,
+      1.5222,
+      3.7414,
       0.0
      ]
     },
     "shoulder_r_fur": {
+     "outline_tris": 420,
      "name": "norse_shoulder_r_fur",
      "role": "fur",
-     "tris": 420,
+     "tris": 840,
      "size": [
-      0.2252,
-      0.208,
-      1.16
+      0.2775,
+      0.268,
+      1.22
      ],
      "centre": [
       1.25,
@@ -2237,13 +2349,14 @@
      ]
     },
     "waist_belt": {
+     "outline_tris": 192,
      "name": "norse_waist_belt",
      "role": "grip",
-     "tris": 192,
+     "tris": 384,
      "size": [
-      2.3234,
-      0.4,
-      1.3203
+      2.3829,
+      0.413,
+      1.3792
      ],
      "centre": [
       0.0,
@@ -2252,36 +2365,39 @@
      ]
     },
     "waist_buckle": {
+     "outline_tris": 212,
      "name": "norse_waist_buckle",
      "role": "trim",
-     "tris": 212,
+     "tris": 424,
      "size": [
-      0.43,
-      0.4192,
-      0.089
+      0.49,
+      0.4779,
+      0.1455
      ],
      "centre": [
       0.0,
       2.2,
-      -0.6455
+      -0.6457
      ]
     },
     "waist_tassets": {
+     "outline_tris": 540,
      "name": "norse_waist_tassets",
      "role": "blade",
-     "tris": 540,
+     "tris": 1080,
      "size": [
-      1.7579,
-      0.85,
-      0.2239
+      1.8178,
+      0.9023,
+      0.2812
      ],
      "centre": [
       0.0,
-      1.595,
-      -0.6422
+      1.5979,
+      -0.6432
      ]
     },
     "flair_ring": {
+     "outline_tris": 0,
      "name": "norse_flair_ring",
      "role": "glow",
      "tris": 552,
@@ -2297,6 +2413,7 @@
      ]
     },
     "flair_orbit": {
+     "outline_tris": 0,
      "name": "norse_flair_orbit",
      "role": "glow",
      "tris": 220,
@@ -2681,7 +2798,7 @@
        "pommel_hammer"
       ]
      },
-     "max_tris": 1784
+     "max_tris": 3194
     },
     "shield": {
      "frame": "item",
@@ -2785,7 +2902,7 @@
        "emblem_straps"
       ]
      },
-     "max_tris": 4174
+     "max_tris": 6620
     },
     "mage_staff": {
      "frame": "item",
@@ -2861,7 +2978,7 @@
        "mage_frost_collar"
       ]
      },
-     "max_tris": 764
+     "max_tris": 1528
     },
     "healer_staff": {
      "frame": "item",
@@ -2939,7 +3056,7 @@
        "healer_apple"
       ]
      },
-     "max_tris": 1028
+     "max_tris": 1976
     },
     "armour": {
      "frame": "character",
@@ -2990,7 +3107,7 @@
        "waist_tassets"
       ]
      },
-     "max_tris": 6890
+     "max_tris": 13780
     }
    }
   },
@@ -2998,28 +3115,30 @@
    "title": "Greek",
    "parts": {
     "blade_xiphos": {
+     "outline_tris": 350,
      "name": "greek_blade_xiphos",
      "role": "blade",
-     "tris": 350,
+     "tris": 700,
      "size": [
-      0.4184,
-      2.5,
-      0.12
+      0.6666,
+      2.552,
+      0.2512
      ],
      "centre": [
       0.0,
-      1.79,
+      1.794,
       0.0
      ]
     },
     "blade_xiphos_inlay": {
+     "outline_tris": 0,
      "name": "greek_blade_xiphos_inlay",
      "role": "glow",
      "tris": 254,
      "size": [
-      0.078,
+      0.1131,
       1.875,
-      0.1438
+      0.2301
      ],
      "centre": [
       0.0,
@@ -3028,73 +3147,78 @@
      ]
     },
     "blade_kopis": {
+     "outline_tris": 238,
      "name": "greek_blade_kopis",
      "role": "blade",
-     "tris": 238,
+     "tris": 476,
      "size": [
-      0.3671,
-      2.6116,
-      0.13
+      0.5826,
+      2.6679,
+      0.266
      ],
      "centre": [
-      0.0863,
-      1.8342,
+      0.1199,
+      1.8371,
       0.0
      ]
     },
     "blade_kopis_inlay": {
+     "outline_tris": 0,
      "name": "greek_blade_kopis_inlay",
      "role": "glow",
      "tris": 254,
      "size": [
-      0.1604,
+      0.2326,
       1.9792,
-      0.1524
+      0.2438
      ],
      "centre": [
-      0.0878,
+      0.1273,
       1.7457,
       0.0
      ]
     },
     "guard_flared": {
+     "outline_tris": 156,
      "name": "greek_guard_flared",
      "role": "trim",
-     "tris": 156,
+     "tris": 312,
      "size": [
-      1.1,
-      0.2452,
-      0.2
+      1.6539,
+      0.3047,
+      0.3777
      ],
      "centre": [
       0.0,
-      0.4977,
+      0.4976,
       0.0
      ]
     },
     "guard_flared_gem": {
+     "outline_tris": 80,
      "name": "greek_guard_flared_gem",
      "role": "gem",
-     "tris": 80,
+     "tris": 160,
      "size": [
-      0.14,
-      0.14,
-      0.07
+      0.263,
+      0.2,
+      0.172
      ],
      "centre": [
       0.0,
       0.48,
-      -0.1
+      -0.16
      ]
     },
     "guard_discs": {
+     "outline_tris": 260,
      "name": "greek_guard_discs",
      "role": "trim",
-     "tris": 260,
+     "tris": 520,
      "size": [
-      1.0935,
-      0.26,
-      0.18
+      1.6418,
+      0.3188,
+      0.3409
      ],
      "centre": [
       0.0,
@@ -3103,28 +3227,30 @@
      ]
     },
     "guard_discs_gem": {
+     "outline_tris": 80,
      "name": "greek_guard_discs_gem",
      "role": "gem",
-     "tris": 80,
+     "tris": 160,
      "size": [
-      0.12,
-      0.12,
-      0.06
+      0.234,
+      0.18,
+      0.156
      ],
      "centre": [
       0.0,
       0.48,
-      -0.1
+      -0.16
      ]
     },
     "grip": {
+     "outline_tris": 216,
      "name": "greek_grip",
      "role": "grip",
-     "tris": 216,
+     "tris": 432,
      "size": [
-      0.29,
-      0.8,
-      0.29
+      0.4805,
+      0.8558,
+      0.524
      ],
      "centre": [
       0.0,
@@ -3133,88 +3259,94 @@
      ]
     },
     "pommel_disc": {
+     "outline_tris": 158,
      "name": "greek_pommel_disc",
      "role": "trim",
-     "tris": 158,
+     "tris": 316,
      "size": [
-      0.48,
-      0.28,
-      0.48
+      0.739,
+      0.3391,
+      0.8034
      ],
      "centre": [
       0.0,
-      -0.52,
+      -0.5204,
       0.0
      ]
     },
     "pommel_ring": {
+     "outline_tris": 268,
      "name": "greek_pommel_ring",
      "role": "trim",
-     "tris": 268,
+     "tris": 536,
      "size": [
-      0.41,
-      0.435,
-      0.16
+      0.6545,
+      0.4949,
+      0.3111
      ],
      "centre": [
       0.0,
-      -0.6075,
+      -0.6076,
       0.0
      ]
     },
     "blade_makhaira": {
+     "outline_tris": 218,
      "name": "greek_blade_makhaira",
      "role": "blade",
-     "tris": 218,
+     "tris": 436,
      "size": [
-      0.4047,
-      2.5002,
-      0.14
+      0.6422,
+      2.5564,
+      0.2791
      ],
      "centre": [
-      -0.1523,
-      1.7899,
+      -0.2232,
+      1.7918,
       0.0
      ]
     },
     "blade_makhaira_inlay": {
+     "outline_tris": 0,
      "name": "greek_blade_makhaira_inlay",
      "role": "glow",
      "tris": 254,
      "size": [
-      0.1624,
+      0.2354,
       1.9179,
-      0.1622
+      0.2595
      ],
      "centre": [
-      -0.1099,
+      -0.1594,
       1.6985,
       0.0
      ]
     },
     "blade_hero": {
+     "outline_tris": 382,
      "name": "greek_blade_hero",
      "role": "blade",
-     "tris": 382,
+     "tris": 764,
      "size": [
-      0.4995,
-      3.3,
-      0.13
+      0.8034,
+      3.3671,
+      0.2865
      ],
      "centre": [
       0.0,
-      2.19,
+      2.196,
       0.0
      ]
     },
     "blade_hero_inlay": {
+     "outline_tris": 0,
      "name": "greek_blade_hero_inlay",
      "role": "glow",
      "tris": 254,
      "size": [
-      0.098,
+      0.1421,
       2.541,
-      0.1538
+      0.246
      ],
      "centre": [
       0.0,
@@ -3223,238 +3355,254 @@
      ]
     },
     "shield_aspis": {
+     "outline_tris": 832,
      "name": "greek_shield_aspis",
      "role": "body",
-     "tris": 832,
+     "tris": 1664,
      "size": [
-      3.0,
-      3.0,
-      0.6087
+      3.0687,
+      3.0713,
+      1.1005
      ],
      "centre": [
+      -0.0013,
       0.0,
-      0.0,
-      0.2344
+      0.3953
      ]
     },
     "shield_aspis_rim": {
+     "outline_tris": 576,
      "name": "greek_shield_aspis_rim",
      "role": "trim",
-     "tris": 576,
+     "tris": 1152,
      "size": [
-      3.34,
-      3.34,
-      0.22
+      3.4201,
+      3.4201,
+      0.4541
      ],
      "centre": [
       0.0,
       0.0,
-      0.507
+      0.8619
      ]
     },
     "shield_dipylon": {
+     "outline_tris": 1144,
      "name": "greek_shield_dipylon",
      "role": "body",
-     "tris": 1144,
+     "tris": 2288,
      "size": [
-      2.0148,
-      3.2,
-      0.4417
+      2.0897,
+      3.2768,
+      0.818
      ],
      "centre": [
       0.0,
       0.0,
-      0.1509
+      0.2516
      ]
     },
     "shield_dipylon_rim": {
+     "outline_tris": 816,
      "name": "greek_shield_dipylon_rim",
      "role": "trim",
-     "tris": 816,
+     "tris": 1632,
      "size": [
-      2.1874,
-      3.3927,
-      0.3185
+      2.2648,
+      3.4716,
+      0.6202
      ],
      "centre": [
-      -0.0005,
+      -0.0003,
       -0.0037,
-      0.2229
+      0.3788
      ]
     },
     "shield_handle": {
+     "outline_tris": 300,
      "name": "greek_shield_handle",
      "role": "grip",
-     "tris": 300,
+     "tris": 600,
      "size": [
-      1.05,
-      0.7,
-      0.3033
+      1.1091,
+      0.7593,
+      0.5672
      ],
      "centre": [
-      0.235,
+      0.2345,
       0.0,
-      0.2317
+      0.3926
      ]
     },
     "emblem_laurel": {
+     "outline_tris": 0,
      "name": "greek_emblem_laurel",
      "role": "glow",
      "tris": 896,
      "size": [
       1.6076,
       1.5821,
-      0.1091
+      0.1856
      ],
      "centre": [
       0.0,
       0.0005,
-      -0.0028
+      -0.0048
      ]
     },
     "emblem_laurel_gem": {
+     "outline_tris": 124,
      "name": "greek_emblem_laurel_gem",
      "role": "gem",
-     "tris": 124,
+     "tris": 248,
      "size": [
-      0.4,
-      0.4,
-      0.06
+      0.4585,
+      0.4581,
+      0.162
      ],
      "centre": [
-      0.0,
-      0.0,
-      -0.12
+      -0.0002,
+      0.0003,
+      -0.204
      ]
     },
     "emblem_bolt": {
+     "outline_tris": 0,
      "name": "greek_emblem_bolt",
      "role": "glow",
      "tris": 320,
      "size": [
       0.5372,
       1.894,
-      0.2417
+      0.4108
      ],
      "centre": [
       0.0094,
       0.003,
-      -0.0041
+      -0.007
      ]
     },
     "emblem_bolt_gem": {
+     "outline_tris": 80,
      "name": "greek_emblem_bolt_gem",
      "role": "gem",
-     "tris": 80,
+     "tris": 160,
      "size": [
-      0.16,
-      0.16,
-      0.16
+      0.22,
+      0.2199,
+      0.332
      ],
      "centre": [
       0.0,
       0.06,
-      -0.15
+      -0.255
      ]
     },
     "shield_pelte": {
+     "outline_tris": 928,
      "name": "greek_shield_pelte",
      "role": "body",
-     "tris": 928,
+     "tris": 1856,
      "size": [
-      3.397,
-      2.3731,
-      0.854
+      3.4785,
+      2.4544,
+      1.5202
      ],
      "centre": [
       0.0,
-      0.2416,
-      0.357
+      0.2415,
+      0.6003
      ]
     },
     "shield_pelte_rim": {
+     "outline_tris": 480,
      "name": "greek_shield_pelte_rim",
      "role": "trim",
-     "tris": 480,
+     "tris": 960,
      "size": [
-      3.6118,
-      2.583,
-      0.812
+      3.6974,
+      2.6659,
+      1.4623
      ],
      "centre": [
-      -0.0004,
-      0.2451,
-      0.4088
+      -0.0005,
+      0.2439,
+      0.6927
      ]
     },
     "shield_tower": {
+     "outline_tris": 964,
      "name": "greek_shield_tower",
      "role": "body",
-     "tris": 964,
+     "tris": 1928,
      "size": [
-      2.0,
-      4.05,
-      0.6731
+      2.0968,
+      4.1467,
+      1.2296
      ],
      "centre": [
       0.0,
       0.275,
-      0.2668
+      0.4476
      ]
     },
     "shield_tower_rim": {
+     "outline_tris": 248,
      "name": "greek_shield_tower_rim",
      "role": "trim",
-     "tris": 248,
+     "tris": 496,
      "size": [
-      2.1621,
-      4.1899,
-      0.8053
+      2.2565,
+      4.2738,
+      1.4679
      ],
      "centre": [
-      -0.0002,
-      0.2903,
-      0.2485
+      0.0002,
+      0.2983,
+      0.4219
      ]
     },
     "emblem_trident": {
+     "outline_tris": 0,
      "name": "greek_emblem_trident",
      "role": "glow",
      "tris": 1088,
      "size": [
       0.9716,
       1.9709,
-      0.2675
+      0.4548
      ],
      "centre": [
       0.0,
       -0.0145,
-      0.0102
+      0.0174
      ]
     },
     "emblem_trident_gem": {
+     "outline_tris": 80,
      "name": "greek_emblem_trident_gem",
      "role": "gem",
-     "tris": 80,
+     "tris": 160,
      "size": [
-      0.14,
-      0.14,
-      0.14
+      0.1999,
+      0.1999,
+      0.298
      ],
      "centre": [
       0.0,
       0.3,
-      -0.15
+      -0.255
      ]
     },
     "staff_shaft": {
+     "outline_tris": 64,
      "name": "greek_staff_shaft",
      "role": "body",
-     "tris": 64,
+     "tris": 128,
      "size": [
-      0.1792,
-      5.7,
-      0.1792
+      0.3818,
+      5.8368,
+      0.3818
      ],
      "centre": [
       0.0,
@@ -3463,358 +3611,382 @@
      ]
     },
     "staff_caps": {
+     "outline_tris": 424,
      "name": "greek_staff_caps",
      "role": "trim",
-     "tris": 424,
+     "tris": 848,
      "size": [
-      0.28,
-      5.83,
-      0.28
+      0.5248,
+      5.9694,
+      0.5248
      ],
      "centre": [
       0.0,
-      0.185,
+      0.1852,
       0.0
      ]
     },
     "mage_brazier": {
+     "outline_tris": 316,
      "name": "greek_mage_brazier",
      "role": "trim",
-     "tris": 316,
+     "tris": 632,
      "size": [
-      0.8065,
-      0.51,
-      0.8
+      1.1971,
+      0.7982,
+      1.2196
      ],
      "centre": [
-      0.0032,
-      3.305,
+      0.0186,
+      3.3429,
       0.0
      ]
     },
     "mage_flame": {
+     "outline_tris": 70,
      "name": "greek_mage_flame",
      "role": "gem",
-     "tris": 70,
+     "tris": 140,
      "size": [
-      0.645,
-      0.75,
-      0.56
+      0.9839,
+      1.1449,
+      0.8633
      ],
      "centre": [
-      0.0275,
-      3.825,
+      0.0404,
+      4.0976,
       0.0
      ]
     },
     "mage_bolt": {
+     "outline_tris": 136,
      "name": "greek_mage_bolt",
      "role": "trim",
-     "tris": 136,
+     "tris": 272,
      "size": [
-      0.3007,
-      1.2871,
-      0.3193
+      0.4922,
+      1.8932,
+      0.5228
      ],
      "centre": [
-      0.0298,
-      3.6139,
-      -0.0297
+      0.0431,
+      3.8843,
+      -0.043
      ]
     },
     "mage_bolt_gem": {
+     "outline_tris": 120,
      "name": "greek_mage_bolt_gem",
      "role": "gem",
-     "tris": 120,
+     "tris": 240,
      "size": [
-      0.32,
-      0.32,
-      0.32
+      0.524,
+      0.5239,
+      0.524
      ],
      "centre": [
-      0.0,
-      3.6,
+      -0.0,
+      3.8631,
       0.0
      ]
     },
     "healer_snake": {
+     "outline_tris": 572,
      "name": "greek_healer_snake",
      "role": "trim",
-     "tris": 572,
+     "tris": 1144,
      "size": [
-      0.4164,
-      1.8136,
-      0.527
+      0.666,
+      2.6908,
+      0.8136
      ],
      "centre": [
-      -0.0027,
-      2.691,
-      -0.0514
+      -0.0041,
+      3.0991,
+      -0.0689
      ]
     },
     "healer_snake_eyes": {
+     "outline_tris": 60,
      "name": "greek_healer_snake_eyes",
      "role": "gem",
-     "tris": 60,
+     "tris": 120,
      "size": [
-      0.0606,
-      0.07,
-      0.07
+      0.1431,
+      0.1613,
+      0.1615
      ],
      "centre": [
-      0.06,
-      3.6,
-      -0.3
+      0.0864,
+      4.4171,
+      -0.435
      ]
     },
     "healer_rod_top": {
+     "outline_tris": 12,
      "name": "greek_healer_rod_top",
      "role": "gem",
-     "tris": 12,
+     "tris": 24,
      "size": [
-      0.24,
-      0.3,
-      0.2078
+      0.408,
+      0.495,
+      0.3533
      ],
      "centre": [
       0.0,
-      3.23,
+      3.8806,
       0.0
      ]
     },
     "healer_laurel": {
+     "outline_tris": 476,
      "name": "greek_healer_laurel",
      "role": "trim",
-     "tris": 476,
+     "tris": 952,
      "size": [
-      0.8442,
-      0.9761,
-      0.1
+      1.2706,
+      1.4533,
+      0.2037
      ],
      "centre": [
       -0.0,
-      3.488,
+      3.6634,
       0.0
      ]
     },
     "healer_laurel_orb": {
+     "outline_tris": 168,
      "name": "greek_healer_laurel_orb",
      "role": "gem",
-     "tris": 168,
+     "tris": 336,
      "size": [
-      0.3802,
-      0.39,
-      0.4
+      0.609,
+      0.6242,
+      0.64
      ],
      "centre": [
-      -0.0,
-      3.55,
+      -0.0002,
+      3.7474,
       0.0
      ]
     },
     "mage_helios": {
+     "outline_tris": 600,
      "name": "greek_mage_helios",
      "role": "trim",
-     "tris": 600,
+     "tris": 1200,
      "size": [
-      1.0589,
-      1.2204,
-      0.14
+      1.5753,
+      1.7825,
+      0.2624
      ],
      "centre": [
-      -0.0,
-      3.55,
+      -0.0001,
+      3.8246,
       0.0
      ]
     },
     "mage_helios_gem": {
+     "outline_tris": 124,
      "name": "greek_mage_helios_gem",
      "role": "gem",
-     "tris": 124,
+     "tris": 248,
      "size": [
-      0.4,
-      0.4,
-      0.06
+      0.6359,
+      0.6359,
+      0.147
      ],
      "centre": [
-      0.0,
-      3.55,
-      -0.05
+      -0.0004,
+      3.8242,
+      -0.0725
      ]
     },
     "healer_chalice": {
+     "outline_tris": 526,
      "name": "greek_healer_chalice",
      "role": "trim",
-     "tris": 526,
+     "tris": 1052,
      "size": [
-      1.21,
-      0.525,
-      0.92
+      1.8143,
+      0.8206,
+      1.3906
      ],
      "centre": [
-      0.0,
-      3.2625,
+      0.0001,
+      3.331,
       0.0
      ]
     },
     "healer_chalice_orb": {
+     "outline_tris": 168,
      "name": "greek_healer_chalice_orb",
      "role": "gem",
-     "tris": 168,
+     "tris": 336,
      "size": [
-      0.4182,
-      0.429,
-      0.44
+      0.6644,
+      0.681,
+      0.698
      ],
      "centre": [
-      -0.0,
-      3.62,
+      0.0001,
+      3.849,
       0.0
      ]
     },
     "helm_corinthian": {
+     "outline_tris": 726,
      "name": "greek_helm_corinthian",
      "role": "body",
-     "tris": 726,
+     "tris": 1452,
      "size": [
-      1.438,
-      1.7841,
-      1.5294
+      1.4979,
+      1.8398,
+      1.5894
      ],
      "centre": [
       0.0,
-      4.6079,
+      4.6101,
       -0.0303
      ]
     },
     "helm_crest": {
+     "outline_tris": 1620,
      "name": "greek_helm_crest",
      "role": "cloth",
-     "tris": 1620,
+     "tris": 3240,
      "size": [
-      0.17,
-      1.0931,
-      2.3039
+      0.2297,
+      1.1515,
+      2.3628
      ],
      "centre": [
       0.0,
-      5.4941,
-      0.0078
+      5.4943,
+      0.0079
      ]
     },
     "helm_trim": {
+     "outline_tris": 322,
      "name": "greek_helm_trim",
      "role": "trim",
-     "tris": 322,
+     "tris": 644,
      "size": [
-      1.4852,
-      1.0528,
-      1.5116
+      1.5448,
+      1.1125,
+      1.57
      ],
      "centre": [
       -0.0017,
-      5.1131,
-      -0.0142
+      5.1132,
+      -0.014
      ]
     },
     "chest_cuirass": {
+     "outline_tris": 864,
      "name": "greek_chest_cuirass",
      "role": "body",
-     "tris": 864,
+     "tris": 1728,
      "size": [
-      2.3008,
-      1.7438,
-      1.4064
+      2.3608,
+      1.7824,
+      1.4663
      ],
      "centre": [
       0.0,
-      3.1719,
+      3.18,
       -0.0129
      ]
     },
     "chest_trim": {
+     "outline_tris": 748,
      "name": "greek_chest_trim",
      "role": "trim",
-     "tris": 748,
+     "tris": 1496,
      "size": [
-      2.2247,
-      1.7461,
-      1.3824
+      2.2778,
+      1.806,
+      1.4347
      ],
      "centre": [
       0.0,
       3.155,
-      -0.0588
+      -0.0626
      ]
     },
     "shoulder_l": {
+     "outline_tris": 236,
      "name": "greek_shoulder_l",
      "role": "cloth",
-     "tris": 236,
+     "tris": 472,
      "size": [
-      0.7598,
-      0.6501,
-      1.0965
+      0.8129,
+      0.7045,
+      1.1509
      ],
      "centre": [
-      -1.2629,
-      3.8817,
+      -1.2661,
+      3.8839,
       0.0
      ]
     },
     "shoulder_l_stud": {
+     "outline_tris": 92,
      "name": "greek_shoulder_l_stud",
      "role": "trim",
-     "tris": 92,
+     "tris": 184,
      "size": [
-      0.1802,
-      0.1319,
-      0.2
+      0.2386,
+      0.188,
+      0.2565
      ],
      "centre": [
       -1.36,
-      4.27,
-      0.0
+      4.2695,
+      -0.0
      ]
     },
     "shoulder_r": {
+     "outline_tris": 236,
      "name": "greek_shoulder_r",
      "role": "cloth",
-     "tris": 236,
+     "tris": 472,
      "size": [
-      0.7598,
-      0.6501,
-      1.0965
+      0.8129,
+      0.7045,
+      1.1509
      ],
      "centre": [
-      1.2629,
-      3.8817,
+      1.2661,
+      3.8839,
       0.0
      ]
     },
     "shoulder_r_stud": {
+     "outline_tris": 92,
      "name": "greek_shoulder_r_stud",
      "role": "trim",
-     "tris": 92,
+     "tris": 184,
      "size": [
-      0.1802,
-      0.1319,
-      0.2
+      0.2386,
+      0.189,
+      0.2565
      ],
      "centre": [
       1.36,
-      4.27,
+      4.2714,
       0.0
      ]
     },
     "waist_pteruges": {
+     "outline_tris": 704,
      "name": "greek_waist_pteruges",
      "role": "cloth",
-     "tris": 704,
+     "tris": 1408,
      "size": [
-      2.3622,
-      0.8431,
-      1.4022
+      2.4218,
+      0.8998,
+      1.4618
      ],
      "centre": [
       0.0,
@@ -3823,13 +3995,14 @@
      ]
     },
     "waist_belt": {
+     "outline_tris": 192,
      "name": "greek_waist_belt",
      "role": "trim",
-     "tris": 192,
+     "tris": 384,
      "size": [
-      2.3027,
-      0.25,
-      1.3403
+      2.362,
+      0.2668,
+      1.3983
      ],
      "centre": [
       0.0,
@@ -3838,6 +4011,7 @@
      ]
     },
     "flair_ring": {
+     "outline_tris": 0,
      "name": "greek_flair_ring",
      "role": "glow",
      "tris": 552,
@@ -3853,6 +4027,7 @@
      ]
     },
     "flair_orbit": {
+     "outline_tris": 0,
      "name": "greek_flair_orbit",
      "role": "glow",
      "tris": 40,
@@ -4070,7 +4245,7 @@
        "pommel_ring"
       ]
      },
-     "max_tris": 1460
+     "max_tris": 2666
     },
     "shield": {
      "frame": "item",
@@ -4224,7 +4399,7 @@
        "emblem_trident_gem"
       ]
      },
-     "max_tris": 3428
+     "max_tris": 5768
     },
     "mage_staff": {
      "frame": "item",
@@ -4296,7 +4471,7 @@
        "mage_helios_gem"
       ]
      },
-     "max_tris": 1212
+     "max_tris": 2424
     },
     "healer_staff": {
      "frame": "item",
@@ -4370,7 +4545,7 @@
        "healer_chalice_orb"
       ]
      },
-     "max_tris": 1182
+     "max_tris": 2364
     },
     "armour": {
      "frame": "character",
@@ -4419,7 +4594,7 @@
        "waist_belt"
       ]
      },
-     "max_tris": 5832
+     "max_tris": 11664
     }
    }
   },
@@ -4427,28 +4602,30 @@
    "title": "Japan",
    "parts": {
     "blade_katana": {
+     "outline_tris": 278,
      "name": "japan_blade_katana",
      "role": "blade",
-     "tris": 278,
+     "tris": 556,
      "size": [
-      0.3942,
-      3.2001,
-      0.1
+      0.636,
+      3.2677,
+      0.2345
      ],
      "centre": [
-      0.0471,
-      2.37,
+      0.0626,
+      2.3744,
       0.0
      ]
     },
     "blade_katana_hamon": {
+     "outline_tris": 0,
      "name": "japan_blade_katana_hamon",
      "role": "glow",
      "tris": 254,
      "size": [
-      0.2024,
+      0.2935,
       2.7281,
-      0.1118
+      0.1789
      ],
      "centre": [
       -0.0001,
@@ -4457,28 +4634,30 @@
      ]
     },
     "blade_tsurugi": {
+     "outline_tris": 254,
      "name": "japan_blade_tsurugi",
      "role": "blade",
-     "tris": 254,
+     "tris": 508,
      "size": [
-      0.3399,
-      2.9,
-      0.12
+      0.5624,
+      2.9627,
+      0.2602
      ],
      "centre": [
       0.0,
-      2.22,
+      2.2234,
       0.0
      ]
     },
     "blade_tsurugi_inlay": {
+     "outline_tris": 0,
      "name": "japan_blade_tsurugi_inlay",
      "role": "glow",
      "tris": 254,
      "size": [
-      0.088,
+      0.1276,
       2.291,
-      0.1438
+      0.2301
      ],
      "centre": [
       0.0,
@@ -4487,28 +4666,30 @@
      ]
     },
     "guard_mokko": {
+     "outline_tris": 424,
      "name": "japan_guard_mokko",
      "role": "trim",
-     "tris": 424,
+     "tris": 848,
      "size": [
-      0.756,
-      0.175,
-      0.756
+      1.1471,
+      0.2347,
+      1.2644
      ],
      "centre": [
-      0.0,
-      0.7425,
+      -0.0001,
+      0.7424,
       0.0
      ]
     },
     "guard_mokko_gem": {
+     "outline_tris": 0,
      "name": "japan_guard_mokko_gem",
      "role": "glow",
      "tris": 192,
      "size": [
-      0.68,
+      0.986,
       0.04,
-      0.68
+      1.088
      ],
      "centre": [
       0.0,
@@ -4517,73 +4698,78 @@
      ]
     },
     "guard_round": {
+     "outline_tris": 600,
      "name": "japan_guard_round",
      "role": "trim",
-     "tris": 600,
+     "tris": 1200,
      "size": [
-      0.79,
-      0.175,
-      0.79
+      1.2055,
+      0.2347,
+      1.324
      ],
      "centre": [
       0.0,
-      0.7425,
+      0.7424,
       0.0
      ]
     },
     "guard_round_gem": {
+     "outline_tris": 60,
      "name": "japan_guard_round_gem",
      "role": "gem",
-     "tris": 60,
+     "tris": 120,
      "size": [
-      0.0866,
-      0.1,
-      0.1
+      0.1758,
+      0.16,
+      0.22
      ],
      "centre": [
-      0.2,
+      0.29,
       0.73,
-      -0.15
+      -0.24
      ]
     },
     "grip": {
+     "outline_tris": 688,
      "name": "japan_grip",
      "role": "grip",
-     "tris": 688,
+     "tris": 1376,
      "size": [
-      0.2807,
-      1.3,
-      0.2292
+      0.4631,
+      1.36,
+      0.4246
      ],
      "centre": [
-      0.0009,
+      0.0014,
       0.0,
-      0.0
+      -0.0
      ]
     },
     "pommel_kashira": {
+     "outline_tris": 70,
      "name": "japan_pommel_kashira",
      "role": "trim",
-     "tris": 70,
+     "tris": 140,
      "size": [
-      0.26,
-      0.16,
-      0.2028
+      0.4358,
+      0.2196,
+      0.3837
      ],
      "centre": [
       0.0,
-      -0.69,
+      -0.6902,
       0.0
      ]
     },
     "pommel_tassel": {
+     "outline_tris": 146,
      "name": "japan_pommel_tassel",
      "role": "trim",
-     "tris": 146,
+     "tris": 292,
      "size": [
-      0.24,
-      0.2504,
-      0.1872
+      0.4068,
+      0.3088,
+      0.3439
      ],
      "centre": [
       0.0,
@@ -4592,238 +4778,254 @@
      ]
     },
     "pommel_tassel_cord": {
+     "outline_tris": 44,
      "name": "japan_pommel_tassel_cord",
      "role": "cloth",
-     "tris": 44,
+     "tris": 88,
      "size": [
-      0.1647,
-      0.632,
-      0.1394
+      0.2969,
+      0.6731,
+      0.2814
      ],
      "centre": [
-      0.0567,
-      -1.1389,
-      0.0002
+      0.0822,
+      -1.1431,
+      0.0003
      ]
     },
     "blade_nodachi": {
+     "outline_tris": 318,
      "name": "japan_blade_nodachi",
      "role": "blade",
-     "tris": 318,
+     "tris": 636,
      "size": [
-      0.4961,
-      4.1001,
-      0.1
+      0.7998,
+      4.1869,
+      0.2561
      ],
      "centre": [
-      0.078,
-      2.8199,
+      0.1048,
+      2.8255,
       0.0
      ]
     },
     "blade_nodachi_hamon": {
+     "outline_tris": 0,
      "name": "japan_blade_nodachi_hamon",
      "role": "glow",
      "tris": 254,
      "size": [
-      0.2748,
+      0.3985,
       3.5765,
-      0.1118
+      0.1789
      ],
      "centre": [
-      0.0307,
+      0.0445,
       2.6816,
       0.0
      ]
     },
     "blade_chokuto": {
+     "outline_tris": 138,
      "name": "japan_blade_chokuto",
      "role": "blade",
-     "tris": 138,
+     "tris": 276,
      "size": [
-      0.215,
-      2.9,
-      0.12
+      0.3732,
+      2.9619,
+      0.2577
      ],
      "centre": [
-      -0.0625,
-      2.22,
+      -0.0947,
+      2.2238,
       0.0
      ]
     },
     "blade_chokuto_hamon": {
+     "outline_tris": 0,
      "name": "japan_blade_chokuto_hamon",
      "role": "glow",
      "tris": 254,
      "size": [
-      0.068,
+      0.0986,
       2.465,
-      0.1318
+      0.2109
      ],
      "centre": [
-      -0.0935,
+      -0.1356,
       2.0895,
       0.0
      ]
     },
     "shield_tate": {
+     "outline_tris": 704,
      "name": "japan_shield_tate",
      "role": "body",
-     "tris": 704,
+     "tris": 1408,
      "size": [
-      2.075,
-      3.2158,
-      0.2354
+      2.1519,
+      3.2926,
+      0.4767
      ],
      "centre": [
       -0.0005,
-      0.0079,
-      0.0428
+      0.008,
+      0.073
      ]
     },
     "shield_tate_rim": {
+     "outline_tris": 840,
      "name": "japan_shield_tate_rim",
      "role": "trim",
-     "tris": 840,
+     "tris": 1680,
      "size": [
-      2.24,
-      3.1,
-      0.3172
+      2.314,
+      3.1681,
+      0.6025
      ],
      "centre": [
       0.0,
       -0.05,
-      0.0386
+      0.0601
      ]
     },
     "shield_lames": {
+     "outline_tris": 2128,
      "name": "japan_shield_lames",
      "role": "body",
-     "tris": 2128,
+     "tris": 4256,
      "size": [
-      2.0,
-      3.2356,
-      0.3136
+      2.0747,
+      3.3088,
+      0.6039
      ],
      "centre": [
       0.0,
       -0.0918,
-      0.093
+      0.1574
      ]
     },
     "shield_lames_lace": {
+     "outline_tris": 112,
      "name": "japan_shield_lames_lace",
      "role": "cloth",
-     "tris": 112,
+     "tris": 224,
      "size": [
-      1.47,
-      3.1,
-      0.1413
+      1.5444,
+      3.1032,
+      0.3145
      ],
      "centre": [
       0.0,
       -0.1,
-      -0.034
+      -0.0577
      ]
     },
     "shield_handle": {
+     "outline_tris": 132,
      "name": "japan_shield_handle",
      "role": "grip",
-     "tris": 132,
+     "tris": 264,
      "size": [
-      0.18,
-      0.9,
-      0.35
+      0.2396,
+      0.9585,
+      0.6522
      ],
      "centre": [
       0.0,
       0.0,
-      0.225
+      0.3823
      ]
     },
     "emblem_tomoe": {
+     "outline_tris": 0,
      "name": "japan_emblem_tomoe",
      "role": "glow",
      "tris": 1224,
      "size": [
       1.576,
       1.5773,
-      0.3081
+      0.5237
      ],
      "centre": [
       0.0,
       0.2,
-      -0.1182
+      -0.201
      ]
     },
     "emblem_kikko": {
+     "outline_tris": 0,
      "name": "japan_emblem_kikko",
      "role": "glow",
      "tris": 324,
      "size": [
       1.1726,
       1.3547,
-      0.1332
+      0.2265
      ],
      "centre": [
       -0.0,
       0.2001,
-      -0.1076
+      -0.1829
      ]
     },
     "emblem_kikko_gem": {
+     "outline_tris": 80,
      "name": "japan_emblem_kikko_gem",
      "role": "gem",
-     "tris": 80,
+     "tris": 160,
      "size": [
-      0.18,
-      0.18,
-      0.18
+      0.2398,
+      0.2399,
+      0.366
      ],
      "centre": [
-      0.0,
+      -0.0001,
       0.2,
-      -0.165
+      -0.2805
      ]
     },
     "shield_maru": {
+     "outline_tris": 832,
      "name": "japan_shield_maru",
      "role": "body",
-     "tris": 832,
+     "tris": 1664,
      "size": [
-      2.9,
-      2.9,
-      0.3252
+      2.9662,
+      2.9686,
+      0.6223
      ],
      "centre": [
+      -0.0012,
       0.0,
-      0.0,
-      0.0876
+      0.1489
      ]
     },
     "shield_maru_rim": {
+     "outline_tris": 912,
      "name": "japan_shield_maru_rim",
      "role": "trim",
-     "tris": 912,
+     "tris": 1824,
      "size": [
-      3.1359,
-      3.1359,
-      0.3098
+      3.2057,
+      3.2057,
+      0.6019
      ],
      "centre": [
       0.0,
       0.0,
-      0.1201
+      0.2042
      ]
     },
     "staff_shaft": {
+     "outline_tris": 240,
      "name": "japan_staff_shaft",
      "role": "body",
-     "tris": 240,
+     "tris": 480,
      "size": [
-      0.1655,
-      5.7,
-      0.174
+      0.3645,
+      5.8368,
+      0.3802
      ],
      "centre": [
       0.0,
@@ -4832,343 +5034,366 @@
      ]
     },
     "staff_fittings": {
+     "outline_tris": 152,
      "name": "japan_staff_fittings",
      "role": "trim",
-     "tris": 152,
+     "tris": 304,
      "size": [
-      0.1902,
-      5.875,
-      0.2
+      0.4019,
+      6.0148,
+      0.4196
      ],
      "centre": [
       0.0,
       0.0875,
-      0.0
+      -0.0001
      ]
     },
     "mage_magatama": {
+     "outline_tris": 0,
      "name": "japan_mage_magatama",
      "role": "glow",
      "tris": 396,
      "size": [
-      0.8912,
-      0.2915,
-      0.9475
+      1.2922,
+      0.4227,
+      1.3738
      ],
      "centre": [
-      0.079,
-      3.6642,
+      0.1146,
+      3.9342,
       0.0
      ]
     },
     "mage_magatama_frame": {
+     "outline_tris": 300,
      "name": "japan_mage_magatama_frame",
      "role": "trim",
-     "tris": 300,
+     "tris": 600,
      "size": [
-      0.89,
-      0.7383,
-      0.89
+      1.3505,
+      1.1193,
+      1.3489
      ],
      "centre": [
       0.0,
-      3.3546,
+      3.4908,
       0.0
      ]
     },
     "mage_magatama_orb": {
+     "outline_tris": 168,
      "name": "japan_mage_magatama_orb",
      "role": "gem",
-     "tris": 168,
+     "tris": 336,
      "size": [
-      0.3422,
-      0.351,
-      0.36
+      0.5537,
+      0.5675,
+      0.582
      ],
      "centre": [
-      0.0,
-      3.7,
+      -0.0002,
+      3.9863,
       0.0
      ]
     },
     "mage_lantern": {
+     "outline_tris": 354,
      "name": "japan_mage_lantern",
      "role": "trim",
-     "tris": 354,
+     "tris": 708,
      "size": [
-      0.7275,
-      1.12,
-      0.84
+      1.1028,
+      1.6793,
+      1.2712
      ],
      "centre": [
       0.0,
-      3.54,
+      3.7644,
       0.0
      ]
     },
     "mage_lantern_light": {
+     "outline_tris": 20,
      "name": "japan_mage_lantern_light",
      "role": "gem",
-     "tris": 20,
+     "tris": 40,
      "size": [
-      0.3811,
-      0.4,
-      0.44
+      0.6027,
+      0.6201,
+      0.696
      ],
      "centre": [
-      0.0,
-      3.44,
+      -0.0028,
+      3.617,
       0.0
      ]
     },
     "healer_shakujo": {
+     "outline_tris": 944,
      "name": "japan_healer_shakujo",
      "role": "trim",
-     "tris": 944,
+     "tris": 1888,
      "size": [
-      0.8564,
-      1.27,
-      0.1212
+      1.3006,
+      1.9015,
+      0.2278
      ],
      "centre": [
       0.0,
-      3.925,
+      4.0012,
       0.0
      ]
     },
     "healer_shakujo_gem": {
+     "outline_tris": 100,
      "name": "japan_healer_shakujo_gem",
      "role": "gem",
-     "tris": 100,
+     "tris": 200,
      "size": [
-      0.2473,
-      0.26,
-      0.26
+      0.4161,
+      0.437,
+      0.437
      ],
      "centre": [
-      0.0,
-      3.95,
+      -0.0002,
+      4.0375,
       0.0
      ]
     },
     "healer_gohei": {
+     "outline_tris": 328,
      "name": "japan_healer_gohei",
      "role": "cloth",
-     "tris": 328,
+     "tris": 656,
      "size": [
-      1.12,
-      0.9,
-      0.03
+      1.6804,
+      1.3614,
+      0.1035
      ],
      "centre": [
       0.0,
-      2.85,
+      3.0525,
       0.0
      ]
     },
     "healer_gohei_top": {
+     "outline_tris": 68,
      "name": "japan_healer_gohei_top",
      "role": "trim",
-     "tris": 68,
+     "tris": 136,
      "size": [
-      0.16,
-      0.83,
-      0.16
+      0.292,
+      1.2632,
+      0.292
      ],
      "centre": [
       0.0,
-      3.565,
+      4.0894,
       0.0
      ]
     },
     "healer_gohei_gem": {
+     "outline_tris": 100,
      "name": "japan_healer_gohei_gem",
      "role": "gem",
-     "tris": 100,
+     "tris": 200,
      "size": [
-      0.2283,
-      0.24,
-      0.24
+      0.3876,
+      0.408,
+      0.408
      ],
      "centre": [
-      0.0,
-      3.38,
-      -0.06
+      0.0002,
+      3.821,
+      -0.087
      ]
     },
     "mage_kitsune_branch": {
+     "outline_tris": 108,
      "name": "japan_mage_kitsune_branch",
      "role": "trim",
-     "tris": 108,
+     "tris": 216,
      "size": [
-      0.8901,
-      1.2823,
-      0.14
+      1.3227,
+      1.8946,
+      0.26
      ],
      "centre": [
-      -0.0583,
-      3.5264,
-      0.0
+      -0.0776,
+      3.8231,
+      -0.0004
      ]
     },
     "mage_kitsune_fire": {
+     "outline_tris": 180,
      "name": "japan_mage_kitsune_fire",
      "role": "gem",
-     "tris": 180,
+     "tris": 360,
      "size": [
-      1.1426,
-      1.1,
-      0.312
+      1.7122,
+      1.655,
+      0.5118
      ],
      "centre": [
-      -0.06,
-      4.0,
+      -0.087,
+      4.5016,
       0.0
      ]
     },
     "mage_gunbai": {
+     "outline_tris": 140,
      "name": "japan_mage_gunbai",
      "role": "trim",
-     "tris": 140,
+     "tris": 280,
      "size": [
-      1.0326,
-      1.07,
-      0.06
+      1.5501,
+      1.6059,
+      0.147
      ],
      "centre": [
       0.0,
-      3.5905,
+      3.7499,
       0.0
      ]
     },
     "mage_gunbai_mon": {
+     "outline_tris": 0,
      "name": "japan_mage_gunbai_mon",
      "role": "glow",
      "tris": 200,
      "size": [
-      0.51,
-      0.51,
-      0.0666
+      0.7395,
+      0.7395,
+      0.0965
      ],
      "centre": [
       0.0,
-      3.62,
-      -0.05
+      3.7935,
+      -0.0725
      ]
     },
     "mage_gunbai_gem": {
+     "outline_tris": 100,
      "name": "japan_mage_gunbai_gem",
      "role": "gem",
-     "tris": 100,
+     "tris": 200,
      "size": [
-      0.2092,
-      0.22,
-      0.11
+      0.3615,
+      0.3789,
+      0.2195
      ],
      "centre": [
-      -0.0,
-      3.62,
-      -0.05
+      -0.0002,
+      3.7936,
+      -0.0725
      ]
     },
     "healer_suzu": {
+     "outline_tris": 500,
      "name": "japan_healer_suzu",
      "role": "trim",
-     "tris": 500,
+     "tris": 1000,
      "size": [
-      0.73,
-      1.369,
-      0.7189
+      1.1185,
+      2.0449,
+      1.1015
      ],
      "centre": [
       0.0,
-      3.6595,
+      3.9426,
       0.0
      ]
     },
     "healer_suzu_bells": {
+     "outline_tris": 1200,
      "name": "japan_healer_suzu_bells",
      "role": "gem",
-     "tris": 1200,
+     "tris": 2400,
      "size": [
-      0.7763,
-      0.78,
-      0.793
+      1.1857,
+      1.191,
+      1.2098
      ],
      "centre": [
-      0.0168,
-      3.455,
+      0.0244,
+      3.646,
       0.0
      ]
     },
     "helm_kabuto": {
+     "outline_tris": 630,
      "name": "japan_helm_kabuto",
      "role": "body",
-     "tris": 630,
+     "tris": 1260,
      "size": [
-      2.2751,
-      1.65,
-      1.878
+      2.3287,
+      1.68,
+      1.9344
      ],
      "centre": [
       0.0,
-      4.625,
-      0.201
+      4.64,
+      0.1996
      ]
     },
     "helm_kuwagata": {
+     "outline_tris": 334,
      "name": "japan_helm_kuwagata",
      "role": "trim",
-     "tris": 334,
+     "tris": 668,
      "size": [
-      1.5391,
-      1.4705,
-      1.6479
+      1.598,
+      1.5081,
+      1.7076
      ],
      "centre": [
-      0.0003,
-      5.3172,
-      -0.056
+      0.0,
+      5.3061,
+      -0.0561
      ]
     },
     "helm_crest_gem": {
+     "outline_tris": 100,
      "name": "japan_helm_crest_gem",
      "role": "gem",
-     "tris": 100,
+     "tris": 200,
      "size": [
-      0.2092,
-      0.22,
-      0.132
+      0.2662,
+      0.2799,
+      0.192
      ],
      "centre": [
-      -0.0,
+      0.0004,
       4.95,
       -0.78
      ]
     },
     "chest_do": {
+     "outline_tris": 1568,
      "name": "japan_chest_do",
      "role": "body",
-     "tris": 1568,
+     "tris": 3136,
      "size": [
-      2.4015,
-      1.8062,
-      1.4402
+      2.461,
+      1.8407,
+      1.499
      ],
      "centre": [
       0.0,
-      3.1331,
+      3.1439,
       0.0
      ]
     },
     "chest_lacing": {
+     "outline_tris": 140,
      "name": "japan_chest_lacing",
      "role": "cloth",
-     "tris": 140,
+     "tris": 280,
      "size": [
-      1.9933,
-      1.55,
-      0.3585
+      2.0533,
+      1.5529,
+      0.4185
      ],
      "centre": [
       0.0,
@@ -5177,88 +5402,94 @@
      ]
     },
     "shoulder_l": {
+     "outline_tris": 704,
      "name": "japan_shoulder_l",
      "role": "body",
-     "tris": 704,
+     "tris": 1408,
      "size": [
-      0.3142,
-      1.0389,
-      1.0
+      0.3734,
+      1.0947,
+      1.0571
      ],
      "centre": [
-      -1.727,
+      -1.7266,
       3.6,
-      0.0
+      -0.0002
      ]
     },
     "shoulder_l_cord": {
+     "outline_tris": 28,
      "name": "japan_shoulder_l_cord",
      "role": "cloth",
-     "tris": 28,
+     "tris": 56,
      "size": [
-      0.1892,
-      0.7906,
-      0.07
+      0.2475,
+      0.8119,
+      0.13
      ],
      "centre": [
-      -1.66,
-      3.76,
+      -1.6593,
+      3.7614,
       -0.42
      ]
     },
     "shoulder_r": {
+     "outline_tris": 704,
      "name": "japan_shoulder_r",
      "role": "body",
-     "tris": 704,
+     "tris": 1408,
      "size": [
-      0.3142,
-      1.0389,
-      1.0
+      0.3735,
+      1.0947,
+      1.0572
      ],
      "centre": [
-      1.727,
+      1.7267,
       3.6,
-      0.0
+      0.0002
      ]
     },
     "shoulder_r_cord": {
+     "outline_tris": 28,
      "name": "japan_shoulder_r_cord",
      "role": "cloth",
-     "tris": 28,
+     "tris": 56,
      "size": [
-      0.1892,
-      0.7906,
-      0.07
+      0.2475,
+      0.809,
+      0.1299
      ],
      "centre": [
-      1.66,
+      1.6593,
       3.76,
       -0.42
      ]
     },
     "waist_kusazuri": {
+     "outline_tris": 1860,
      "name": "japan_waist_kusazuri",
      "role": "body",
-     "tris": 1860,
+     "tris": 3720,
      "size": [
-      2.4915,
-      0.76,
-      0.9318
+      2.5506,
+      0.8136,
+      0.986
      ],
      "centre": [
       0.0,
       1.78,
-      -0.3174
+      -0.3167
      ]
     },
     "waist_obi": {
+     "outline_tris": 192,
      "name": "japan_waist_obi",
      "role": "cloth",
-     "tris": 192,
+     "tris": 384,
      "size": [
-      2.3027,
-      0.22,
-      1.3403
+      2.3618,
+      0.2388,
+      1.3977
      ],
      "centre": [
       0.0,
@@ -5267,6 +5498,7 @@
      ]
     },
     "flair_ring": {
+     "outline_tris": 0,
      "name": "japan_flair_ring",
      "role": "glow",
      "tris": 552,
@@ -5282,6 +5514,7 @@
      ]
     },
     "flair_orbit": {
+     "outline_tris": 0,
      "name": "japan_flair_orbit",
      "role": "glow",
      "tris": 530,
@@ -5508,7 +5741,7 @@
        "pommel_tassel_cord"
       ]
      },
-     "max_tris": 2110
+     "max_tris": 3966
     },
     "shield": {
      "frame": "item",
@@ -5607,7 +5840,7 @@
        "emblem_kikko_gem"
       ]
      },
-     "max_tris": 3596
+     "max_tris": 5968
     },
     "mage_staff": {
      "frame": "item",
@@ -5693,7 +5926,7 @@
        "mage_gunbai_gem"
       ]
      },
-     "max_tris": 1256
+     "max_tris": 2116
     },
     "healer_staff": {
      "frame": "item",
@@ -5767,7 +6000,7 @@
        "healer_suzu_bells"
       ]
      },
-     "max_tris": 2092
+     "max_tris": 4184
     },
     "armour": {
      "frame": "character",
@@ -5816,7 +6049,7 @@
        "waist_obi"
       ]
      },
-     "max_tris": 6288
+     "max_tris": 12576
     }
    }
   }
