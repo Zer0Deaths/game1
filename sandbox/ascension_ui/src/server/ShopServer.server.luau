@@ -6,9 +6,10 @@
 -- what comes back; it never says what it won or what it costs.
 --
 -- Guardrail, enforced here and in Catalog.validate():
--- * Ankhs, Shards and keys only ever go UP from earning (floors, gods, quests)
+-- * Marks, Shards and keys only ever go UP from earning (floors, gods, quests)
 --   and duplicates. No Robux code path touches them.
 -- * ProcessReceipt can only grant cosmetics (Catalog.ROBUX_MAY_GRANT).
+-- The currency is Ascension Marks (renamed from Ankhs, Jason 15 Dec).
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -35,9 +36,10 @@ changed.Name = "ShopChanged"
 changed.Parent = remotes
 
 type Profile = {
-	ankhs: number,
+	marks: number,
 	shards: number,
-	keys: number,
+	keys: number, -- Gilded keys
+	mythicKeys: number,
 	pity: number, -- chests opened since the last Legendary or better
 	gear: { [string]: number }, -- item id -> copies (always 1 once owned; extras become shards)
 	equipped: { weapon: string?, armour: string? },
@@ -51,9 +53,10 @@ local rng = Random.new()
 local function newProfile(): Profile
 	-- Sandbox starting wallet so every screen has something to show.
 	return {
-		ankhs = 2400,
+		marks = 5200,
 		shards = 180,
 		keys = 1,
+		mythicKeys = 0,
 		pity = 0,
 		gear = {
 			["egypt:sword:khopesh-wings-lotus:rare"] = 1,
@@ -74,9 +77,10 @@ local function publish(player: Player)
 	if not p then
 		return
 	end
-	player:SetAttribute("Ankhs", p.ankhs)
+	player:SetAttribute("Marks", p.marks)
 	player:SetAttribute("Shards", p.shards)
 	player:SetAttribute("Keys", p.keys)
+	player:SetAttribute("MythicKeys", p.mythicKeys)
 	player:SetAttribute("Pity", p.pity)
 	player:SetAttribute("DivineChests", p.divine)
 	changed:FireClient(player)
@@ -98,23 +102,28 @@ local function openChest(player: Player, p: Profile, chestId: string, payWith: s
 	if not chest then
 		return { ok = false, reason = "No such chest" }
 	end
-	-- Pay: Ankhs, a key, or a Divine chest you earned. Never Robux.
-	if chest.id == "divine" then
+	-- Pay: Marks, a key, or a Divine chest you earned. Never Robux.
+	if chest.mythicKeys then
+		if p.mythicKeys < chest.mythicKeys then
+			return { ok = false, reason = "Mythic chests open with a Mythic key. Keys drop from god kills" }
+		end
+		p.mythicKeys -= chest.mythicKeys
+	elseif chest.id == "divine" then
 		if p.divine < 1 then
 			return { ok = false, reason = "Earn Divine chests from Cursed gods and Weekly Trials" }
 		end
 		p.divine -= 1
 	elseif payWith == "key" and chest.keys then
 		if p.keys < chest.keys then
-			return { ok = false, reason = "No god keys. Beat a god to earn one" }
+			return { ok = false, reason = "No Gilded keys. God kills can drop one" }
 		end
 		p.keys -= chest.keys
 	else
-		local price = chest.ankhs :: number
-		if p.ankhs < price then
-			return { ok = false, reason = `Need {price - p.ankhs} more Ankhs. Climb to earn them` }
+		local price = chest.marks :: number
+		if p.marks < price then
+			return { ok = false, reason = `Need {price - p.marks} more Marks. Climb to earn them` }
 		end
-		p.ankhs -= price
+		p.marks -= price
 	end
 
 	local role = player:GetAttribute("Role") :: string?
@@ -211,10 +220,11 @@ function handlers.earn(player, p, what: any)
 		return { ok = false, reason = "Studio only" }
 	end
 	if what == "floor" then
-		p.ankhs += 20
+		p.marks += 20
 	elseif what == "god" then
-		p.ankhs += 150
+		p.marks += 150
 		p.keys += 1
+		p.mythicKeys += 1 -- sandbox: real drops are rare (Reward Chests note)
 	elseif what == "cursed" then
 		p.divine += 1
 	end
@@ -231,7 +241,7 @@ shopFn.OnServerInvoke = function(player: Player, action: any, ...: any)
 	return handler(player, p, ...)
 end
 
--- Receipts: cosmetics only. Never Ankhs, keys, Shards, chests or gear.
+-- Receipts: cosmetics only. Never Marks, keys, Shards, chests or gear.
 MarketplaceService.ProcessReceipt = function(receipt)
 	local player = Players:GetPlayerByUserId(receipt.PlayerId)
 	local p = player and profiles[player]
@@ -244,6 +254,16 @@ MarketplaceService.ProcessReceipt = function(receipt)
 		if item.productId == receipt.ProductId then
 			assert(Catalog.ROBUX_MAY_GRANT[item.kind], "Robux may not grant " .. item.kind)
 			p.cosmetics[item.id] = true
+			publish(player :: Player)
+			return Enum.ProductPurchaseDecision.PurchaseGranted
+		end
+	end
+	for _, bundle in Catalog.bundles do
+		if bundle.productId == receipt.ProductId then
+			for _, item in bundle.contents do
+				assert(Catalog.ROBUX_MAY_GRANT[item.kind], "Robux may not grant " .. item.kind)
+			end
+			p.cosmetics[bundle.id] = true
 			publish(player :: Player)
 			return Enum.ProductPurchaseDecision.PurchaseGranted
 		end

@@ -179,6 +179,26 @@ function W.ankh(parent: Instance, size: number, pos: UDim2?, colour: Color3?): F
 	return f
 end
 
+-- Four-pointed star: the sparkle in the shop art.
+function W.star4(parent: Instance, size: number, pos: UDim2?, colour: Color3?): Frame
+	local col = colour or C.white
+	local f = W.frame({ Parent = parent, Size = UDim2.fromOffset(size, size), Position = pos or UDim2.new(), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Name = "Star" })
+	for i = 0, 1 do
+		local bar = W.frame({ Parent = f, Size = UDim2.new(0.22, 0, 1, 0), Position = UDim2.fromScale(0.5, 0.5), AnchorPoint = Vector2.new(0.5, 0.5), Rotation = i * 90, BackgroundColor3 = col }, { W.round() })
+		W.new("UIGradient", { Parent = bar, Rotation = 90, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 0.9) }) })
+	end
+	return f
+end
+
+-- Ascension Mark: the earned currency, a gold coin with a four-pointed star.
+function W.mark(parent: Instance, size: number, pos: UDim2?, colour: Color3?): Frame
+	local col = colour or C.gold
+	local coin = W.frame({ Parent = parent, Size = UDim2.fromOffset(size, size), Position = pos or UDim2.new(), BackgroundColor3 = col, Name = "Mark" }, { W.round(), W.stroke(Color3.fromHex("8A5A12"), math.max(1, size / 12)) })
+	local s = W.star4(coin, size * 0.78, UDim2.fromScale(0.5, 0.5), Color3.fromHex("FFF4D6"))
+	s.AnchorPoint = Vector2.new(0.5, 0.5)
+	return coin
+end
+
 -- Small shard icon (a diamond) and key icon.
 function W.shard(parent: Instance, size: number, pos: UDim2?): Frame
 	return W.frame({ Parent = parent, Size = UDim2.fromOffset(size * 0.7, size * 0.7), Position = pos or UDim2.new(), Rotation = 45, BackgroundColor3 = Color3.fromHex("8FD8FF") }, { W.corner(2) })

@@ -4,8 +4,8 @@ const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
 const OUT = path.join(__dirname, '..', 'docs', 'mockups');
-const SCREENS = [['hud', '01_combat_hud'], ['hub', '02_hub'], ['chests', '03_shop_chests'], ['reveal', '04_chest_reveal'],
-  ['bag', '05_bag'], ['featured', '06_robux_featured'], ['pass', '07_ascent_pass']];
+// The shop screens moved to tools/preview (rendered from the real Luau), so only the HUD is drawn here.
+const SCREENS = [['hud', '01_combat_hud'], ['hub', '02_hub']];
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch();

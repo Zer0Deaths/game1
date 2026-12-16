@@ -43,7 +43,7 @@ local shopGui = screen("AscensionShop", 5)
 local settingsGui = screen("AscensionSettings", 6)
 local toastGui = screen("AscensionToast", 10)
 
--- Toast: one line of feedback ("Need 120 more Ankhs"), bottom centre.
+-- Toast: one line of feedback ("Need 120 more Marks"), bottom centre.
 local toast = W.text({ Parent = toastGui, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -60), Size = UDim2.fromOffset(520, 36), TextSize = 16, TextXAlignment = Enum.TextXAlignment.Center, Visible = false, TextStrokeTransparency = 0.3 })
 toast.BackgroundTransparency = 0.2
 toast.BackgroundColor3 = Theme.colour.ink

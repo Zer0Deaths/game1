@@ -24,7 +24,7 @@ The UI modules only read **attributes** and call two functions. Replace the sand
 
 **Player attributes the HUD reads:** `Role`, `Level`, `HP`, `MaxHP`, `Ult` (0-100), `SkillReadyAt`,
 `DodgeReadyAt`, `DownUntil` (0 when up), `Mode` (`"Hub"` or `"Combat"`), `Floor`, `Curse`,
-`Auras` (`"sobek:gold,anubis:bronze"`), `Ankhs`, `Shards`, `Keys`, `Pity`, `DivineChests`.
+`Auras` (`"sobek:gold,anubis:bronze"`), `Marks`, `Shards`, `Keys`, `MythicKeys`, `Pity`, `DivineChests`.
 Times are `workspace:GetServerTimeNow()`.
 
 **Targets:** models in `workspace.Targets` with `Title`, `HP`, `MaxHP`, `Stagger` (0-100),
@@ -43,7 +43,7 @@ The local build's `H.refresh(...)` already has most of these numbers (`me.hp`, `
 ## Rules to keep
 
 1. Red is the boss's. Player and crew health never turn red.
-2. No Robux path may touch Ankhs, keys, Shards, chests or gear. Keep `Catalog.validate()` running at server start.
+2. No Robux path may touch Marks, keys, Shards, chests or gear, bundles included. Keep `Catalog.validate()` running at server start.
 3. Chests open in the hub. Leaving the hub closes the shop.
 4. Every state has text or shape as well as colour (rarity symbols, role crest shapes, phase diamonds).
 5. Nothing in the UI moves the camera.
@@ -54,3 +54,23 @@ The local build's `H.refresh(...)` already has most of these numbers (`me.hp`, `
 - Shard Shop prices, Shard values for duplicates and the 50% role bias on drops are guesses.
 - Revive-for-Robux and the 2x XP pass are left out of the shop until he decides (GDD open questions).
 - Item power numbers are placeholders until the stat system exists.
+
+## 16 Dec: shop restyle
+
+Jason asked for every store page to look like his reference (a purple storefront with a tilted title,
+tabs on top, glowing offer cards with ribbons, season badges, chunky price buttons, a wallet strip and a
+big BACK button), with our own categories and chests. What changed:
+
+- `UI/ShopArt.luau` is new: all of the look lives there. `UI/Shop.luau` was rewritten on top of it.
+  The API is the same: `Shop.new(gui, { invoke, toast, onClose })` returns `open`, `close`, `isOpen`,
+  `refresh`, `fit`, `openChest`.
+- The shop is full screen now. A 900 x 420 design stage is scaled to fit (`fit()`).
+- Catalog: `Catalog.bundles` (Pharaoh 799, Rookie 199; cosmetics only, each item validated),
+  `Catalog.season.endsAt` (placeholder 1 Jan 2027) and the four Reward Chests with Marks prices.
+- Your build has its own `Shop.luau`, `TreasuryView.luau`, `Exhibit.luau`, `ChestConfig` and the
+  five-seal reveal. Keep those: take `ShopArt.luau` and restyle your views with its pieces
+  (`card`, `priceButton`, `badge`, `title`, `background`, `back`, `display`). `ChestConfig` stays the
+  source of truth for prices and odds.
+- A UIGradient on a CanvasGroup tints everything inside it, so card gradients sit on a "Fill" frame.
+- Card art is drawn from frames for now. Put an rbxassetid in an item's `art` field once Jason has
+  painted art uploaded; nothing was uploaded.

@@ -1,16 +1,20 @@
 --!strict
--- Shop: the hub menu. Two stores that never share a screen, plus the Bag.
--- ASCENSION UI SANDBOX.
+-- Shop: the hub menu, restyled to Jason's reference (16 Dec): a full-screen store
+-- with a tilted SHOP title, tabs along the top, big glowing offer cards with a
+-- ribbon name, a season badge and a chunky price button, a currency strip along
+-- the bottom and a big BACK button. ASCENSION UI SANDBOX.
 --
---   ROBUX STORE (green)            TEMPLE TREASURY (gold, earned only)
---     Featured  direct cosmetics      Chests      Ankhs or god keys -> power gear
---     Ascent Pass  cosmetics only     Shard Shop  pick the exact item
---     VIP server                      Bag         your gear, equip it
+--   ROBUX TABS (lime price buttons)     EARNED TABS (gold price buttons)
+--     Featured     bundles + cosmetics     Chests   Wayfarer, Gilded, Divine, Mythic
+--     Ascent Pass  cosmetics only          Shards   pick the exact item
+--     VIP          where to buy it          Bag      your gear, equip it
 --
--- Every Robux page carries the line "Robux buys looks only", every Treasury
--- page carries "Earned in the climb", and the Robux pages never show the
--- Ankh wallet, so the two currencies can't be confused. Odds are on every
--- chest card before you open it.
+-- The rule never bends: Robux buys looks only. Robux tabs never show the Marks
+-- wallet and carry "Robux buys looks only" in the bottom strip; every chest card
+-- shows its odds before you open it. Art is drawn by ShopArt (no uploads needed).
+--
+-- API is unchanged from the first version so Astra can port it:
+--   Shop.new(gui, { invoke, toast, onClose }) -> { open, close, isOpen, refresh, fit, openChest }
 
 local Players = game:GetService("Players")
 
@@ -19,9 +23,15 @@ local Theme = require(Shared:WaitForChild("Theme"))
 local Catalog = require(Shared:WaitForChild("Catalog"))
 local GearCatalog = require(Shared:WaitForChild("GearCatalog"))
 local W = require(script.Parent:WaitForChild("Widgets"))
+local Art = require(script.Parent:WaitForChild("ShopArt"))
 
 local C = Theme.colour
+local hex = Color3.fromHex
 local player = Players.LocalPlayer
+
+local STAGE = Vector2.new(900, 420) -- design canvas, scaled to fit any screen
+local LILAC = hex("CDBBFF")
+local LIME = hex("8EE51F")
 
 export type Api = {
 	invoke: (action: string, ...any) -> any,
@@ -32,22 +42,32 @@ export type Api = {
 local Shop = {}
 
 local PAGES = {
-	{ id = "featured", label = "Featured", store = "robux" },
-	{ id = "pass", label = "Ascent Pass", store = "robux" },
-	{ id = "vip", label = "VIP Server", store = "robux" },
-	{ id = "chests", label = "Chests", store = "treasury" },
-	{ id = "shards", label = "Shard Shop", store = "treasury" },
-	{ id = "bag", label = "Bag", store = "treasury" },
+	{ id = "featured", label = "FEATURED", store = "robux" },
+	{ id = "pass", label = "ASCENT PASS", store = "robux" },
+	{ id = "vip", label = "VIP", store = "robux" },
+	{ id = "chests", label = "CHESTS", store = "earned" },
+	{ id = "shards", label = "SHARDS", store = "earned" },
+	{ id = "bag", label = "BAG", store = "earned" },
 }
 
-local KIND_LABEL = {
-	outfit = "OUTFIT",
-	weaponSkin = "WEAPON SKIN",
-	emote = "EMOTE",
-	auraColourway = "AURA COLOURWAY",
-	title = "TITLE",
-	trail = "TRAIL",
-}
+local KIND = {
+	outfit = { label = "OUTFIT", art = "emote", accent = "violet" },
+	weaponSkin = { label = "WEAPON SKIN", art = "skin", accent = "lapis" },
+	emote = { label = "EMOTE", art = "emote", accent = "teal" },
+	auraColourway = { label = "AURA COLOURWAY", art = "aura", accent = "violet" },
+	title = { label = "TITLE", art = "title", accent = "amber" },
+	trail = { label = "TRAIL", art = "trail", accent = "lapis" },
+} :: { [string]: { label: string, art: string, accent: string } }
+-- Per-item art overrides (the robes read better as an outfit than as the emote pose).
+local ITEM_ART = { outfit_sunpriest = "outfit_sword" } :: { [string]: string }
+
+local function pct(p: number): string
+	local v = p * 100
+	if v < 1 then
+		return string.format("%.1f%%", v)
+	end
+	return string.format("%g%%", math.floor(v * 10 + 0.5) / 10)
+end
 
 function Shop.new(gui: ScreenGui, api: Api)
 	local self = {}
@@ -58,182 +78,217 @@ function Shop.new(gui: ScreenGui, api: Api)
 	local shardTower = "egypt"
 	local shardRarity = "rare"
 
-	local root = W.frame({ Parent = gui, Name = "Shop", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.ink, BackgroundTransparency = 0.35, Visible = false, ZIndex = 50 })
-	local blocker = W.new("TextButton", { Parent = root, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false }) -- swallow taps behind the panel
+	-- Shell ----------------------------------------------------------------------
+	local root = W.frame({ Parent = gui, Name = "Shop", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, ZIndex = 50 })
+	local blocker = W.new("TextButton", { Parent = root, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false }) -- swallow taps behind the shop
 	blocker.ZIndex = 50
-	local panel = W.frame({ Parent = root, Name = "Panel", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(880, 400), BackgroundColor3 = C.ink, BackgroundTransparency = W.alpha(0.04), ZIndex = 51 }, { W.corner(16), W.stroke(C.line, 1) })
-	local uiScale = W.new("UIScale", { Parent = panel })
+	Art.background(root)
+	local stage = W.frame({ Parent = root, Name = "Stage", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(STAGE.X, STAGE.Y), BackgroundTransparency = 1 })
+	local uiScale = W.new("UIScale", { Parent = stage })
 
-	-- Rail ----------------------------------------------------------------------
-	local rail = W.frame({ Parent = panel, Name = "Rail", Size = UDim2.new(0, 170, 1, 0), BackgroundColor3 = C.night, ZIndex = 52 }, { W.corner(16) })
-	local railButtons: { [string]: TextButton } = {}
-	local y = 14
-	local function railHeader(text: string, sub: string, colour: Color3)
-		W.text({ Parent = rail, Position = UDim2.fromOffset(16, y), Size = UDim2.fromOffset(150, 14), Text = text, TextSize = 11, Font = Theme.font.black, TextColor3 = colour, ZIndex = 53 })
-		W.text({ Parent = rail, Position = UDim2.fromOffset(16, y + 14), Size = UDim2.fromOffset(150, 12), Text = sub, TextSize = 9, Font = Theme.font.body, TextColor3 = C.mute, ZIndex = 53 })
-		y += 32
-	end
-	local function railButton(p: { id: string, label: string, store: string })
-		local colour = if p.store == "robux" then C.robux else C.gold
-		local b = W.button({ Parent = rail, Position = UDim2.fromOffset(10, y), Size = UDim2.fromOffset(150, 36), Text = "   " .. p.label, TextXAlignment = Enum.TextXAlignment.Left, TextSize = 14, BackgroundColor3 = C.night, ZIndex = 53 }, function()
-			self.open(p.id)
-		end)
-		W.corner(8).Parent = b
-		W.frame({ Parent = b, Name = "Mark", Position = UDim2.fromOffset(0, 8), Size = UDim2.fromOffset(4, 20), BackgroundColor3 = colour, Visible = false, ZIndex = 54 }, { W.corner(2) })
-		railButtons[p.id] = b
-		y += 40
-	end
-	railHeader(Theme.ROBUX .. " ROBUX STORE", "Looks only. Never power.", C.robux)
-	for _, p in PAGES do
-		if p.store == "robux" then
-			railButton(p)
+	Art.title(stage, "SHOP")
+
+	-- Tabs: two groups, each sized to its text, split by a gold slash, each with its rule underneath.
+	local tabs: { [string]: { label: TextLabel, bar: Frame } } = {}
+	local tabRow = W.frame({ Parent = stage, Name = "Tabs", Position = UDim2.fromOffset(222, 12), Size = UDim2.fromOffset(580, 58), BackgroundTransparency = 1 })
+	W.new("UIListLayout", { Parent = tabRow, FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 14), VerticalAlignment = Enum.VerticalAlignment.Top, SortOrder = Enum.SortOrder.LayoutOrder })
+	local function group(order: number, store: string, rule: string, colour: Color3)
+		local g = W.frame({ Parent = tabRow, Size = UDim2.fromOffset(10, 58), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, LayoutOrder = order })
+		local row = W.frame({ Parent = g, Size = UDim2.fromOffset(10, 40), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1 })
+		W.new("UIListLayout", { Parent = row, FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 16), SortOrder = Enum.SortOrder.LayoutOrder })
+		Art.display({ Parent = g, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 44), Size = UDim2.new(1, 0, 0, 12), Text = rule, TextSize = 9, TextColor3 = colour }, 1.5)
+		for i, p in PAGES do
+			if p.store == store then
+				local b = W.button({ Parent = row, Name = "Tab_" .. p.id, Size = UDim2.fromOffset(10, 40), AutomaticSize = Enum.AutomaticSize.X, Text = "", BackgroundTransparency = 1, LayoutOrder = i }, function()
+					self.open(p.id)
+				end)
+				local label = Art.display({ Parent = b, Size = UDim2.fromOffset(10, 36), AutomaticSize = Enum.AutomaticSize.X, Text = p.label, TextSize = 17 }, 2.5)
+				local bar = W.frame({ Parent = b, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 34), Size = UDim2.new(0.8, 0, 0, 5), BackgroundColor3 = if store == "robux" then LIME else C.gold }, { W.round(), W.stroke(Art.OUTLINE, 1.5) })
+				tabs[p.id] = { label = label, bar = bar }
+			end
 		end
 	end
-	y += 8
-	W.frame({ Parent = rail, Position = UDim2.fromOffset(16, y), Size = UDim2.fromOffset(138, 1), BackgroundColor3 = C.line, ZIndex = 53 })
-	y += 12
-	railHeader("TEMPLE TREASURY", "Earned in the climb only.", C.gold)
-	for _, p in PAGES do
-		if p.store == "treasury" then
-			railButton(p)
-		end
-	end
+	group(1, "robux", Theme.ROBUX .. "  ROBUX · LOOKS ONLY", LIME)
+	W.frame({ Parent = tabRow, Size = UDim2.fromOffset(4, 32), Rotation = 12, BackgroundColor3 = C.gold, LayoutOrder = 2 }, { W.round(), W.stroke(Art.OUTLINE, 1.5) })
+	group(3, "earned", "EARNED IN THE CLIMB · NEVER SOLD", C.gold)
 
-	-- Header --------------------------------------------------------------------
-	local header = W.frame({ Parent = panel, Position = UDim2.fromOffset(186, 12), Size = UDim2.new(1, -200, 0, 44), BackgroundTransparency = 1, ZIndex = 52 })
-	local title = W.text({ Parent = header, Size = UDim2.fromOffset(260, 30), TextSize = 26, Font = Theme.font.title, ZIndex = 53 })
-	local rule = W.text({ Parent = header, Position = UDim2.fromOffset(0, 32), Size = UDim2.fromOffset(420, 14), TextSize = 10, Font = Theme.font.bold, ZIndex = 53 })
-	local walletRow = W.frame({ Parent = header, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -46, 0, 2), Size = UDim2.fromOffset(300, 30), BackgroundTransparency = 1, ZIndex = 53 })
-	W.new("UIListLayout", { Parent = walletRow, FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 8) })
-	local function pill(order: number, icon: (Instance) -> (), colour: Color3): TextLabel
-		local p = W.frame({ Parent = walletRow, Size = UDim2.fromOffset(86, 28), BackgroundColor3 = C.night, LayoutOrder = order, ZIndex = 53 }, { W.corner(14) })
-		local holder = W.frame({ Parent = p, Position = UDim2.fromOffset(8, 4), Size = UDim2.fromOffset(20, 20), BackgroundTransparency = 1, ZIndex = 54 })
+	local content = W.frame({ Parent = stage, Name = "Content", Position = UDim2.fromOffset(16, 74), Size = UDim2.fromOffset(868, 296), BackgroundTransparency = 1 })
+
+	-- Bottom strip: the wallet on earned tabs, the rule on Robux tabs.
+	local strip = W.frame({ Parent = stage, Name = "Strip", AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(440, 378), Size = UDim2.fromOffset(560, 34), BackgroundColor3 = hex("1A0B3D"), BackgroundTransparency = 0.25 }, { W.round(), W.stroke(LILAC, 2, 0.3) })
+	local wallet = W.frame({ Parent = strip, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 })
+	W.new("UIListLayout", { Parent = wallet, FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 22) })
+	local function walletChip(order: number, icon: (Instance) -> (), name: string): TextLabel
+		local chip = W.frame({ Parent = wallet, Size = UDim2.fromOffset(110, 28), BackgroundTransparency = 1, LayoutOrder = order })
+		local holder = W.frame({ Parent = chip, Position = UDim2.fromOffset(0, 3), Size = UDim2.fromOffset(22, 22), BackgroundTransparency = 1 })
 		icon(holder)
-		return W.text({ Parent = p, Position = UDim2.fromOffset(30, 0), Size = UDim2.new(1, -34, 1, 0), TextSize = 13, Font = Theme.font.black, TextColor3 = colour, ZIndex = 54 })
+		local t = Art.display({ Parent = chip, Position = UDim2.fromOffset(28, 0), Size = UDim2.new(1, -28, 1, 0), Text = "0", TextSize = 18, TextXAlignment = Enum.TextXAlignment.Left }, 2)
+		W.text({ Parent = chip, Position = UDim2.fromOffset(28, 22), Size = UDim2.new(1, -28, 0, 9), Text = name, TextSize = 7, Font = Theme.font.black, TextColor3 = LILAC })
+		return t
 	end
-	local ankhPill = pill(1, function(h)
-		W.ankh(h, 20, UDim2.fromOffset(3, 0))
-	end, C.gold)
-	local shardPill = pill(2, function(h)
-		W.shard(h, 18, UDim2.fromOffset(3, 3))
-	end, Color3.fromHex("8FD8FF"))
-	local keyPill = pill(3, function(h)
-		W.key(h, 20)
-	end, C.gold)
-	W.button({ Parent = panel, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 12), Size = UDim2.fromOffset(36, 36), Text = "✕", TextSize = 18, BackgroundColor3 = C.night, ZIndex = 55 }, function()
+	local marksText = walletChip(1, function(h)
+		W.mark(h, 22)
+	end, "MARKS")
+	local shardsText = walletChip(2, function(h)
+		W.shard(h, 22, UDim2.fromOffset(4, 4))
+	end, "SHARDS")
+	local keysText = walletChip(3, function(h)
+		W.key(h, 22)
+	end, "GILDED KEYS")
+	local mythicText = walletChip(4, function(h)
+		Art.tint(W.key(h, 22), Art.ACCENTS.crimson.glow)
+	end, "MYTHIC KEYS")
+	local ruleText = Art.display({ Parent = strip, Size = UDim2.fromScale(1, 1), Text = `{Theme.ROBUX}  Robux buys looks only · never gear, chests, Marks or keys`, TextSize = 14, TextColor3 = C.white }, 2)
+
+	Art.back(stage, function()
 		self.close()
 	end)
 
-	local content = W.frame({ Parent = panel, Name = "Content", Position = UDim2.fromOffset(186, 62), Size = UDim2.new(1, -200, 1, -74), BackgroundTransparency = 1, ZIndex = 52 })
+	-- Helpers --------------------------------------------------------------------
+	local renderPage: () -> ()
 
-	-- Helpers -------------------------------------------------------------------
 	local function clear()
 		content:ClearAllChildren()
 	end
 
-	local function z(inst: GuiObject, n: number)
-		inst.ZIndex = n
-		for _, d in inst:GetDescendants() do
-			if d:IsA("GuiObject") then
-				d.ZIndex = math.max(d.ZIndex, n)
-			end
-		end
+	local function refreshWallet()
+		marksText.Text = W.num((player:GetAttribute("Marks") :: number?) or 0)
+		shardsText.Text = W.num((player:GetAttribute("Shards") :: number?) or 0)
+		keysText.Text = tostring((player:GetAttribute("Keys") :: number?) or 0)
+		mythicText.Text = tostring((player:GetAttribute("MythicKeys") :: number?) or 0)
 	end
 
-	local function scroller(height: number?): ScrollingFrame
-		local s = W.new("ScrollingFrame", { Parent = content, Position = UDim2.fromOffset(0, (height and 0) or 0), Size = UDim2.new(1, 0, 1, -(height or 0)), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 4, ScrollBarImageColor3 = C.line, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y, ZIndex = 53 }) :: ScrollingFrame
-		return s
+	local function sideScroller(width: number): ScrollingFrame
+		return W.new("ScrollingFrame", { Parent = content, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 4, ScrollBarImageColor3 = LILAC, ScrollingDirection = Enum.ScrollingDirection.X, CanvasSize = UDim2.fromOffset(width, 0), ClipsDescendants = true }) :: ScrollingFrame
 	end
 
+	-- Sticker chips (filters).
 	local function chips(parent: Instance, pos: UDim2, list: { { string } }, current: string, onPick: (string) -> ())
 		local row = W.frame({ Parent = parent, Position = pos, Size = UDim2.new(1, 0, 0, 28), BackgroundTransparency = 1 })
-		W.new("UIListLayout", { Parent = row, FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6) })
+		W.new("UIListLayout", { Parent = row, FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder })
 		for i, item in list do
 			local on = item[1] == current
-			local b = W.button({ Parent = row, Size = UDim2.fromOffset(math.max(56, #item[2] * 8 + 18), 26), Text = item[2], TextSize = 11, BackgroundColor3 = if on then C.lapis else C.night, TextColor3 = if on then C.white else C.mute, LayoutOrder = i }, function()
+			local b = W.button({ Parent = row, Size = UDim2.fromOffset(math.max(58, #item[2] * 8 + 22), 26), Text = "", BackgroundColor3 = if on then C.white else hex("1A0B3D"), BackgroundTransparency = if on then 0 else 0.3, LayoutOrder = i }, function()
 				onPick(item[1])
 			end)
-			W.corner(13).Parent = b
+			W.round().Parent = b
+			W.stroke(Art.OUTLINE, 2).Parent = b
+			Art.display({ Parent = b, Size = UDim2.fromScale(1, 1), Text = string.upper(item[2]), TextSize = 11, TextColor3 = if on then hex("4B2BB0") else LILAC }, if on then 0 else 1.5)
 		end
-		z(row, 54)
 		return row
 	end
 
-	-- An item card: rarity shows as border colour AND symbol AND word.
-	local function itemCard(parent: Instance, id: string, footer: string?, onTap: (() -> ())?): GuiObject?
+	-- A gear card in the new style: rarity shows as colour AND symbol AND word.
+	local function gearCard(parent: Instance, id: string, footer: string?, onTap: (() -> ())?): GuiObject?
 		local item = GearCatalog.parse(id)
 		if not item then
 			return nil
 		end
 		local r = Theme.rarities[item.rarity]
+		local a = Art.ACCENTS[Art.RARITY_ACCENT[item.rarity]]
 		local equipped = state.equipped.weapon == id or state.equipped.armour == id
-		local card = W.button({ Parent = parent, Size = UDim2.fromOffset(124, 150), Text = "", BackgroundColor3 = C.night }, onTap)
-		W.corner(10).Parent = card
-		W.stroke(r.colour, if selected == id then 3 else 1.5).Parent = card
-		W.frame({ Parent = card, Size = UDim2.new(1, 0, 0, 70), BackgroundColor3 = r.colour, BackgroundTransparency = 0.82 }, { W.corner(10) })
-		W.kitIcon(card, item.kit, 44, r.colour, UDim2.fromOffset(62, 42))
-		W.text({ Parent = card, Position = UDim2.fromOffset(8, 4), Size = UDim2.fromOffset(110, 12), Text = `{r.symbol} {string.upper(r.name)}`, TextSize = 9, Font = Theme.font.black, TextColor3 = r.colour })
-		if item.home then
-			W.text({ Parent = card, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 54), Size = UDim2.fromOffset(40, 12), Text = "HOME", TextSize = 8, Font = Theme.font.black, TextColor3 = Theme.towers[item.tower].accent, TextXAlignment = Enum.TextXAlignment.Right })
+		local card = W.button({ Parent = parent, Size = UDim2.fromOffset(124, 150), Text = "", BackgroundTransparency = 1 }, onTap)
+		local body = W.new("CanvasGroup", { Parent = card, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0 }, { W.corner(8) }) :: CanvasGroup
+		local fill = W.frame({ Parent = body, Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.white }) -- gradient on a fill, never on the CanvasGroup
+		W.new("UIGradient", { Parent = fill, Rotation = 90, Color = ColorSequence.new(a.top, a.bottom) })
+		for i = 0, 3 do
+			W.frame({ Parent = body, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(62, 50), Size = UDim2.fromOffset(240, 10), Rotation = i * 45, BackgroundColor3 = C.white, BackgroundTransparency = 0.8 })
 		end
-		W.text({ Parent = card, Position = UDim2.fromOffset(8, 74), Size = UDim2.fromOffset(110, 30), Text = item.name, TextSize = 12, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top })
-		W.text({ Parent = card, Position = UDim2.fromOffset(8, 104), Size = UDim2.fromOffset(110, 12), Text = `{Theme.towers[item.tower].name} · {item.role or "Any role"}`, TextSize = 9, TextColor3 = C.mute, Font = Theme.font.body })
-		W.text({ Parent = card, Position = UDim2.fromOffset(8, 128), Size = UDim2.fromOffset(110, 14), Text = footer or (if equipped then "EQUIPPED" else `PWR {item.power}`), TextSize = 11, Font = Theme.font.black, TextColor3 = if equipped then C.gold else C.sand })
+		W.kitIcon(body, item.kit, 50, C.white, UDim2.fromOffset(62, 50))
+		W.frame({ Parent = body, Position = UDim2.new(0, 0, 1, -58), Size = UDim2.new(1, 0, 0, 58), BackgroundColor3 = Art.OUTLINE, BackgroundTransparency = 0.25 })
+		W.text({ Parent = body, Position = UDim2.fromOffset(7, 92), Size = UDim2.fromOffset(112, 26), Text = item.name, TextSize = 11, Font = Theme.font.black, TextColor3 = C.white, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top })
+		W.text({ Parent = body, Position = UDim2.fromOffset(7, 117), Size = UDim2.fromOffset(112, 11), Text = `{Theme.towers[item.tower].name} · {item.role or "Any role"}`, TextSize = 8, Font = Theme.font.bold, TextColor3 = LILAC })
+		W.text({ Parent = body, Position = UDim2.fromOffset(7, 131), Size = UDim2.fromOffset(112, 14), Text = footer or (if equipped then "EQUIPPED" else `PWR {item.power}`), TextSize = 11, Font = Theme.font.black, TextColor3 = if equipped or footer then C.gold else C.sand })
+		W.stroke(C.white, 2).Parent = body
+		W.frame({ Parent = card, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, { W.corner(9), W.stroke(if selected == id then C.white else Art.OUTLINE, if selected == id then 4 else 2) })
+		-- Rarity tag sits on the top edge like a mini ribbon.
+		local tag = W.frame({ Parent = card, Position = UDim2.fromOffset(6, -7), Size = UDim2.fromOffset(84, 16), BackgroundColor3 = C.white }, { W.corner(3), W.stroke(Art.OUTLINE, 2) })
+		Art.display({ Parent = tag, Size = UDim2.fromScale(1, 1), Text = `{r.symbol} {string.upper(r.name)}`, TextSize = 10, TextColor3 = a.ink }, 0)
+		if item.home then
+			local home = W.frame({ Parent = card, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -5, 0, 74), Size = UDim2.fromOffset(38, 13), BackgroundColor3 = Theme.towers[item.tower].accent }, { W.corner(3), W.stroke(Art.OUTLINE, 1.5) })
+			Art.display({ Parent = home, Size = UDim2.fromScale(1, 1), Text = "HOME", TextSize = 8 }, 1)
+		end
 		return card
 	end
 
-	local function grid(parent: Instance)
-		W.new("UIGridLayout", { Parent = parent, CellSize = UDim2.fromOffset(124, 150), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder })
-		W.new("UIPadding", { Parent = parent, PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 2) })
+	local function gearGrid(parent: Instance)
+		W.new("UIGridLayout", { Parent = parent, CellSize = UDim2.fromOffset(124, 150), CellPadding = UDim2.fromOffset(12, 16), SortOrder = Enum.SortOrder.LayoutOrder })
+		W.new("UIPadding", { Parent = parent, PaddingTop = UDim.new(0, 10), PaddingLeft = UDim.new(0, 4) })
 	end
 
-	local function refreshWallet()
-		ankhPill.Text = W.num((player:GetAttribute("Ankhs") :: number?) or 0)
-		shardPill.Text = W.num((player:GetAttribute("Shards") :: number?) or 0)
-		keyPill.Text = tostring((player:GetAttribute("Keys") :: number?) or 0)
+	local function gridScroller(pos: UDim2, size: UDim2): ScrollingFrame
+		return W.new("ScrollingFrame", { Parent = content, Position = pos, Size = size, BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 4, ScrollBarImageColor3 = LILAC, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y }) :: ScrollingFrame
 	end
 
-	-- Chest reveal --------------------------------------------------------------
-	local reveal = W.frame({ Parent = panel, Name = "Reveal", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.ink, BackgroundTransparency = 0.08, Visible = false, ZIndex = 80 }, { W.corner(16) })
+	-- Card footers: small text on a dark band in the card's lower half.
+	local function band(canvas: GuiObject, y: number, h: number): Frame
+		return W.frame({ Parent = canvas, Position = UDim2.new(0, 0, y, 0), Size = UDim2.new(1, 0, 0, h), BackgroundColor3 = Art.OUTLINE, BackgroundTransparency = 0.3, ZIndex = 7 })
+	end
+
+	local function robuxPrice(id: string, price: number): any
+		local owned = state.cosmetics[id]
+		return {
+			kind = if owned then "off" else "robux",
+			text = if owned then "OWNED" else W.num(price),
+			onClick = function()
+				if owned then
+					return
+				end
+				local res = api.invoke("robux", id)
+				if not res.ok then
+					api.toast(res.reason)
+				end
+			end,
+		}
+	end
+
+	local function seasonBadge(): any
+		return { top = "SEASON", bottom = "ENDS", line = Art.countdown(Catalog.season.endsAt, os.time()), clock = true }
+	end
+
+	-- Chest reveal -----------------------------------------------------------------
+	local reveal = W.frame({ Parent = root, Name = "Reveal", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Art.OUTLINE, BackgroundTransparency = 0.12, Visible = false, ZIndex = 80 })
+	local revealStage = W.frame({ Parent = reveal, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(STAGE.X, STAGE.Y), BackgroundTransparency = 1 })
+	local revealScale = W.new("UIScale", { Parent = revealStage })
 	local flash = W.frame({ Parent = root, Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.white, BackgroundTransparency = 1, ZIndex = 99 })
 
-	local renderPage: () -> ()
-
 	local function showReveal(result: any, chestId: string)
-		reveal:ClearAllChildren()
-		W.corner(16).Parent = reveal
+		revealStage:ClearAllChildren()
+		revealScale.Parent = revealStage
 		local item = GearCatalog.parse(result.item) :: GearCatalog.Item
 		local r = Theme.rarities[item.rarity]
-		-- Light beam behind the card, in the rarity colour.
-		local beam = W.frame({ Parent = reveal, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), Size = UDim2.fromOffset(300, 380), BackgroundColor3 = r.colour })
-		W.new("UIGradient", { Parent = beam, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.55), NumberSequenceKeypoint.new(1, 1) }) })
-		local holder = W.frame({ Parent = reveal, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.43), Size = UDim2.fromOffset(124, 150), BackgroundTransparency = 1 })
-		local cardScale = W.new("UIScale", { Parent = holder, Scale = 0.6 })
-		itemCard(holder, result.item)
+		local a = Art.ACCENTS[Art.RARITY_ACCENT[item.rarity]]
+		-- Sunburst in the rarity colour behind the card.
+		for i = 0, 7 do
+			local ray = W.frame({ Parent = revealStage, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(450, 196), Size = UDim2.fromOffset(900, 34), Rotation = i * 22.5, BackgroundColor3 = a.glow, BackgroundTransparency = 0.55 })
+			W.new("UIGradient", { Parent = ray, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.1), NumberSequenceKeypoint.new(1, 1) }) })
+		end
+		local holder = W.frame({ Parent = revealStage, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(450, 200), Size = UDim2.fromOffset(124, 150), BackgroundTransparency = 1 })
+		local cardScale = W.new("UIScale", { Parent = holder, Scale = if W.reducedMotion() then 1.45 else 0.6 })
+		gearCard(holder, result.item)
 		W.tween(cardScale, 0.35, { Scale = 1.45 })
-		local headline = if result.duplicate then `DUPLICATE  ·  +{result.shards} SHARDS` else `NEW  ·  {r.symbol} {string.upper(r.name)}`
-		W.text({ Parent = reveal, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(440, 18), Size = UDim2.fromOffset(600, 34), Text = headline, TextSize = 26, Font = Theme.font.title, TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = r.colour })
-		W.text({ Parent = reveal, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(440, 52), Size = UDim2.fromOffset(600, 16), Text = item.detail, TextSize = 12, Font = Theme.font.body, TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = C.mute })
-		local row = W.frame({ Parent = reveal, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -18), Size = UDim2.fromOffset(500, 44), BackgroundTransparency = 1 })
-		W.new("UIListLayout", { Parent = row, FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 10) })
+		local headline = if result.duplicate then `DUPLICATE · +{result.shards} SHARDS` else `NEW! {r.symbol} {string.upper(r.name)}`
+		Art.display({ Parent = revealStage, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(450, 10), Size = UDim2.fromOffset(700, 48), Text = headline, TextSize = 40, Rotation = -3 }, 4, ColorSequence.new(C.white, a.glow))
+		W.text({ Parent = revealStage, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(450, 60), Size = UDim2.fromOffset(600, 16), Text = item.detail, TextSize = 12, Font = Theme.font.bold, TextXAlignment = Enum.TextXAlignment.Center, TextColor3 = LILAC })
 		local canEquip = not result.duplicate and (item.role == nil or item.role == player:GetAttribute("Role"))
+		local x = if canEquip then 260 else 350
 		if canEquip then
-			W.corner(10).Parent = W.button({ Parent = row, Size = UDim2.fromOffset(140, 44), Text = "EQUIP", TextSize = 15, Font = Theme.font.black, BackgroundColor3 = C.gold, TextColor3 = C.ink, LayoutOrder = 1 }, function()
+			Art.priceButton(revealStage, UDim2.fromOffset(x, 372), Vector2.new(160, 46), "gold", "EQUIP", function()
 				local res = api.invoke("equip", result.item)
 				if not res.ok then
 					api.toast(res.reason)
 				end
 				reveal.Visible = false
 			end)
+			x += 190
 		end
-		W.corner(10).Parent = W.button({ Parent = row, Size = UDim2.fromOffset(160, 44), Text = "OPEN ANOTHER", TextSize = 15, Font = Theme.font.black, BackgroundColor3 = C.night, LayoutOrder = 2 }, function()
+		Art.priceButton(revealStage, UDim2.fromOffset(x, 372), Vector2.new(200, 46), "info", "OPEN ANOTHER", function()
 			reveal.Visible = false
 			self.openChest(chestId, nil)
 		end)
-		W.corner(10).Parent = W.button({ Parent = row, Size = UDim2.fromOffset(120, 44), Text = "DONE", TextSize = 15, Font = Theme.font.black, BackgroundColor3 = C.night, LayoutOrder = 3 }, function()
+		Art.priceButton(revealStage, UDim2.fromOffset(x + 190, 372), Vector2.new(140, 46), "off", "DONE", function()
 			reveal.Visible = false
 		end)
-		z(reveal, 80)
 		reveal.Visible = true
 		-- One short flash for Legendary and Mythic only, and only if flashing is allowed.
 		if (item.rarity == "legendary" or item.rarity == "mythic") and W.prefs.flashing ~= "Off" then
@@ -253,136 +308,177 @@ function Shop.new(gui: ScreenGui, api: Api)
 		showReveal(res, chestId)
 	end
 
-	-- Pages ---------------------------------------------------------------------
+	-- Pages ------------------------------------------------------------------------
 	local pages: { [string]: () -> () } = {}
 
-	local function robuxButton(parent: Instance, pos: UDim2, size: UDim2, price: number, id: string)
-		local owned = state.cosmetics[id]
-		local b = W.button({ Parent = parent, Position = pos, Size = size, Text = if owned then "OWNED" else `{Theme.ROBUX} {price}`, TextSize = 15, Font = Theme.font.black, BackgroundColor3 = if owned then C.night else C.robux, TextColor3 = C.white }, function()
-			if owned then
-				return
-			end
-			local res = api.invoke("robux", id)
-			if not res.ok then
-				api.toast(res.reason)
-			end
-		end)
-		W.corner(8).Parent = b
-		return b
-	end
-
+	-- Featured: bundles first (season badge), then the single cosmetics. Scrolls sideways.
 	function pages.featured()
-		local s = scroller(16)
-		W.new("UIGridLayout", { Parent = s, CellSize = UDim2.fromOffset(214, 150), CellPadding = UDim2.fromOffset(10, 10) })
-		for i, item in Catalog.robuxFeatured do
-			local accent = if item.tower then Theme.towers[item.tower].accent else C.sand
-			local card = W.frame({ Parent = s, BackgroundColor3 = C.night, LayoutOrder = i }, { W.corner(10), W.stroke(C.robuxDeep, 1.5) })
-			W.frame({ Parent = card, Size = UDim2.new(0, 4, 1, -20), Position = UDim2.fromOffset(0, 10), BackgroundColor3 = accent }, { W.corner(2) })
-			W.text({ Parent = card, Position = UDim2.fromOffset(14, 10), Size = UDim2.fromOffset(190, 12), Text = KIND_LABEL[item.kind] or item.kind, TextSize = 9, Font = Theme.font.black, TextColor3 = C.robux })
-			W.text({ Parent = card, Position = UDim2.fromOffset(14, 24), Size = UDim2.fromOffset(190, 22), Text = item.name, TextSize = 16, Font = Theme.font.title })
-			W.text({ Parent = card, Position = UDim2.fromOffset(14, 50), Size = UDim2.fromOffset(190, 40), Text = item.blurb, TextSize = 11, Font = Theme.font.body, TextColor3 = C.mute, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top })
-			robuxButton(card, UDim2.fromOffset(14, 104), UDim2.fromOffset(186, 34), item.price, item.id)
+		local CARD = Vector2.new(190, 214)
+		local GAP = 214
+		local offers: { any } = {}
+		for _, b in Catalog.bundles do
+			local lines = {}
+			for _, c in b.contents do
+				table.insert(lines, "+ " .. c.name)
+			end
+			table.insert(offers, { id = b.id, name = b.name, price = b.price, accent = b.accent, art = b.art, kind = "BUNDLE", lines = lines, season = true })
 		end
-		W.text({ Parent = content, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, 0), Size = UDim2.new(1, 0, 0, 12), Text = "Rotates daily. Direct purchases: you see exactly what you get.", TextSize = 9, TextColor3 = C.mute, Font = Theme.font.body })
+		for _, item in Catalog.robuxFeatured do
+			local k = KIND[item.kind]
+			table.insert(offers, { id = item.id, name = item.name, price = item.price, accent = k.accent, art = ITEM_ART[item.id] or k.art, kind = k.label, lines = { item.blurb } })
+		end
+		local s = sideScroller(40 + #offers * GAP)
+		for i, o in offers do
+			local cx = 112 + (i - 1) * GAP
+			Art.card(s, {
+				centre = UDim2.fromOffset(cx, 137),
+				size = CARD,
+				rotation = ({ -3, 2, -2, 3 })[(i - 1) % 4 + 1],
+				accent = o.accent,
+				ribbon = o.name,
+				art = o.art,
+				badge = if o.season then seasonBadge() else { top = "ROTATES", bottom = "DAILY" },
+				price = robuxPrice(o.id, o.price),
+				footer = function(canvas)
+					local f = band(canvas, Art.FOOTER_Y, 40)
+					W.text({ Parent = f, Position = UDim2.fromOffset(10, 3), Size = UDim2.new(1, -20, 0, 10), Text = o.kind, TextSize = 8, Font = Theme.font.black, TextColor3 = LIME, ZIndex = 7 })
+					W.text({ Parent = f, Position = UDim2.fromOffset(10, 14), Size = UDim2.new(1, -20, 0, 24), Text = table.concat(o.lines, "  "), TextSize = 9, Font = Theme.font.bold, TextColor3 = C.white, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 7 })
+				end,
+			})
+		end
 	end
 
+	-- Ascent Pass: hero card on the left, the reward track on the right.
 	function pages.pass()
 		local pass = Catalog.ascentPass
-		W.text({ Parent = content, Size = UDim2.fromOffset(440, 24), Text = pass.name, TextSize = 20, Font = Theme.font.title })
-		W.text({ Parent = content, Position = UDim2.fromOffset(0, 26), Size = UDim2.fromOffset(440, 30), Text = pass.blurb, TextSize = 11, Font = Theme.font.body, TextColor3 = C.mute, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top })
-		robuxButton(content, UDim2.new(1, -170, 0, 4), UDim2.fromOffset(170, 44), pass.price, pass.id)
-		local tableFrame = W.frame({ Parent = content, Position = UDim2.fromOffset(0, 64), Size = UDim2.new(1, 0, 0, 230), BackgroundColor3 = C.night }, { W.corner(10) })
-		local cols: { any } = { { "TIER", 0, 70 }, { "FREE TRACK", 70, 280 }, { "PREMIUM TRACK", 350, 330 } }
-		for _, col in cols do
-			W.text({ Parent = tableFrame, Position = UDim2.fromOffset(14 + col[2], 10), Size = UDim2.fromOffset(col[3], 14), Text = col[1], TextSize = 10, Font = Theme.font.black, TextColor3 = if col[1] == "PREMIUM TRACK" then C.robux else C.mute })
-		end
+		Art.card(content, {
+			centre = UDim2.fromOffset(138, 137),
+			size = Vector2.new(210, 214),
+			rotation = -3,
+			accent = "violet",
+			ribbon = "Ascent Pass",
+			art = "pass",
+			badge = seasonBadge(),
+			price = robuxPrice(pass.id, pass.price),
+			footer = function(canvas)
+				local f = band(canvas, Art.FOOTER_Y, 40)
+				W.text({ Parent = f, Position = UDim2.fromOffset(10, 3), Size = UDim2.new(1, -20, 0, 10), Text = "SEASON PASS", TextSize = 8, Font = Theme.font.black, TextColor3 = LIME, ZIndex = 7 })
+				W.text({ Parent = f, Position = UDim2.fromOffset(10, 14), Size = UDim2.new(1, -20, 0, 24), Text = "Unlocks the premium track. Looks and titles only.", TextSize = 9, Font = Theme.font.bold, TextColor3 = C.white, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 7 })
+			end,
+		})
+		local track = W.frame({ Parent = content, Position = UDim2.fromOffset(286, 10), Size = UDim2.fromOffset(480, 246), BackgroundColor3 = Art.OUTLINE, BackgroundTransparency = 0.35 }, { W.corner(12), W.stroke(LILAC, 2, 0.4) })
+		Art.display({ Parent = track, Position = UDim2.fromOffset(84, 8), Size = UDim2.fromOffset(200, 18), Text = "FREE TRACK", TextSize = 14, TextColor3 = LILAC, TextXAlignment = Enum.TextXAlignment.Left }, 1.5)
+		Art.display({ Parent = track, Position = UDim2.fromOffset(280, 8), Size = UDim2.fromOffset(190, 18), Text = "PREMIUM TRACK", TextSize = 14, TextColor3 = LIME, TextXAlignment = Enum.TextXAlignment.Left }, 1.5)
 		for i, row in pass.preview do
-			local ry = 10 + i * 38
-			W.frame({ Parent = tableFrame, Position = UDim2.fromOffset(10, ry - 6), Size = UDim2.new(1, -20, 0, 1), BackgroundColor3 = C.line })
-			W.text({ Parent = tableFrame, Position = UDim2.fromOffset(14, ry), Size = UDim2.fromOffset(60, 24), Text = tostring(row.tier), TextSize = 18, Font = Theme.font.title, TextColor3 = C.gold })
-			W.text({ Parent = tableFrame, Position = UDim2.fromOffset(84, ry), Size = UDim2.fromOffset(270, 24), Text = row.free, TextSize = 13 })
-			W.text({ Parent = tableFrame, Position = UDim2.fromOffset(364, ry), Size = UDim2.fromOffset(310, 24), Text = row.premium, TextSize = 13 })
+			local y = 32 + (i - 1) * 42
+			local d = W.frame({ Parent = track, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(42, y + 18), Size = UDim2.fromOffset(30, 30), Rotation = 45, BackgroundColor3 = C.gold }, { W.corner(4), W.stroke(Art.OUTLINE, 2) })
+			d.Name = "Tier"
+			Art.display({ Parent = track, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(42, y + 18), Size = UDim2.fromOffset(30, 30), Text = tostring(row.tier), TextSize = 15 }, 2)
+			for col, text in { row.free, row.premium } do
+				local plate = W.frame({ Parent = track, Position = UDim2.fromOffset(if col == 1 then 76 else 274, y), Size = UDim2.fromOffset(190, 36), BackgroundColor3 = if col == 1 then hex("3A2A8A") else hex("2F6B12"), BackgroundTransparency = 0.1 }, { W.corner(6), W.stroke(Art.OUTLINE, 2) })
+				W.text({ Parent = plate, Position = UDim2.fromOffset(10, 0), Size = UDim2.new(1, -20, 1, 0), Text = text, TextSize = 12, Font = Theme.font.black, TextColor3 = C.white })
+			end
 		end
-		W.text({ Parent = content, Position = UDim2.fromOffset(0, 302), Size = UDim2.new(1, 0, 0, 14), Text = "Tiers come from playing. The pass never gives Ankhs, keys, chests, gear or XP.", TextSize = 10, TextColor3 = C.robux, Font = Theme.font.bold })
+		W.text({ Parent = content, Position = UDim2.fromOffset(286, 262), Size = UDim2.fromOffset(480, 28), Text = "Tiers come from playing. The pass never gives Marks, keys, chests, gear or XP.", TextSize = 11, Font = Theme.font.bold, TextColor3 = C.white, TextWrapped = true })
 	end
 
+	-- VIP: one card. Roblox sells private servers from the game page, so the button says where.
 	function pages.vip()
 		local v = Catalog.vip
-		local card = W.frame({ Parent = content, Size = UDim2.fromOffset(420, 200), BackgroundColor3 = C.night }, { W.corner(12), W.stroke(C.robuxDeep, 1.5) })
-		W.text({ Parent = card, Position = UDim2.fromOffset(18, 16), Size = UDim2.fromOffset(380, 26), Text = v.name, TextSize = 22, Font = Theme.font.title })
-		W.text({ Parent = card, Position = UDim2.fromOffset(18, 46), Size = UDim2.fromOffset(380, 20), Text = `{Theme.ROBUX} {v.price} a {v.period}`, TextSize = 16, Font = Theme.font.black, TextColor3 = C.robux })
-		W.text({ Parent = card, Position = UDim2.fromOffset(18, 76), Size = UDim2.fromOffset(384, 60), Text = v.blurb, TextSize = 12, Font = Theme.font.body, TextColor3 = C.mute, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top })
-		W.text({ Parent = card, Position = UDim2.fromOffset(18, 150), Size = UDim2.fromOffset(384, 30), Text = "Roblox sells private servers from the game page, not in game. This card tells players where to go.", TextSize = 10, Font = Theme.font.body, TextColor3 = C.mute, TextWrapped = true })
-	end
-
-	local function chestArt(parent: Instance, chestId: string)
-		local body, trim = Color3.fromHex("8A6A44"), Color3.fromHex("C8875A")
-		if chestId == "gilded" then
-			body, trim = Color3.fromHex("B8862B"), C.gold
-		elseif chestId == "divine" then
-			body, trim = C.lapis, Color3.fromHex("F5F1E6")
+		Art.card(content, {
+			centre = UDim2.fromOffset(170, 137),
+			size = Vector2.new(240, 214),
+			rotation = -2,
+			accent = "teal",
+			ribbon = v.name,
+			art = "vip",
+			badge = { top = Theme.ROBUX .. " " .. v.price, bottom = "/ " .. string.upper(v.period) },
+			price = { kind = "info", text = "SERVERS TAB", onClick = function()
+				api.toast("Private servers are bought from the Servers tab on the game page.")
+			end },
+			footer = function(canvas)
+				local f = band(canvas, Art.FOOTER_Y, 40)
+				W.text({ Parent = f, Position = UDim2.fromOffset(10, 3), Size = UDim2.new(1, -20, 0, 10), Text = "PRIVATE SERVER", TextSize = 8, Font = Theme.font.black, TextColor3 = LIME, ZIndex = 7 })
+				W.text({ Parent = f, Position = UDim2.fromOffset(10, 14), Size = UDim2.new(1, -20, 0, 24), Text = v.blurb, TextSize = 9, Font = Theme.font.bold, TextColor3 = C.white, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, ZIndex = 7 })
+			end,
+		})
+		local perks = { "Your own hub and runs for your crew", "Invite friends, no randoms", "Same rewards as public servers: VIP never boosts power" }
+		for i, perk in perks do
+			local y = 20 + (i - 1) * 72
+			local p = W.frame({ Parent = content, Position = UDim2.fromOffset(340, y), Size = UDim2.fromOffset(430, 56), Rotation = if i % 2 == 0 then 1 else -1, BackgroundColor3 = C.white }, { W.corner(8), W.stroke(Art.OUTLINE, 3) })
+			W.new("UIGradient", { Parent = p, Rotation = 0, Color = ColorSequence.new(C.white, Art.ACCENTS.teal.ribbon) })
+			W.star4(p, 26, UDim2.fromOffset(28, 28), Art.ACCENTS.teal.ink)
+			Art.display({ Parent = p, Position = UDim2.fromOffset(52, 0), Size = UDim2.new(1, -62, 1, 0), Text = string.upper(perk), TextSize = 14, TextColor3 = Art.ACCENTS.teal.ink, TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true }, 0)
 		end
-		local f = W.frame({ Parent = parent, AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 14), Size = UDim2.fromOffset(110, 74), BackgroundTransparency = 1 })
-		W.frame({ Parent = f, Position = UDim2.fromOffset(6, 30), Size = UDim2.fromOffset(98, 44), BackgroundColor3 = body }, { W.corner(4), W.stroke(trim, 2) })
-		W.frame({ Parent = f, Position = UDim2.fromOffset(2, 8), Size = UDim2.fromOffset(106, 26), BackgroundColor3 = body }, { W.corner(12), W.stroke(trim, 2) })
-		W.frame({ Parent = f, Position = UDim2.fromOffset(48, 8), Size = UDim2.fromOffset(14, 66), BackgroundColor3 = trim })
-		W.frame({ Parent = f, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(55, 38), Size = UDim2.fromOffset(16, 16), Rotation = 45, BackgroundColor3 = C.ink }, { W.stroke(trim, 2) })
 	end
 
+	-- Chests: the four Reward Chests, odds on the card, pity on the badge.
 	function pages.chests()
 		local pity = (player:GetAttribute("Pity") :: number?) or 0
-		local row = W.frame({ Parent = content, Size = UDim2.new(1, 0, 1, -16), BackgroundTransparency = 1 })
-		W.new("UIListLayout", { Parent = row, FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 12) })
+		local keys = (player:GetAttribute("Keys") :: number?) or 0
+		local mythicKeys = (player:GetAttribute("MythicKeys") :: number?) or 0
+		local divine = (player:GetAttribute("DivineChests") :: number?) or 0
 		for i, chest in Catalog.chests do
-			local card = W.frame({ Parent = row, Size = UDim2.fromOffset(212, 306), BackgroundColor3 = C.night, LayoutOrder = i }, { W.corner(12), W.stroke(C.goldDeep, 1.5) })
-			chestArt(card, chest.id)
-			W.text({ Parent = card, Position = UDim2.fromOffset(14, 92), Size = UDim2.fromOffset(184, 22), Text = chest.name, TextSize = 18, Font = Theme.font.title, TextXAlignment = Enum.TextXAlignment.Center })
-			W.text({ Parent = card, Position = UDim2.fromOffset(14, 114), Size = UDim2.fromOffset(184, 14), Text = chest.source, TextSize = 10, Font = Theme.font.body, TextColor3 = C.mute, TextXAlignment = Enum.TextXAlignment.Center })
-			-- Odds, always visible before opening.
-			local oy = 134
-			for _, key in Theme.rarityOrder do
-				local p = chest.odds[key] or 0
-				if p > 0 then
-					local r = Theme.rarities[key]
-					W.text({ Parent = card, Position = UDim2.fromOffset(20, oy), Size = UDim2.fromOffset(120, 14), Text = `{r.symbol}  {r.name}`, TextSize = 11, TextColor3 = r.colour })
-					local pct = p * 100
-					W.text({ Parent = card, Position = UDim2.fromOffset(120, oy), Size = UDim2.fromOffset(72, 14), Text = if pct < 1 then string.format("%.1f%%", pct) else string.format("%g%%", math.floor(pct * 10 + 0.5) / 10), TextSize = 11, TextXAlignment = Enum.TextXAlignment.Right })
-					oy += 16
-				end
-			end
-			W.text({ Parent = card, Position = UDim2.fromOffset(14, 218), Size = UDim2.fromOffset(184, 12), Text = `Legendary+ guaranteed within {Catalog.PITY - pity}`, TextSize = 9, Font = Theme.font.body, TextColor3 = C.mute, TextXAlignment = Enum.TextXAlignment.Center })
-			-- Buttons
-			if chest.id == "divine" then
-				local have = (player:GetAttribute("DivineChests") :: number?) or 0
-				local b = W.button({ Parent = card, Position = UDim2.fromOffset(14, 256), Size = UDim2.fromOffset(184, 38), Text = if have > 0 then `OPEN  ({have})` else "EARN IT IN THE CLIMB", TextSize = 13, Font = Theme.font.black, BackgroundColor3 = if have > 0 then C.gold else C.ink, TextColor3 = if have > 0 then C.ink else C.mute }, function()
-					self.openChest("divine")
-				end)
-				W.corner(8).Parent = b
+			local cx = 100 + (i - 1) * 203
+			local price: any
+			if chest.mythicKeys then
+				price = { kind = if mythicKeys > 0 then "key" else "off", text = if mythicKeys > 0 then "OPEN" else "NEED A KEY" }
+			elseif chest.id == "divine" then
+				price = { kind = if divine > 0 then "gold" else "off", text = if divine > 0 then `OPEN ({divine})` else "BEAT A GOD" }
 			else
-				local b = W.button({ Parent = card, Position = UDim2.fromOffset(14, 256), Size = UDim2.fromOffset(184, 38), Text = "", BackgroundColor3 = C.gold }, function()
-					self.openChest(chest.id, nil)
+				price = { kind = "marks", text = W.num(chest.marks :: number) }
+			end
+			price.onClick = function()
+				self.openChest(chest.id, nil)
+			end
+			local card = Art.card(content, {
+				centre = UDim2.fromOffset(cx, 137),
+				size = Vector2.new(180, 214),
+				rotation = ({ -3, 2, -2, 3 })[i],
+				accent = chest.accent or "gold",
+				ribbon = chest.name,
+				art = "chest_" .. chest.id,
+				badge = { top = "PITY", bottom = tostring(math.max(0, Catalog.PITY - pity)), line = "TO LEGENDARY+" },
+				price = price,
+				footer = function(canvas)
+					local f = band(canvas, Art.FOOTER_Y, 40)
+					W.text({ Parent = f, Position = UDim2.fromOffset(8, 3), Size = UDim2.new(1, -16, 0, 11), Text = string.upper(chest.source), TextSize = 9, Font = Theme.font.black, TextColor3 = C.gold, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 7 })
+					-- Odds row: one cell per rarity the chest can drop.
+					local shown = {}
+					for _, key in Theme.rarityOrder do
+						if (chest.odds[key] or 0) > 0 then
+							table.insert(shown, key)
+						end
+					end
+					for j, key in shown do
+						local r = Theme.rarities[key]
+						local cell = W.frame({ Parent = f, Position = UDim2.new((j - 1) / #shown, 0, 0, 16), Size = UDim2.new(1 / #shown, 0, 0, 24), BackgroundTransparency = 1, ZIndex = 7 })
+						W.text({ Parent = cell, Size = UDim2.new(1, 0, 0, 11), Text = r.symbol, TextSize = 10, Font = Theme.font.black, TextColor3 = r.colour, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 7 })
+						W.text({ Parent = cell, Position = UDim2.fromOffset(0, 11), Size = UDim2.new(1, 0, 0, 11), Text = pct(chest.odds[key]), TextSize = 9, Font = Theme.font.black, TextColor3 = C.white, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 7 })
+					end
+				end,
+			})
+			-- Gilded: the key option sits on the card's top-right corner.
+			if chest.keys then
+				local k = W.button({ Parent = card, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -6, 0, 28), Size = UDim2.fromOffset(74, 22), Text = "", BackgroundColor3 = Art.OUTLINE, ZIndex = 9 }, function()
+					self.openChest(chest.id, "key")
 				end)
-				W.corner(8).Parent = b
-				W.text({ Parent = b, Position = UDim2.fromOffset(0, 0), Size = UDim2.new(1, -30, 1, 0), Text = `OPEN  ·  {W.num(chest.ankhs :: number)}`, TextSize = 14, Font = Theme.font.black, TextColor3 = C.ink, TextXAlignment = Enum.TextXAlignment.Center })
-				W.ankh(b, 22, UDim2.new(1, -36, 0, 8), C.ink)
-				if chest.keys then
-					local k = W.button({ Parent = card, Position = UDim2.fromOffset(14, 230), Size = UDim2.fromOffset(184, 22), Text = `or use a god key  ({player:GetAttribute("Keys") or 0})`, TextSize = 11, BackgroundColor3 = C.ink, TextColor3 = C.gold }, function()
-						self.openChest(chest.id, "key")
-					end)
-					W.corner(6).Parent = k
-				end
+				W.round().Parent = k
+				W.stroke(C.gold, 2).Parent = k
+				W.key(k, 14, UDim2.fromOffset(7, 4))
+				Art.display({ Parent = k, Position = UDim2.fromOffset(24, 0), Size = UDim2.new(1, -28, 1, 0), Text = `KEY ({keys})`, TextSize = 10, TextColor3 = C.gold, TextXAlignment = Enum.TextXAlignment.Left }, 1)
 			end
 		end
-		W.text({ Parent = content, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, 0), Size = UDim2.new(1, 0, 0, 12), Text = "Chests hold real gear. Ankhs, keys and chests are earned only and can never be bought with Robux.", TextSize = 9, TextColor3 = C.gold, Font = Theme.font.bold })
 	end
 
+	-- Shards: pick the exact item. Filters as sticker chips, cards in the new style.
 	function pages.shards()
 		local role = (player:GetAttribute("Role") :: string?) or "Warrior"
 		local towers = {}
 		for _, t in Theme.towerOrder do
 			table.insert(towers, { t, Theme.towers[t].name })
 		end
-		chips(content, UDim2.fromOffset(0, 0), towers, shardTower, function(t)
+		chips(content, UDim2.fromOffset(0, 8), towers, shardTower, function(t)
 			shardTower = t
 			renderPage()
 		end)
@@ -390,13 +486,13 @@ function Shop.new(gui: ScreenGui, api: Api)
 		for _, r in Theme.rarityOrder do
 			table.insert(rarities, { r, Theme.rarities[r].symbol .. " " .. Theme.rarities[r].name })
 		end
-		chips(content, UDim2.fromOffset(0, 32), rarities, shardRarity, function(r)
+		chips(content, UDim2.fromOffset(0, 40), rarities, shardRarity, function(r)
 			shardRarity = r
 			renderPage()
 		end)
-		local s = scroller(66)
-		s.Position = UDim2.fromOffset(0, 66)
-		grid(s)
+		Art.display({ Parent = content, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -4, 0, 4), Size = UDim2.fromOffset(300, 16), Text = `{string.upper(role)} GEAR YOU DON'T OWN`, TextSize = 12, TextColor3 = LILAC, TextXAlignment = Enum.TextXAlignment.Right }, 1.5)
+		local s = gridScroller(UDim2.fromOffset(0, 72), UDim2.new(1, 0, 1, -72))
+		gearGrid(s)
 		local n = 0
 		for _, b in GearCatalog.bases() do
 			local kitRole = GearCatalog.kitRole[b.kit]
@@ -405,7 +501,7 @@ function Shop.new(gui: ScreenGui, api: Api)
 				if not state.gear[id] then
 					n += 1
 					local price = Catalog.shardPrice[shardRarity]
-					local card = itemCard(s, id, `{W.num(price)} SHARDS`, function()
+					local card = gearCard(s, id, `◆ {W.num(price)} SHARDS`, function()
 						local res = api.invoke("shardBuy", id)
 						api.toast(if res.ok then "Bought. It's in your Bag." else res.reason)
 					end)
@@ -415,19 +511,17 @@ function Shop.new(gui: ScreenGui, api: Api)
 				end
 			end
 		end
-		W.text({ Parent = content, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 4), Size = UDim2.fromOffset(260, 14), Text = `Showing {role} gear and armour you don't own`, TextSize = 10, Font = Theme.font.body, TextColor3 = C.mute, TextXAlignment = Enum.TextXAlignment.Right })
 	end
 
+	-- Bag: your gear on the left, the selected item as a big card on the right.
 	function pages.bag()
 		local filters = { { "all", "All" }, { "sword", "Swords" }, { "shield", "Shields" }, { "mage_staff", "Mage" }, { "healer_staff", "Healer" }, { "armour", "Armour" } }
-		chips(content, UDim2.fromOffset(0, 0), filters, bagFilter, function(f)
+		chips(content, UDim2.fromOffset(0, 8), filters, bagFilter, function(f)
 			bagFilter = f
 			renderPage()
 		end)
-		local s = scroller(34)
-		s.Position = UDim2.fromOffset(0, 34)
-		s.Size = UDim2.new(1, -222, 1, -34)
-		grid(s)
+		local s = gridScroller(UDim2.fromOffset(0, 40), UDim2.new(1, -316, 1, -40))
+		gearGrid(s)
 		local items: { GearCatalog.Item } = {}
 		for id in state.gear do
 			local item = GearCatalog.parse(id)
@@ -440,10 +534,10 @@ function Shop.new(gui: ScreenGui, api: Api)
 			if ra ~= rb then
 				return ra > rb
 			end
-			return a.power > b.power
+			return (a.power :: number) > (b.power :: number)
 		end)
 		for i, item in items do
-			local card = itemCard(s, item.id, nil, function()
+			local card = gearCard(s, item.id, nil, function()
 				selected = item.id
 				renderPage()
 			end)
@@ -451,25 +545,26 @@ function Shop.new(gui: ScreenGui, api: Api)
 				card.LayoutOrder = i
 			end
 		end
-		-- Detail panel
-		local detail = W.frame({ Parent = content, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, 34), Size = UDim2.new(0, 212, 1, -34), BackgroundColor3 = C.night }, { W.corner(12) })
+		-- Detail card
 		local item = selected and GearCatalog.parse(selected)
+		local accent = if item then Art.ACCENTS[Art.RARITY_ACCENT[item.rarity]] else Art.ACCENTS.slate
+		local detail = W.frame({ Parent = content, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -90, 0, 14), Size = UDim2.fromOffset(216, 220), Rotation = 2, BackgroundColor3 = C.white }, { W.corner(10), W.stroke(Art.OUTLINE, 3) })
+		W.new("UIGradient", { Parent = detail, Rotation = 90, Color = ColorSequence.new(accent.top, accent.bottom) })
 		if not item then
-			W.text({ Parent = detail, Position = UDim2.fromOffset(14, 14), Size = UDim2.fromOffset(184, 60), Text = "Tap an item to see it and equip it.", TextSize = 12, Font = Theme.font.body, TextColor3 = C.mute, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top })
+			Art.display({ Parent = detail, Position = UDim2.fromOffset(16, 0), Size = UDim2.new(1, -32, 1, 0), Text = "TAP AN ITEM TO SEE IT AND EQUIP IT", TextSize = 18, TextWrapped = true }, 2.5)
 			return
 		end
 		local r = Theme.rarities[item.rarity]
-		W.stroke(r.colour, 1.5).Parent = detail
-		W.kitIcon(detail, item.kit, 80, r.colour, UDim2.fromOffset(106, 56))
-		W.text({ Parent = detail, Position = UDim2.fromOffset(14, 104), Size = UDim2.fromOffset(184, 14), Text = `{r.symbol} {string.upper(r.name)}`, TextSize = 11, Font = Theme.font.black, TextColor3 = r.colour })
-		W.text({ Parent = detail, Position = UDim2.fromOffset(14, 120), Size = UDim2.fromOffset(184, 22), Text = item.name, TextSize = 18, Font = Theme.font.title })
-		W.text({ Parent = detail, Position = UDim2.fromOffset(14, 144), Size = UDim2.fromOffset(184, 28), Text = item.detail, TextSize = 10, Font = Theme.font.body, TextColor3 = C.mute, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top })
-		W.text({ Parent = detail, Position = UDim2.fromOffset(14, 176), Size = UDim2.fromOffset(184, 18), Text = `Power {item.power}  (placeholder)`, TextSize = 13 })
+		W.kitIcon(detail, item.kit, 74, C.white, UDim2.fromOffset(108, 52))
+		local band2 = W.frame({ Parent = detail, Position = UDim2.fromOffset(0, 100), Size = UDim2.new(1, 0, 0, 120), BackgroundColor3 = Art.OUTLINE, BackgroundTransparency = 0.25 }, { W.corner(10) })
+		Art.display({ Parent = band2, Position = UDim2.fromOffset(12, 6), Size = UDim2.new(1, -24, 0, 14), Text = `{r.symbol} {string.upper(r.name)}`, TextSize = 12, TextColor3 = accent.top, TextXAlignment = Enum.TextXAlignment.Left }, 1)
+		Art.display({ Parent = band2, Position = UDim2.fromOffset(12, 22), Size = UDim2.new(1, -24, 0, 22), Text = string.upper(item.name), TextSize = 17, TextXAlignment = Enum.TextXAlignment.Left, TextScaled = true }, 2)
+		W.text({ Parent = band2, Position = UDim2.fromOffset(12, 46), Size = UDim2.new(1, -24, 0, 26), Text = item.detail, TextSize = 9, Font = Theme.font.bold, TextColor3 = LILAC, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top })
 		local tower = Theme.towers[item.tower]
 		local affinity = if item.role == nil then "Fits every role" elseif item.home then `Home gear: +8% for {item.role}` else `{tower.name}'s home role is {tower.home}`
-		W.text({ Parent = detail, Position = UDim2.fromOffset(14, 196), Size = UDim2.fromOffset(184, 14), Text = affinity, TextSize = 10, TextColor3 = if item.home then tower.accent else C.mute, Font = Theme.font.bold })
+		W.text({ Parent = band2, Position = UDim2.fromOffset(12, 74), Size = UDim2.new(1, -24, 0, 12), Text = `Power {item.power} (placeholder) · {affinity}`, TextSize = 9, Font = Theme.font.black, TextColor3 = if item.home then tower.accent else C.white, TextWrapped = true })
 		local equipped = state.equipped.weapon == item.id or state.equipped.armour == item.id
-		local b = W.button({ Parent = detail, AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 14, 1, -14), Size = UDim2.new(1, -28, 0, 40), Text = if equipped then "EQUIPPED" else "EQUIP", TextSize = 15, Font = Theme.font.black, BackgroundColor3 = if equipped then C.ink else C.gold, TextColor3 = if equipped then C.gold else C.ink }, function()
+		Art.priceButton(content, UDim2.new(1, -198, 0, 266), Vector2.new(180, 40), if equipped then "off" else "gold", if equipped then "EQUIPPED" else "EQUIP", function()
 			if equipped then
 				return
 			end
@@ -478,31 +573,25 @@ function Shop.new(gui: ScreenGui, api: Api)
 				api.toast(res.reason)
 			end
 		end)
-		W.corner(8).Parent = b
 	end
 
 	renderPage = function()
 		clear()
-		local p: any = PAGES[1]
-		for _, entry in PAGES do
-			if entry.id == page then
-				p = entry
+		local robux = false
+		for _, p in PAGES do
+			local on = p.id == page
+			if on then
+				robux = p.store == "robux"
 			end
+			local t = tabs[p.id]
+			t.label.TextColor3 = if on then C.white else LILAC
+			t.label.TextSize = if on then 19 else 17
+			t.bar.Visible = on
 		end
-		local robux = p.store == "robux"
-		title.Text = p.label
-		rule.Text = if robux then "Robux buys looks only. Never gear, chests, Ankhs or keys." else "Earned in the climb. Ankhs, keys and chests can't be bought with Robux."
-		rule.TextColor3 = if robux then C.robux else C.gold
-		walletRow.Visible = not robux -- the Ankh wallet never sits on a Robux page
-		for id, b in railButtons do
-			local on = id == page
-			b.BackgroundColor3 = if on then C.ink else C.night
-			b.TextColor3 = if on then C.white else C.mute
-			;(b:FindFirstChild("Mark") :: Frame).Visible = on
-		end
+		wallet.Visible = not robux -- the Marks wallet never sits on a Robux page
+		ruleText.Visible = robux
 		refreshWallet()
 		pages[page]()
-		z(content, 53)
 	end
 
 	function self.open(tab: string?)
@@ -546,7 +635,9 @@ function Shop.new(gui: ScreenGui, api: Api)
 		if size.X < 10 then
 			return
 		end
-		uiScale.Scale = math.min(size.X / 910, size.Y / 420)
+		local s = math.min(size.X / STAGE.X, size.Y / STAGE.Y)
+		uiScale.Scale = s
+		revealScale.Scale = s
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(self.fit)
 

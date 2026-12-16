@@ -3,7 +3,7 @@
 -- ASCENSION UI SANDBOX. Prices are the GDD's starting numbers, to be tested.
 --
 -- THE RULE (Jason, 15 Dec): chests hold real power gear, so chests, chest keys,
--- Ankhs and Shards must never be bought with Robux or with anything Robux buys.
+-- Marks and Shards must never be bought with Robux or with anything Robux buys.
 -- Otherwise chests become paid random items under Roblox's policy.
 -- Catalog.validate() enforces it and the server refuses to start if it fails.
 -- tests/catalog_rules.luau runs the same check offline.
@@ -24,6 +24,7 @@ Catalog.ROBUX_MAY_GRANT = {
 -- What a Robux product must never grant, whatever it is called.
 Catalog.ROBUX_NEVER_GRANTS = {
 	ankhs = true,
+	marks = true,
 	shards = true,
 	keys = true,
 	chest = true,
@@ -62,7 +63,7 @@ Catalog.ascentPass = {
 	price = 449,
 	productId = nil :: number?,
 	tiers = 50,
-	blurb = "50 tiers. The premium track holds cosmetics and titles only: no Ankhs, no keys, no gear.",
+	blurb = "50 tiers. The premium track holds cosmetics and titles only: no Marks, no keys, no gear.",
 	preview = {
 		{ tier = 1, free = "Title: Climber", premium = "Lapis Robes" },
 		{ tier = 5, free = "Emote: Salute", premium = "Gilded Khopesh skin" },
@@ -79,42 +80,100 @@ Catalog.vip = {
 	blurb = "A private hub and runs for your crew. Buy it from the Servers tab on the game page.",
 }
 
+-- The season clock on every offer card. 1 Jan 2027 00:00 UTC (a placeholder date).
+Catalog.season = { name = "Season 1", endsAt = 1798761600 }
+
+-- Bundles: several cosmetics for one price. Every item inside must be a kind
+-- Robux may grant; validate() checks each one. No Marks, keys or gear, ever.
+export type Bundle = {
+	id: string,
+	name: string,
+	price: number,
+	productId: number?,
+	accent: string, -- card colour (ShopArt.ACCENTS)
+	art: string, -- procedural art key in ShopArt, or an rbxassetid once Jason uploads card art
+	contents: { { kind: string, name: string } },
+	hero: boolean?,
+}
+
+Catalog.bundles = {
+	{
+		id = "bundle_pharaoh",
+		name = "Pharaoh Bundle",
+		price = 799,
+		accent = "lapis",
+		art = "outfit_sword",
+		contents = {
+			{ kind = "outfit", name = "Sun Priest Robes" },
+			{ kind = "weaponSkin", name = "Obsidian Edge" },
+			{ kind = "title", name = "Title: Son of Ra" },
+		},
+	},
+	{
+		id = "bundle_rookie",
+		name = "Rookie Bundle",
+		price = 199,
+		accent = "amber",
+		art = "outfit_trail",
+		contents = {
+			{ kind = "outfit", name = "Sand Runner" },
+			{ kind = "trail", name = "Dune Trail" },
+		},
+	},
+} :: { Bundle }
+
 -- Earned-only store ---------------------------------------------------------
 
 export type Chest = {
 	id: string,
 	name: string,
-	ankhs: number?, -- price in Ankhs, nil = can't be bought
-	keys: number?, -- or this many keys
+	marks: number?, -- price in Marks, nil = can't be bought with Marks
+	keys: number?, -- or this many Gilded keys
+	mythicKeys: number?, -- Mythic chest: keys only
+	accent: string?, -- card colour (ShopArt.ACCENTS)
 	source: string, -- how you earn it, shown on the card
 	odds: { [string]: number }, -- rarity -> chance, sums to 1
 }
 
+-- Mirrors the approved Reward Chests (vault, 16 Dec). In the main build ChestConfig.luau
+-- is the source of truth for prices and odds; these are display copies for the sandbox.
 Catalog.chests = {
 	{
-		id = "temple",
-		name = "Temple Chest",
-		ankhs = 500,
-		source = "500 Ankhs",
-		odds = { common = 0.60, rare = 0.28, epic = 0.10, legendary = 0.019, mythic = 0.001 },
+		id = "wayfarer",
+		name = "Wayfarer Chest",
+		marks = 500,
+		source = "500 Marks",
+		odds = { common = 0.59009, rare = 0.294, epic = 0.0977, legendary = 0.0172, mythic = 0.00101 },
+		accent = "amber",
 	},
 	{
 		id = "gilded",
 		name = "Gilded Chest",
-		ankhs = 1500,
+		marks = 4000,
 		keys = 1,
-		source = "1,500 Ankhs or 1 god key",
-		odds = { common = 0.15, rare = 0.45, epic = 0.30, legendary = 0.09, mythic = 0.01 },
+		source = "1 Gilded key or 4,000 Marks",
+		odds = { common = 0, rare = 0.498, epic = 0.364, legendary = 0.123, mythic = 0.015 },
+		accent = "gold",
 	},
 	{
 		id = "divine",
 		name = "Divine Chest",
-		source = "Cursed god kills and Weekly Trials only",
-		odds = { common = 0, rare = 0, epic = 0, legendary = 0.90, mythic = 0.10 },
+		source = "Beat a Cursed god",
+		odds = { common = 0, rare = 0, epic = 0, legendary = 0.929, mythic = 0.071 },
+		accent = "lapis",
+	},
+	{
+		id = "mythic",
+		name = "Mythic Chest",
+		mythicKeys = 1,
+		source = "1 Mythic key only",
+		odds = { common = 0, rare = 0, epic = 0, legendary = 0.649, mythic = 0.351 },
+		accent = "crimson",
 	},
 } :: { Chest }
 
 Catalog.PITY = 40 -- a Legendary or better within this many chests
+Catalog.MYTHIC_PITY = 150 -- a Mythic within this many
 -- Duplicate gear turns into Shards; the Shard shop sells the exact item you pick.
 Catalog.shardsForDuplicate = { common = 5, rare = 15, epic = 40, legendary = 120, mythic = 300 } :: { [string]: number }
 Catalog.shardPrice = { common = 30, rare = 90, epic = 240, legendary = 720, mythic = 1800 } :: { [string]: number }
@@ -137,6 +196,11 @@ function Catalog.robuxItem(id: string): RobuxItem?
 	if id == Catalog.ascentPass.id then
 		return Catalog.ascentPass :: any
 	end
+	for _, b in Catalog.bundles do
+		if b.id == id then
+			return { id = b.id, name = b.name, kind = "bundle", price = b.price, productId = b.productId, blurb = "" } :: any
+		end
+	end
 	return nil
 end
 
@@ -153,10 +217,17 @@ function Catalog.validate(): { string }
 			table.insert(problems, `Robux item {item.id} grants '{item.kind}': forbidden`)
 		end
 	end
+	for _, b in Catalog.bundles do
+		for _, item in b.contents do
+			if not Catalog.ROBUX_MAY_GRANT[item.kind] or Catalog.ROBUX_NEVER_GRANTS[item.kind] then
+				table.insert(problems, `Bundle {b.id} holds '{item.kind}' ({item.name}): Robux may not sell it`)
+			end
+		end
+	end
 	for _, row in Catalog.ascentPass.preview do
 		for _, reward in { row.free, row.premium } do
 			local lower = string.lower(reward)
-			for _, word in { "ankh", "key", "chest", "shard", "relic" } do
+			for _, word in { "ankh", "mark", "key", "chest", "shard", "relic" } do
 				if string.find(lower, word, 1, true) then
 					table.insert(problems, `Ascent Pass tier {row.tier} reward '{reward}' looks like '{word}'`)
 				end

@@ -5,7 +5,7 @@
 -- Layout (design pixels on a 900 x 420 landscape phone, scaled by UIScale,
 -- inside the device safe area):
 --
---   [crest] Warrior Lv14  S A R          FLOOR 10 · CURSE 0                 [☥ 2,400] [⚙]
+--   [crest] Warrior Lv14  S A R          FLOOR 10 · CURSE 0                 [★ 5,200] [⚙]
 --   [=====HP=====] 182/240             SOBEK, THE TIDE-JAW   ◆◆◇
 --   [ult ▮▮▮▯]                         [================ boss HP ================]
 --   crew: Nefer ====                   [=== stagger ===]
@@ -112,8 +112,8 @@ function Hud.new(gui: ScreenGui, api: Api)
 	------------------------------------------------------------------ top right
 	local topRight = W.frame({ Parent = field, Name = "TopRight", AnchorPoint = Vector2.new(1, 0), Size = UDim2.fromOffset(200, 40), BackgroundTransparency = 1 })
 	local wallet = W.frame({ Parent = topRight, AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -48, 0, 0), Size = UDim2.fromOffset(112, 36), BackgroundTransparency = W.alpha(0.3) }, { W.corner(18), W.stroke(C.goldDeep, 1) })
-	W.ankh(wallet, 22, UDim2.fromOffset(12, 7))
-	local ankhText = W.text({ Parent = wallet, Position = UDim2.fromOffset(32, 0), Size = UDim2.new(1, -40, 1, 0), TextSize = 15, Font = Theme.font.black, TextColor3 = C.gold })
+	W.mark(wallet, 22, UDim2.fromOffset(10, 7))
+	local markText = W.text({ Parent = wallet, Position = UDim2.fromOffset(32, 0), Size = UDim2.new(1, -40, 1, 0), TextSize = 15, Font = Theme.font.black, TextColor3 = C.gold })
 	W.button({ Parent = topRight, AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(40, 36), Text = "⚙", TextSize = 20, BackgroundTransparency = W.alpha(0.3), BackgroundColor3 = C.ink }, function()
 		api.openSettings()
 	end).Name = "Settings"
@@ -468,7 +468,7 @@ function Hud.new(gui: ScreenGui, api: Api)
 		end
 
 		-- Wallet
-		ankhText.Text = W.num((player:GetAttribute("Ankhs") :: number?) or 0)
+		markText.Text = W.num((player:GetAttribute("Marks") :: number?) or 0)
 
 		-- Mode switches
 		crewList.Visible = inCombat
