@@ -4,5 +4,6 @@
 # The Sobek fight simulation is slower and separate:
 #   lune run sandbox/ascension_combat/tests/sobek.sim.luau [-- quick]
 #   lune run sandbox/ascension_combat/tests/sobek.sim.luau -- gear   (chest gear balance, docs/GEAR_STATS.md)
+#   lune run sandbox/ascension_combat/tests/chests.sim.luau   (chest odds + hours to Legendary/Mythic, docs/CHESTS.md)
 cd "$(dirname "$0")/../../.." || exit 1
-lune run sandbox/ascension_combat/tests/combat.test.luau && lune run sandbox/ascension_combat/tests/gear.test.luau && lune run sandbox/ascension_combat/tests/sobek.test.luau && lune run sandbox/ascension_combat/tests/godmoves.test.luau
+lune run sandbox/ascension_combat/tests/combat.test.luau && lune run sandbox/ascension_combat/tests/gear.test.luau && lune run sandbox/ascension_combat/tests/sobek.test.luau && lune run sandbox/ascension_combat/tests/godmoves.test.luau && lune run sandbox/ascension_combat/tests/chests.test.luau
