@@ -14,7 +14,7 @@
 -- While a reveal is unfinished, open() refuses a new chest and the client resumes it.
 --
 -- Profile fields used (the live build's names where they exist):
---   ChestsOpened (count, for the first-chest promise), Marks, Keys, DivineChests (count), DivineCurses (optional list of curse levels, oldest
+--   ChestsOpened (count, for the first-chest promise), Marks, Keys (Gilded), MythicKeys, DivineChests (count), DivineCurses (optional list of curse levels, oldest
 --   first), Shards, Inventory.gear (id -> 1), ChestPity { legendary, mythic }, ChestReveal.
 --   An old numeric d.Pity is read once as the Legendary counter.
 
@@ -73,9 +73,14 @@ local function payment(d: any, chest: ChestConfig.Chest, pay: string?): (any?, s
 					if pay == nil then
 						continue
 					end
-					return nil, "Defeat a god to earn a key."
+					return nil, "Gilded keys drop from gods. Harder towers drop more."
 				end
 				return { field = "Keys", amount = s.cost or 1 }, nil
+			elseif s.kind == "mythicKey" then
+				if (d.MythicKeys or 0) < (s.cost or 1) then
+					return nil, "Mythic keys drop from gods. Harder towers drop more."
+				end
+				return { field = "MythicKeys", amount = s.cost or 1 }, nil
 			elseif s.kind == "cursedGod" then
 				if (d.DivineChests or 0) < 1 then
 					return nil, "Defeat a Cursed god to earn a Divine Chest."

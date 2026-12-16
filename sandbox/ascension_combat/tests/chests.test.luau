@@ -8,6 +8,7 @@ local ChestConfig = H.require(ROOT .. "/shared/Chests/ChestConfig.luau")
 local ChestOdds = H.require(ROOT .. "/shared/Chests/ChestOdds.luau")
 local ChestLoot = H.require(ROOT .. "/shared/Chests/ChestLoot.luau")
 local ChestService = H.require(ROOT .. "/server/Chests/ChestService.luau")
+local ChestRewards = H.require(ROOT .. "/shared/Chests/ChestRewards.luau")
 local GearStats = H.shared("GearStats")
 
 local passed, failed = 0, 0
@@ -335,9 +336,9 @@ end)
 test("payment: Marks, keys and Divine chests are checked and spent", function()
 	local d = newProfile({ Marks = 499 })
 	yes(not ChestService.open(d, "Mage", "wayfarer", nil, rng).ok)
-	d = newProfile({ Marks = 1500, Keys = 1 })
+	d = newProfile({ Marks = 4000, Keys = 1 })
 	openAll(d, "Mage", "gilded") -- key first when you have one
-	yes(d.Keys == 0 and d.Marks == 1500)
+	yes(d.Keys == 0 and d.Marks == 4000)
 	openAll(d, "Mage", "gilded")
 	yes(d.Marks == 0)
 	yes(not ChestService.open(d, "Mage", "gilded", "godKey", rng).ok)
@@ -347,6 +348,55 @@ test("payment: Marks, keys and Divine chests are checked and spent", function()
 	yes(d.DivineChests == 0 and #d.DivineCurses == 0 and RANK[res.rarity] >= RANK.legendary)
 	yes(not ChestService.open(newProfile({ Marks = 9999 }), "Mage", "wayfarer", "robux", rng).ok)
 	yes(not ChestService.open(newProfile({ Marks = 9999 }), "Mage", "divine", "marks", rng).ok, "Divine bought with Marks")
+end)
+
+test("the Mythic chest opens only with a Mythic key and always gives Legendary+", function()
+	local c = ChestConfig.chest("mythic") :: any
+	yes(#c.sources == 1 and c.sources[1].kind == "mythicKey")
+	yes(not ChestService.open(newProfile({ Marks = 1e6, Keys = 99, DivineChests = 9 }), "Mage", "mythic", nil, rng).ok)
+	local d = newProfile({ MythicKeys = 1 })
+	local res = openAll(d, "Mage", "mythic")
+	yes(d.MythicKeys == 0 and RANK[res.rarity] >= RANK.legendary)
+	local f = ChestOdds.final(c)
+	for _, other in ChestConfig.chests do
+		if other.id ~= "mythic" then
+			yes(f.mythic > ChestOdds.final(other, nil, 5).mythic, "Mythic chest must have the best Mythic odds")
+		end
+	end
+end)
+
+print("tower rewards")
+
+test("each tower in unlock order pays more Marks and drops more keys", function()
+	local last
+	for _, id in ChestRewards.ORDER do
+		local t = ChestRewards.TOWERS[id]
+		if last then
+			yes(t.marks > last.marks and t.gildedKey > last.gildedKey and t.mythicKey > last.mythicKey, id)
+		end
+		yes(t.gildedKey <= 1 and t.mythicKey < 0.1, id .. ": Mythic keys must stay rare")
+		last = t
+	end
+end)
+
+test("floors pay Marks only; gods roll keys; a Cursed god drops a Divine chest", function()
+	for _ = 1, 2000 do
+		local f = ChestRewards.clear("rome", 3, false, 0, rng, math.random)
+		yes(f.keys == 0 and f.mythicKeys == 0 and f.divine == 0 and f.marks >= 66 and f.marks <= 132)
+		local g = ChestRewards.clear("egypt", 2, true, 3, rng, math.random)
+		yes(g.divine == 1 and g.curse == 3 and g.keys == 0 and g.marks == 300)
+	end
+	local keys, myth, n = 0, 0, 200000
+	for _ = 1, n do
+		local g = ChestRewards.clear("egypt", 1, true, 0, rng, math.random)
+		keys += g.keys
+		myth += g.mythicKeys
+	end
+	near(keys / n, ChestRewards.TOWERS.egypt.gildedKey, 0.01, "gilded key rate")
+	near(myth / n, ChestRewards.TOWERS.egypt.mythicKey, 0.002, "mythic key rate")
+	local d = newProfile()
+	ChestRewards.grant(d, { marks = 10, keys = 1, mythicKeys = 1, divine = 1, curse = 2 })
+	yes(d.Marks == 10 and d.Keys == 1 and d.MythicKeys == 1 and d.DivineChests == 1 and d.DivineCurses[1] == 2)
 end)
 
 print("items and duplicates")

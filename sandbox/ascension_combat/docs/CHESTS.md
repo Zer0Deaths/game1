@@ -12,8 +12,9 @@ seals, one broken per hit. Power gear inside (Jason, 15 Dec), so **earned only**
 | `src/shared/Chests/ChestConfig.luau` | Every number: chests, per-hit chances, pity, Shards, role bias. `validate()` refuses Robux prices or non-earned sources. |
 | `src/shared/Chests/ChestOdds.luau` | Exact final odds, the hit sampler, the odds card text, pity counters. Pure functions. |
 | `src/shared/Chests/ChestLoot.luau` | Picks the item once the rarity is known; no Legendary/Mythic repeats; item card lines from `GearStats`. |
+| `src/shared/Chests/ChestRewards.luau` | What floors and gods pay toward chests, by tower (Marks multiplier, Gilded and Mythic key chances, Divine on Cursed kills). |
 | `src/server/Chests/ChestService.luau` | `open / hit / skip / resume / cards` on the saved profile table. No Instances. |
-| `tests/chests.test.luau` | 22 rule tests (in `tools/run_tests.sh`). |
+| `tests/chests.test.luau` | 25 rule tests (in `tools/run_tests.sh`). |
 | `tests/chests.sim.luau` | Prints every chest card and simulates 2,000 players x 80 h. |
 | `tools/export_chest_data.luau` | JSON of the numbers and 144 item cards, used by the mock. |
 | `docs/chest_reveal_mock.html` | Clickable reveal mock (open in a browser). Not the game UI. |
@@ -36,46 +37,61 @@ seals, one broken per hit. Power gear inside (Jason, 15 Dec), so **earned only**
    repeat while the pool has one you don't own. Common/Rare/Epic repeats pay 5/15/40 Shards
    (Legendary 120, Mythic 300 once a set is complete). Shard Shop prices unchanged (30 to 1,800).
 7. **Role bias.** Half the drops come from your role's weapon kit or armour.
-8. **Earned only.** Sources are `marks`, `godKey` and `cursedGod`; anything else fails
-   `validate()`, as does a `robux`, `productId` or `gamePassId` field on a chest.
+8. **Earned only (Jason, 16 Dec: "Robux buys looks only").** Sources are `marks`, `godKey`,
+   `cursedGod` and `mythicKey`; anything else fails `validate()`, as does a `robux`,
+   `productId` or `gamePassId` field on a chest. Since 26 May 2026 Roblox treats anything
+   random bought directly or indirectly with Robux as a paid random item: odds for every
+   outcome, pity effects shown, and blocked for players where `ArePaidRandomItemsRestricted`
+   is true (UK, Brazil, Netherlands, Belgium, Australia named). Earned-only keeps us out.
+9. **Harder towers pay more.** Unlock order Egypt, Japan, Norse, Rome (`ChestRewards`).
 
 ## The numbers (what the chest card shows)
 
 | Chest | How you get it | Starts | Chance one hit lifts it | Final odds |
 | --- | --- | --- | --- | --- |
 | Wayfarer | 500 Marks | Common | C 10%, R 15%, E 15%, L 10% | C 59%, R 29.4%, E 9.77%, L 1.72%, M 0.101% |
-| Gilded | 1 god key or 1,500 Marks | Rare | R 13%, E 14%, L 10% | R 49.8%, E 36.4%, L 12.3%, M 1.5% |
-| Divine | Cursed god kill | Epic, promised Legendary+ | E 20%, L 5% (+1% per Curse level above 1) | Curse 1: L 88.5%, M 11.5%; Curse 5: L 80.1%, M 19.9% |
+| Gilded | 1 Gilded key or 4,000 Marks | Rare | R 13%, E 14%, L 10% | R 49.8%, E 36.4%, L 12.3%, M 1.5% |
+| Divine | Cursed god kill | Epic, promised Legendary+ | E 20%, L 3% (+1% per Curse level above 1) | Curse 1: L 92.9%, M 7.1%; Curse 5: L 84.2%, M 15.8% |
+| Mythic | 1 Mythic key only | Epic, promised Legendary+ | E 35%, L 15% | L 64.9%, M 35.1% |
 
-Wayfarer matches the GDD's shown Temple odds (60/28/10/2/0.1). Rare-and-up climb a little
-more readily than Common, so a chest that has started glowing feels hot.
+Wayfarer matches the GDD's shown Temple odds (60/28/10/2/0.1).
 
-## Sim (2,000 players x 80 h, live build earn rates)
+## Tower rewards (ChestRewards)
 
-Earn model from the Convergence build's `reward()`: a 35-minute run of 9 floors (10-20 Marks
-x tier) and a god (150/300/500 Marks + 1 key); tier 1 to 3 h, tier 2 to 10 h, tier 3 after;
-from 15 h one run in three is Cursed (Divine chest, curse 1-3). Assumptions until real data.
+| Tower | Marks x | Gilded key per god kill | Mythic key per god kill |
+| --- | --- | --- | --- |
+| Egypt | 1.0 | 45% | 1.5% |
+| Japan | 1.4 | 60% | 2.5% |
+| Norse | 1.8 | 75% | 3.5% |
+| Rome | 2.2 | 90% | 5% |
 
-| | Spends Marks on Wayfarers | Saves Marks for Gilded |
-| --- | --- | --- |
-| Chests per hour | 5.1 | 3.2 |
-| First Legendary, median / unluckiest 10% | 2.3 h / 8.2 h | 2.3 h / 7.0 h |
-| First Legendary weapon for your role | 4.7 h / 14.6 h | 4.7 h / 13.4 h |
-| First Mythic | 16.9 h / 32.1 h | 16.3 h / 29.2 h |
-| Legendary+ per 10 h (share from pity) | 7.7 (1%) | 8.5 (0%) |
-| Shards per hour | 37 | 34 |
+Floors keep the live formula (10-20 Marks x god tier) times the tower. Gods pay 150/300/500 x
+the tower. A Cursed god drops a Divine chest instead of rolling a Gilded key, and adds 0.5%
+per Curse level to the Mythic key chance. This replaces "a key on every god kill".
 
-**Finding:** the live economy gives ~5 chests an hour, twice the GDD's target (a Wayfarer
-every 25 minutes), mostly because every god kill gives a Gilded key. With that flow pity
-almost never fires; it's the safety net for Marks-only and early players. If chests feel
-too generous in playtests, cut the key flow (e.g. a key on a god's first clear per day)
-before touching the odds.
+## Sim (2,000 players per case)
+
+A run is 9 floors + a god, about 35 minutes, cycling the tower's three gods; one run in four
+Cursed (curse 1-3). Assumptions until real play data.
+
+| Tower | Common chests/h | Better chests/h (saver) | Mythic keys/10h | Legendary+/10h | Mythic items/10h |
+| --- | --- | --- | --- | --- | --- |
+| Egypt | 2.0 | 1.03 (1.30) | 0.28 | 5.8 | 0.58 |
+| Japan | 2.8 | 1.26 (1.60) | 0.46 | 6.4 | 0.75 |
+| Norse | 3.6 | 1.46 (1.91) | 0.69 | 7.1 | 0.89 |
+| Rome | 4.4 | 1.69 (2.23) | 0.90 | 7.7 | 1.00 |
+
+"Better" = Gilded + Divine + Mythic. "Saver" spends Marks on Gilded instead of Wayfarers.
+New player journey (Egypt to 10 h, Japan to 25 h, Norse to 45 h, Rome): first Legendary median
+3.5 h (unluckiest 10%: 7 h), first Legendary weapon for your role 5.8 h, first Mythic 14 h
+(unluckiest 10%: 36 h). Pity delivers 1-2% of Legendaries: it's the safety net, not the source.
 
 ## Open calls (Jason's veto)
 
 - Per-hit chances, pity 40/150, first-chest Epic, Divine curse scaling.
-- Gilded no longer has Commons (the old card had 15%).
-- God key per kill (economy, Astra's build).
+- Gilded no longer has Commons (the old card had 15%) and costs 4,000 Marks (was 1,500).
+- Key chances and tower multipliers; one Cursed run in four is a guess.
+- Mythic pity counts chests, so a player who opens few chests waits longer in hours.
 - 50% role bias (kept from the live build).
 
 ## For Astra (UI owner)
@@ -86,7 +102,10 @@ then one `hit` RemoteFunction call per tap returning `{ hit, rarity, up }`; the 
 returns `item`, `duplicate`, `shards`, `pity` and `card` (name + GearStats lines). Show the
 odds card from `ChestService.cards(d)`, which already includes pity and the first-chest
 promise. Keep the per-tap animation short and never block on it: the result is already saved.
-Profile fields added: `ChestPity { legendary, mythic }`, `ChestReveal`, `ChestsOpened`,
+Replace the god-kill `d.Keys += 1` and `DivineChests += 1` in `reward()` with
+`ChestRewards.grant(d, ChestRewards.clear(tower, tier, boss, curse, rng, int))`, and floor
+Marks with the same call (it applies the tower multiplier). Profile fields added:
+`MythicKeys`, `ChestPity { legendary, mythic }`, `ChestReveal`, `ChestsOpened`,
 optional `DivineCurses` (list of curse levels, one per Divine chest). The old `Pity` number is
 read once and kept in step. Readability: each hit's result is also text (rarity name), the
 upgrade ring respects Reduce Motion, and no full-screen flash.

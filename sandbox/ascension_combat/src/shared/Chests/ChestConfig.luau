@@ -24,8 +24,9 @@ ChestConfig.HITS = 5 -- hits per chest, always
 -- validate() refuses any other source, so a "robux" or "pass" source can't slip in.
 ChestConfig.EARNED_SOURCES = {
 	marks = true, -- bought with Marks earned on floors and gods
-	godKey = true, -- one key per god kill
+	godKey = true, -- a Gilded key: a chance on every god kill (ChestRewards)
 	cursedGod = true, -- a Cursed god kill drops one directly
+	mythicKey = true, -- a very rare drop from god kills (ChestRewards)
 }
 
 export type Chest = {
@@ -53,14 +54,16 @@ ChestConfig.chests = {
 		sources = { { kind = "marks", cost = 500, label = "500 Marks" } },
 	},
 	{
-		-- The god chest. Starts Rare, so never a Common.
+		-- The god chest. Starts Rare, so never a Common. Mostly from Gilded keys (a chance
+		-- on each god kill, better in harder towers); Marks can buy one, but dearly, so a
+		-- better chest stays a grind (Jason, 16 Dec: 1 to 2 better chests an hour).
 		id = "gilded",
 		name = "Gilded Chest",
 		start = "rare",
 		upgrade = { rare = 0.13, epic = 0.14, legendary = 0.10 },
 		sources = {
-			{ kind = "godKey", cost = 1, label = "1 god key" },
-			{ kind = "marks", cost = 1500, label = "1,500 Marks" },
+			{ kind = "godKey", cost = 1, label = "1 Gilded key" },
+			{ kind = "marks", cost = 4000, label = "4,000 Marks" },
 		},
 	},
 	{
@@ -70,9 +73,19 @@ ChestConfig.chests = {
 		name = "Divine Chest",
 		start = "epic",
 		floor = "legendary",
-		upgrade = { epic = 0.20, legendary = 0.05 },
+		upgrade = { epic = 0.20, legendary = 0.03 },
 		curseMythicStep = 0.01,
 		sources = { { kind = "cursedGod", label = "Defeat a Cursed god" } },
+	},
+	{
+		-- Key only (Jason, 16 Dec). Mythic keys are a rare god-kill drop (ChestRewards). It
+		-- starts Epic, is promised Legendary, and has the best Mythic odds in the game.
+		id = "mythic",
+		name = "Mythic Chest",
+		start = "epic",
+		floor = "legendary",
+		upgrade = { epic = 0.35, legendary = 0.15 },
+		sources = { { kind = "mythicKey", cost = 1, label = "1 Mythic key" } },
 	},
 } :: { Chest }
 

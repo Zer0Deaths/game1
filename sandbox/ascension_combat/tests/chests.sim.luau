@@ -3,11 +3,11 @@
 -- Prints the odds every chest card shows, then plays thousands of players through
 -- the live build's earn rates to see how long a Legendary and a Mythic really take.
 --
--- Earn model (the live Convergence build, init.server.luau reward()):
---   a run is 9 floors + a god, about 35 minutes; each floor pays 10-20 Marks x tier,
---   the god 150 / 300 / 500 Marks and one god key. Tier 1 for the first 3 hours,
---   tier 2 to 10 hours, tier 3 after. From 15 hours, 1 run in 3 is Cursed (curse 1-3)
---   and drops a Divine chest. These are assumptions until real play data exists.
+-- Earn model: ChestRewards (the live build's Marks formula x the tower, key chances per
+--   god kill). A run is 9 floors + a god, about 35 minutes, cycling the tower's three gods.
+--   One run in four is Cursed (curse 1-3) once the player has played 5 hours.
+--   Journey: Egypt to 10 h, Japan to 25 h, Norse to 45 h, Rome after. Assumptions until
+--   real play data exists.
 
 local H = require("./harness")
 local ROOT = "sandbox/ascension_combat/src"
@@ -15,6 +15,7 @@ local ChestConfig = H.require(ROOT .. "/shared/Chests/ChestConfig.luau")
 local ChestOdds = H.require(ROOT .. "/shared/Chests/ChestOdds.luau")
 local ChestService = H.require(ROOT .. "/server/Chests/ChestService.luau")
 local ChestLoot = H.require(ROOT .. "/shared/Chests/ChestLoot.luau")
+local ChestRewards = H.require(ROOT .. "/shared/Chests/ChestRewards.luau")
 
 math.randomseed(16122026)
 local rng = function()
@@ -41,69 +42,64 @@ for _, c in ChestConfig.chests do
 end
 
 local RUN_MIN = 35
-local HOURS = 80
 local PLAYERS = tonumber((process and process.env and process.env.PLAYERS) or "") or 2000
-
-local function sorted(t)
-	table.sort(t)
-	return t
+local int = function(a, b)
+	return math.random(a, b)
 end
-local function q(t, f)
-	if #t == 0 then
-		return "never"
-	end
-	local v = t[math.max(1, math.ceil(#t * f))]
-	return if v == math.huge then `>{HOURS}h` else string.format("%.1fh", v)
-end
+local BETTER = { gilded = true, divine = true, mythic = true }
 
-local function play(strategy: string, role: string)
-	local d = { Marks = 0, Keys = 0, DivineChests = 0, DivineCurses = {}, Shards = 0, Inventory = { gear = {}, slots = {} } }
-	local firstLeg, firstMyth, firstRoleLeg = math.huge, math.huge, math.huge
-	local legs, pityLegs, chests, opened = 0, 0, 0, {}
-	local minutes = 0
+-- Plays `hours` of runs. `towerAt(h)` says which tower the player is climbing at hour h.
+local function play(strategy: string, role: string, hours: number, towerAt: (number) -> string, cursedFrom: number)
+	local d = { Marks = 0, Keys = 0, MythicKeys = 0, DivineChests = 0, DivineCurses = {}, Shards = 0, Inventory = { gear = {}, slots = {} } }
+	local out = { firstLeg = math.huge, firstMyth = math.huge, firstRoleLeg = math.huge, legs = 0, myths = 0, pityLegs = 0, chests = 0, opened = {}, mythicKeys = 0 }
+	local minutes, run = 0, 0
 	local function open(id, pay)
 		local o = ChestService.open(d, role, id, pay, rng)
 		assert(o.ok, o.reason)
 		local res = ChestService.skip(d)
-		chests += 1
-		opened[id] = (opened[id] or 0) + 1
+		out.chests += 1
+		out.opened[id] = (out.opened[id] or 0) + 1
 		local h = minutes / 60
 		if RANK[res.rarity] >= RANK.legendary then
-			legs += 1
+			out.legs += 1
 			if res.pity then
-				pityLegs += 1
+				out.pityLegs += 1
 			end
-			firstLeg = math.min(firstLeg, h)
+			out.firstLeg = math.min(out.firstLeg, h)
 			local b = ChestLoot.parse(res.item)
 			if b.kit ~= "armour" and ChestLoot.KIT_ROLE[b.kit] == role then
-				firstRoleLeg = math.min(firstRoleLeg, h)
+				out.firstRoleLeg = math.min(out.firstRoleLeg, h)
 			end
 		end
 		if res.rarity == "mythic" then
-			firstMyth = math.min(firstMyth, h)
+			out.myths += 1
+			out.firstMyth = math.min(out.firstMyth, h)
 		end
 	end
-	while minutes < HOURS * 60 do
+	while minutes < hours * 60 do
 		minutes += RUN_MIN
+		run += 1
 		local h = minutes / 60
-		local tier = if h <= 3 then 1 elseif h <= 10 then 2 else 3
+		local tower = towerAt(h)
+		local tier = (run - 1) % 3 + 1
+		local curse = if h > cursedFrom and math.random() < 0.25 then math.random(1, 3) else 0
 		for _ = 1, 9 do
-			d.Marks += math.random(10, 20) * tier
+			ChestRewards.grant(d, ChestRewards.clear(tower, tier, false, 0, rng, int))
 		end
-		d.Marks += ({ 150, 300, 500 })[tier]
-		d.Keys += 1
-		if h > 15 and math.random() < 1 / 3 then
-			d.DivineChests += 1
-			table.insert(d.DivineCurses, math.random(1, 3))
-		end
+		local god = ChestRewards.clear(tower, tier, true, curse, rng, int)
+		out.mythicKeys += god.mythicKeys
+		ChestRewards.grant(d, god)
 		while d.Keys > 0 do
 			open("gilded", "godKey")
 		end
 		while d.DivineChests > 0 do
 			open("divine")
 		end
+		while d.MythicKeys > 0 do
+			open("mythic")
+		end
 		if strategy == "saver" then
-			while d.Marks >= 1500 do
+			while d.Marks >= 4000 do
 				open("gilded", "marks")
 			end
 		else
@@ -112,45 +108,68 @@ local function play(strategy: string, role: string)
 			end
 		end
 	end
-	return {
-		firstLeg = firstLeg,
-		firstMyth = firstMyth,
-		firstRoleLeg = firstRoleLeg,
-		legs = legs,
-		pityLegs = pityLegs,
-		chests = chests,
-		shards = d.Shards,
-		opened = opened,
-	}
+	return out
 end
 
+local function sorted(t)
+	table.sort(t)
+	return t
+end
+local function q(t, f, cap)
+	local v = t[math.max(1, math.ceil(#t * f))]
+	return if v == math.huge then `>{cap}h` else string.format("%.1fh", v)
+end
+local ROLES = { "Warrior", "Shield", "Mage", "Healer" }
+
+print("\nPER TOWER, settled in (40 h of play each, 1 run in 4 Cursed)")
+print("  tower   | common/h | better/h (saver) | Mythic keys/10h | Legendary+/10h | Mythic items/10h")
+for _, tower in ChestRewards.ORDER do
+	local res = {}
+	for _, strategy in { "spender", "saver" } do
+		local n = PLAYERS // 4
+		local acc = { w = 0, b = 0, k = 0, l = 0, m = 0 }
+		for i = 1, n do
+			local r = play(strategy, ROLES[i % 4 + 1], 40, function()
+				return tower
+			end, 0)
+			acc.w += r.opened.wayfarer or 0
+			for id, c in r.opened do
+				if BETTER[id] then
+					acc.b += c
+				end
+			end
+			acc.k += r.mythicKeys
+			acc.l += r.legs
+			acc.m += r.myths
+		end
+		local per = n * 40
+		res[strategy] = { w = acc.w / per, b = acc.b / per, k = acc.k / per * 10, l = acc.l / per * 10, m = acc.m / per * 10 }
+	end
+	local s, v = res.spender, res.saver
+	print(string.format("  %-7s |   %.1f    |    %.2f (%.2f)    |      %.2f       |      %.1f       |      %.2f", ChestRewards.TOWERS[tower].name, s.w, s.b, v.b, s.k, s.l, s.m))
+end
+
+local HOURS = 80
+local journey = function(h)
+	return if h <= 10 then "egypt" elseif h <= 25 then "japan" elseif h <= 45 then "norse" else "rome"
+end
 for _, strategy in { "spender", "saver" } do
 	local fl, fm, fr = {}, {}, {}
-	local legs, pity, chests, shards = 0, 0, 0, 0
-	local mix = {}
+	local legs, pity = 0, 0
 	for i = 1, PLAYERS do
-		local role = ({ "Warrior", "Shield", "Mage", "Healer" })[(i % 4) + 1]
-		local r = play(strategy, role)
+		local r = play(strategy, ROLES[i % 4 + 1], HOURS, journey, 5)
 		table.insert(fl, r.firstLeg)
 		table.insert(fm, r.firstMyth)
 		table.insert(fr, r.firstRoleLeg)
 		legs += r.legs
 		pity += r.pityLegs
-		chests += r.chests
-		shards += r.shards
-		for k, v in r.opened do
-			mix[k] = (mix[k] or 0) + v
-		end
 	end
 	sorted(fl)
 	sorted(fm)
 	sorted(fr)
-	local per = PLAYERS * HOURS
-	print(`\nPLAYER WHO {if strategy == "saver" then "SAVES Marks for Gilded chests" else "SPENDS Marks on Wayfarer chests"} ({PLAYERS} players, {HOURS}h each)`)
-	print(string.format("  chests per hour %.2f  (wayfarer %.2f, gilded %.2f, divine %.2f)", chests / per, (mix.wayfarer or 0) / per, (mix.gilded or 0) / per, (mix.divine or 0) / per))
-	print(`  first Legendary (any):            median {q(fl, 0.5)}, unluckiest 10% {q(fl, 0.9)}, worst {q(fl, 1)}`)
-	print(`  first Legendary weapon for role:  median {q(fr, 0.5)}, unluckiest 10% {q(fr, 0.9)}`)
-	print(`  first Mythic:                     median {q(fm, 0.5)}, unluckiest 10% {q(fm, 0.9)}, worst {q(fm, 1)}`)
-	print(string.format("  Legendary+ per 10 hours %.1f, of which %.0f%% came from pity", legs / per * 10, pity / math.max(1, legs) * 100))
-	print(string.format("  Shards from repeats per hour %.0f (a Legendary costs %d in the Shard Shop)", shards / per, ChestConfig.SHARD_PRICE.legendary))
+	print(`\nNEW PLAYER JOURNEY, {if strategy == "saver" then "saves Marks for Gilded (4,000)" else "spends Marks on Wayfarers"} ({PLAYERS} players: Egypt to 10h, Japan to 25h, Norse to 45h, Rome)`)
+	print(`  first Legendary (any):            median {q(fl, 0.5, HOURS)}, unluckiest 10% {q(fl, 0.9, HOURS)}`)
+	print(`  first Legendary weapon for role:  median {q(fr, 0.5, HOURS)}, unluckiest 10% {q(fr, 0.9, HOURS)}`)
+	print(`  first Mythic:                     median {q(fm, 0.5, HOURS)}, unluckiest 10% {q(fm, 0.9, HOURS)}, worst {q(fm, 1, HOURS)}`)
+	print(string.format("  share of Legendary+ from pity: %.0f%%", pity / math.max(1, legs) * 100))
 end
