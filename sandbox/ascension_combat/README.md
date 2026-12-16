@@ -33,7 +33,8 @@ It's a separate place. It doesn't touch SHIFT, the Glyph Orb sandbox (PR 65), th
 | `src/client/Combat/CombatFx.luau` | **The VFX hook layer** and grey-box placeholders, hit-stop, numbers, life wisps |
 | `src/client/Combat/Controls.luau` | Touch buttons, keyboard and gamepad |
 | `src/client/Combat/Shapes.luau` | Draws hitbox shapes on the floor |
-| `tests/` | Lune harness and 35 rule tests |
+| `src/server/Save/` | **Save system** (roadmap item 7): session-locked DataStore saves, migrations, receipts. See `docs/SAVE.md` |
+| `tests/` | Lune harness and rule tests (`save.test.luau`: 34 save tests on a fake DataStore) |
 
 ## Commands
 
