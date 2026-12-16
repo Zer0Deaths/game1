@@ -87,7 +87,7 @@ Each move has a rank from 1 to 5 (`entity.ranks[moveId]`). **Rank scales the hit
 
 ## Gear stats hook
 
-`Stats.compute(role, level, { weapon = id, armour = id })` turns gear item ids (`"norse:sword:long-bar-lobed:legendary"`, the UI sandbox's format) into the stats combat reads. Items are checked against the gear kit's manifest, so fake ids do nothing and the reason is logged. Weapons must match the role. The placeholders are +6% per rarity step (so a Mythic is +24% over a Common) and +8% to the main stat for the home mythology. **Roadmap item 4 (gear stats) edits only the `GEAR` table and `BASE`.**
+`Stats.compute(role, level, { weapon = id, armour = id })` turns gear item ids (`"norse:sword:long-bar-lobed:legendary"`, the UI sandbox's format) into the stats combat reads. Items are checked against the gear kit's manifest, so fake ids do nothing and the reason is logged. Weapons must match the role. The numbers are in `GearStats.luau` (roadmap item 3): each item's type (blade, shield shape, staff head, armour tower) decides what it's good at, rarity scales it, and the home mythology adds +5% to the main stat. Gear can raise power, attack speed (attacks and heavies only), reach (hitbox and its visual, sent as `reach` on the `move` event), guard break, health, armour, healing, skill cooldowns, ultimate charge, ally cover, reflect and parry counter. It never changes the dodge. See [GEAR_STATS.md](GEAR_STATS.md).
 
 ## Move list (launch scope: Attack, Dodge, Skill 1, Ultimate 1)
 

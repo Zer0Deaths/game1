@@ -41,7 +41,7 @@ end
 
 local RANGE = { Warrior = 5.5, Shield = 5, Healer = 5.5, Mage = 26 }
 
-local function fight(roles: { string }, skill: number, seed: number)
+local function fight(roles: { string }, skill: number, seed: number, loadouts: { any }?)
 	local r = rng(seed * 7919 + 13)
 	local w = { t = 0, events = {}, motions = {}, air = {}, deaths = {} }
 	local adapter = {
@@ -88,7 +88,7 @@ local function fight(roles: { string }, skill: number, seed: number)
 		radius = Sobek.RADIUS, speed = 0, range = 0, moves = {} }, V(0, 0, 0))
 	local bots = {}
 	for i, role in roles do
-		local e = cs:addPlayer(i, role, { pos = V((i - 2.5) * 5, 0, 40) })
+		local e = cs:addPlayer(i, role, { pos = V((i - 2.5) * 5, 0, 40), loadout = loadouts and loadouts[i] or nil })
 		bots[i] = { e = e, role = role, plans = {}, nextPress = 0, holding = false }
 	end
 	local seen = 0
@@ -178,7 +178,10 @@ local function fight(roles: { string }, skill: number, seed: number)
 							if Hitbox.test(hit.shape, boss.pos, ev.p.facing, center, b.e.pos, b.e.radius + 1.5, 1) then
 								local good = r() < skill
 								if good then
-									table.insert(b.plans, { at = impact - (0.05 + r() * 0.17), impact = impact, jumpable = hit.jumpable })
+									-- a Shield's good answer is a raised Bulwark; about half are raised early
+									-- enough to be a normal block rather than a perfect (reflecting) one
+									local lead = if b.role == "Shield" then 0.05 + r() * 0.4 else 0.05 + r() * 0.17
+									table.insert(b.plans, { at = impact - lead, impact = impact, jumpable = hit.jumpable })
 								elseif r() < 0.5 then
 									table.insert(b.plans, { at = impact - (0.5 + r() * 0.4), impact = impact, late = true })
 								end
@@ -204,12 +207,25 @@ local function fight(roles: { string }, skill: number, seed: number)
 				end
 				continue
 			end
+			-- a Shield lowers its raised Bulwark once the hit has passed
+			if b.blockUntil and w.t >= b.blockUntil then
+				release(b, "skill")
+				b.blockUntil = nil
+			end
 			-- planned defence
 			for k = #b.plans, 1, -1 do
 				local p = b.plans[k]
 				if w.t >= p.at then
 					table.remove(b.plans, k)
-					if w.t < e.dodgeReady and p.jumpable and not p.late then
+					if b.role == "Shield" and not p.late and (b.blockUntil or w.t >= e.skillReady) then
+						-- the Shield's real answer: face the god and raise Bulwark just before impact
+						-- (inside the perfect-block window, so it reflects)
+						e.facing = Hitbox.flatUnit(boss.pos - e.pos)
+						if not b.blockUntil then
+							press(b, "skill")
+						end
+						b.blockUntil = math.max(b.blockUntil or 0, p.impact + 0.15)
+					elseif w.t < e.dodgeReady and p.jumpable and not p.late then
 						w.air[e.id] = p.impact + 0.25 -- dodge on cooldown: jump the sweep
 					else
 						press(b, "dodge")
@@ -231,7 +247,9 @@ local function fight(roles: { string }, skill: number, seed: number)
 					end
 				end
 			end
-			local want = RANGE[b.role] + boss.radius
+			-- melee bots stand as far out as their weapon's reach allows (a Long blade fights from safer spots)
+			local reach = if b.role == "Mage" then 1 else e.stats.reach
+			local want = RANGE[b.role] * reach + boss.radius
 			if not goal then
 				local to = boss.pos - e.pos
 				local d = V(to.X, 0, to.Z).Magnitude
@@ -252,11 +270,11 @@ local function fight(roles: { string }, skill: number, seed: number)
 			if c.Magnitude > 49 then
 				e.pos = c.Unit * 49
 			end
-			-- attack, skill, ultimate (Shield holds Bulwark only as a real player would: not modelled)
-			if bossOk and #b.plans == 0 then
+			-- attack, skill, ultimate (a Shield uses Bulwark only to block, above)
+			if bossOk and #b.plans == 0 and not b.blockUntil then
 				e.lock = boss.id
 				local d = (boss.pos - e.pos).Magnitude - boss.radius
-				if d <= RANGE[b.role] + 1 then
+				if d <= RANGE[b.role] * reach + 1 then
 					if e.ult >= 100 then
 						press(b, "ult")
 					elseif w.t >= e.skillReady and b.role ~= "Shield" and w.t >= e.busyUntil then
@@ -279,10 +297,10 @@ local function fight(roles: { string }, skill: number, seed: number)
 	return false, LIMIT, w
 end
 
-local function rate(roles, skill, n)
+local function rate(roles, skill, n, loadouts)
 	local wins, time = 0, 0
 	for seed = 1, n do
-		local won, t = fight(roles, skill, seed)
+		local won, t = fight(roles, skill, seed, loadouts)
 		if won then
 			wins += 1
 			time += t
@@ -292,10 +310,10 @@ local function rate(roles, skill, n)
 end
 
 -- the learning model: try k reacts to 0.5 + 0.07 (k - 1) of the telegraphs
-local function learning(roles, n)
+local function learning(roles, n, loadouts)
 	local chance, lostSoFar, byTry = {}, 1, {}
 	for k = 1, 5 do
-		local p = rate(roles, 0.5 + 0.07 * (k - 1), n)
+		local p = rate(roles, 0.5 + 0.07 * (k - 1), n, loadouts)
 		chance[k] = p
 		lostSoFar *= (1 - p)
 		byTry[k] = 1 - lostSoFar
@@ -308,6 +326,75 @@ local function pct(x)
 end
 
 local PROBE = table.find(process.args, "probe") ~= nil
+-- `gear`: the same fights with chest gear on (roadmap item 3, docs/GEAR_STATS.md)
+if table.find(process.args, "gear") then
+	local GearStats = H.shared("GearStats")
+	local N = if QUICK then 8 else 12
+	local HOME = { Warrior = "norse", Mage = "japan", Shield = "greek", Healer = "egypt" }
+	-- one model per (role, type) from the home tower, so these are the strongest kits
+	local MODEL = {
+		Warrior = { swift = "norse:sword:seax-bar-lobed", duelist = "norse:sword:long-bar-lobed", heavy = "norse:sword:bearded-bar-lobed", long = "norse:sword:great-bar-lobed" },
+		Shield = { bulwark = "greek:shield:tower-laurel", buckler = "greek:shield:aspis-laurel", striker = "greek:shield:pelte-laurel" },
+		Mage = { focus = "japan:mage_staff:magatama", flow = "japan:mage_staff:kitsune", wide = "japan:mage_staff:lantern" },
+		Healer = { mender = "egypt:healer_staff:ankh", reaper = "egypt:healer_staff:isis", chanter = "egypt:healer_staff:sistrum" },
+	}
+	local LADDER = { Warrior = "heavy", Shield = "striker", Mage = "focus", Healer = "mender" }
+	local function kit(role, typeId, rarity)
+		if not rarity then
+			return nil
+		end
+		return { weapon = MODEL[role][typeId] .. ":" .. rarity, armour = HOME[role] .. ":armour:base:" .. rarity }
+	end
+	local ONLY = process.args[table.find(process.args, "gear") :: number + 1]
+	if ONLY == "probe" then
+		-- gear probe <Role> <type> <rarity|none> <skill> <fights>
+		local i = table.find(process.args, "probe") :: number
+		local role, typeId, rarity = process.args[i + 1], process.args[i + 2], process.args[i + 3]
+		local skill, n = tonumber(process.args[i + 4]) or 0.5, tonumber(process.args[i + 5]) or 24
+		local lo = { kit(role, typeId, if rarity == "none" then nil else rarity) }
+		local p, t = rate({ role }, skill, n, lo)
+		print(string.format("%s %s %s skill %.2f: win %s, fight %.2f min", role, typeId, rarity, skill, pct(p), t / 60))
+		return
+	end
+	if ONLY ~= "types" then
+		print("RARITY LADDER (home-tower weapon + armour, " .. N .. " fights per row)\n")
+		for _, roles in { { "Warrior" }, { "Healer" }, { "Mage" }, { "Shield" }, { "Warrior", "Healer", "Mage", "Shield" } } do
+			-- GEAR_ROWS=Warrior,Mage runs only those rows (run rows in parallel)
+			local only = process.env.GEAR_ROWS
+			if only and not table.find(string.split(only, ","), table.concat(roles, "+")) then
+				continue
+			end
+			for _, rarity in { false, "common", "epic", "mythic" } do
+				local lo = {}
+				for i, role in roles do
+					lo[i] = kit(role, LADDER[role], rarity or nil)
+				end
+				local chance, byTry = learning(roles, N, lo)
+				local master = rate(roles, 0.95, N, lo)
+				local hopeless = rate(roles, 0.25, N, lo)
+				local _, avg = rate(roles, 0.71, N, lo)
+				print(string.format("%-28s %-7s try1 %s  won by try3 %s  by try5 %s | 95%% %s | 25%% skill %s | fight %.1f min",
+					table.concat(roles, "+"), rarity or "none", pct(chance[1]), pct(byTry[3]), pct(byTry[5]), pct(master), pct(hopeless), avg / 60))
+			end
+			print("")
+		end
+	end
+	if ONLY ~= "ladder" then
+		print("TYPES AT EPIC, solo (skill 0.6, " .. (2 * N) .. " fights each)\n")
+		for _, role in { "Warrior", "Shield", "Mage", "Healer" } do
+			local ids = {}
+			for id in MODEL[role] do
+				table.insert(ids, id)
+			end
+			table.sort(ids)
+			for _, id in ids do
+				local p, t = rate({ role }, 0.6, 2 * N, { kit(role, id, "epic") })
+				print(string.format("  %-8s %-8s win %s  fight %.2f min", role, GearStats.TYPES[id].name, pct(p), t / 60))
+			end
+		end
+	end
+	return
+end
 if REPLAY then
 	local seed = tonumber(process.args[REPLAY + 1]) or 1
 	local out = process.args[REPLAY + 2] or "replay.json"

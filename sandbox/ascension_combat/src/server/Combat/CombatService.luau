@@ -390,6 +390,10 @@ function CombatService:startMove(e: any, def: any, start: number, seq: number, d
 	if e.buffs.warpath and e.buffs.warpath > start then
 		timeScale = 1 / Moves.special.warpath.speed
 	end
+	-- gear attack speed (GearStats): attacks and heavies only, never dodges, skills or ults
+	if e.kind == "player" and (def.button == "attack" or def.button == "heavy") then
+		timeScale /= e.stats.speed
+	end
 	local rank = rankOf(e, def.id)
 	local aim = targetPos or (e.pos + facing * 18)
 	local run = {
@@ -401,6 +405,7 @@ function CombatService:startMove(e: any, def: any, start: number, seq: number, d
 		target = target and target.id or nil,
 		rank = rank,
 		timeScale = timeScale,
+		reach = if e.kind == "player" then e.stats.reach else 1,
 		hitsDone = 0,
 	}
 	e.run = run
@@ -422,7 +427,8 @@ function CombatService:startMove(e: any, def: any, start: number, seq: number, d
 	end
 	if def.button == "dodge" then
 		e.dodgeAt = start
-		e.dodgeReady = start + Config.DODGE_COOLDOWN * e.stats.haste
+		-- gear never touches the dodge: it's the skill check every fight is tuned around
+		e.dodgeReady = start + Config.DODGE_COOLDOWN
 		e.blocking = false
 	end
 	if def.ult then
@@ -464,6 +470,7 @@ function CombatService:startMove(e: any, def: any, start: number, seq: number, d
 		rank = rank,
 		owner = e.userId,
 		timeScale = timeScale,
+		reach = run.reach, -- gear reach: clients scale the effect with the hitbox
 		telegraph = def.telegraph,
 	})
 
@@ -514,7 +521,7 @@ end
 
 function CombatService:resolveHit(e: any, run: any, hit: any, index: number, at: number)
 	local now = self.adapter.now()
-	local shape = Hitbox.scaled(hit.shape, Config.RANK_SIZE[run.rank])
+	local shape = Hitbox.scaled(hit.shape, Config.RANK_SIZE[run.rank] * (run.reach or 1))
 	local reach = 1
 	if e.buffs.warpath and e.buffs.warpath > at and shape.kind == "arc" then
 		reach = Moves.special.warpath.reach
@@ -605,7 +612,7 @@ function CombatService:damageFoe(e: any, foe: any, hit: any, run: any, origin: V
 	end
 
 	-- stagger and flinch
-	local gain = hit.stagger
+	local gain = hit.stagger * e.stats.stagger
 	-- open = the recovery after an attack's last hit (openFrom..openUntil), or a parry
 	if foe.boss and (now > foe.openUntil or now < (foe.openFrom or 0)) then
 		gain *= Config.STAGGER_CLOSED_MULT
@@ -715,8 +722,14 @@ function CombatService:healByDamage(healer: any, foe: any, amount: number)
 			end
 		end
 	end
-	local fraction = if others == 0 then Config.SOLO_HEAL_FRACTION else Config.ALLY_HEAL_FRACTION
-	self:heal(healer, lowest, amount * fraction * healer.stats.healPower, foe.pos)
+	-- Solo, the Healer heals only itself, and gear Healing doesn't raise that: the total
+	-- self-heal is tied to the god's health, so it can't grow into endless sustain
+	-- (gear sim: Healing gear let a solo Healer who ignored the tells beat Sobek).
+	if others == 0 then
+		self:heal(healer, healer, amount * Config.SOLO_HEAL_FRACTION, foe.pos)
+		return
+	end
+	self:heal(healer, lowest, amount * Config.ALLY_HEAL_FRACTION * healer.stats.healPower, foe.pos)
 end
 
 -- Enemy -> player, with every defence checked at the impact time `at`.
@@ -748,8 +761,8 @@ function CombatService:damagePlayer(attacker: any, victim: any, hit: any, run: a
 				if s == victim then
 					covers = true
 				else
-					local near = flat(victim.pos - s.pos).Magnitude <= Config.BLOCK_COVER_RADIUS
-					local lane = Hitbox.segmentDistance(attacker.pos, victim.pos, s.pos) <= Config.BLOCK_COVER_LANE
+					local near = flat(victim.pos - s.pos).Magnitude <= Config.BLOCK_COVER_RADIUS * s.stats.cover
+					local lane = Hitbox.segmentDistance(attacker.pos, victim.pos, s.pos) <= Config.BLOCK_COVER_LANE * s.stats.cover
 					local behind = flat(victim.pos - attacker.pos).Magnitude > flat(s.pos - attacker.pos).Magnitude
 					covers = near and lane and behind
 				end
@@ -790,7 +803,7 @@ function CombatService:parry(warrior: any, attacker: any, raw: number)
 	self:emit("hit", { from = attacker.id, to = warrior.id, amount = 0, kind = "parry", pos = warrior.pos })
 	if alive(attacker) then
 		-- counter = the parried hit x PARRY_COUNTER (damageFoe re-applies Power and armour)
-		local counter = raw * Config.PARRY_COUNTER
+		local counter = raw * Config.PARRY_COUNTER * warrior.stats.parry
 		self:damageFoe(warrior, attacker, { damage = counter / warrior.stats.power, stagger = Config.PARRY_STAGGER, heavy = true }, { def = Moves.byId.W_Dodge, rank = rankOf(warrior, "W_Dodge"), facing = warrior.facing }, warrior.pos)
 	end
 end
@@ -800,7 +813,7 @@ function CombatService:blocked(shield: any, attacker: any, raw: number, perfect:
 	self:heal(shield, shield, shield.stats.maxHp * Config.BLOCK_HEAL_FRACTION * shield.stats.healPower, shield.pos)
 	self:emit("hit", { from = attacker.id, to = victim.id, amount = 0, kind = if perfect then "reflect" else "block", pos = shield.pos, by = shield.id })
 	if perfect and alive(attacker) then
-		local reflect = math.floor(raw * Config.PERFECT_BLOCK_REFLECT + 0.5)
+		local reflect = math.floor(raw * Config.PERFECT_BLOCK_REFLECT * shield.stats.reflect + 0.5)
 		self:damageFoe(shield, attacker, { damage = reflect / shield.stats.power, stagger = 20, heavy = true }, { def = Moves.byId.S_Bulwark, rank = rankOf(shield, "S_Bulwark"), facing = shield.facing }, shield.pos)
 	end
 end

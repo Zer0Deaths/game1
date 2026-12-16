@@ -162,23 +162,96 @@ test("lock-on picks the nearest, nudged toward the camera", function()
 end)
 
 -------------------------------------------------------------------------- stats and gear
-test("stats: level, rarity steps, affinity and bad items", function()
+test("stats: level, gear type and rarity, affinity and bad items", function()
+	local GearStats = H.shared("GearStats")
 	local base = Stats.compute("Warrior", 1, nil)
 	eq(base.maxHp, 1000)
 	local lv10 = Stats.compute("Warrior", 10, nil)
 	near(lv10.power, 1.27, 1e-6, "+3% per level")
-	local norse = Stats.compute("Warrior", 1, { weapon = "norse:sword:long-bar-lobed:legendary" })
-	local egypt = Stats.compute("Warrior", 1, { weapon = "egypt:sword:khopesh-crescent-lotus:legendary" })
-	near(egypt.power, 1 * (1 + 0.06 * 4), 1e-6, "legendary = base step + 3 steps")
-	near(norse.power, egypt.power * 1.08, 1e-6, "home mythology +8% main stat")
+	-- the bearded axe-sword is Heavy: +11% power at Common, x2.2 at Legendary
+	local norse = Stats.compute("Warrior", 1, { weapon = "norse:sword:bearded-bar-lobed:legendary" })
+	local greek = Stats.compute("Warrior", 1, { weapon = "greek:sword:kopis-flared-disc:legendary" })
+	near(greek.power, 1 + GearStats.TYPES.heavy.gain.power * GearStats.RARITY.legendary, 1e-6, "Heavy legendary power")
+	near(norse.power, greek.power * (1 + GearStats.AFFINITY_BONUS), 1e-6, "home mythology bonus to the main stat")
+	near(greek.speed, 1 + GearStats.TYPES.heavy.cost.speed, 1e-6, "Heavy's drawback is fixed")
 	local _, ignored = Stats.compute("Mage", 1, { weapon = "norse:sword:long-bar-lobed:legendary", armour = "greek:armour:fake:rare" })
 	eq(#ignored, 2, "a sword on a Mage and a fake armour are ignored")
-	local shield = Stats.compute("Shield", 1, { weapon = "greek:shield:aspis-laurel:mythic", armour = "greek:armour:base:mythic" })
+	local shield = Stats.compute("Shield", 1, { weapon = "greek:shield:tower-laurel:mythic", armour = "greek:armour:base:mythic" })
 	yes(shield.armor <= Stats.ARMOR_CAP, "armour is capped")
-	local mythic = Stats.compute("Warrior", 1, { weapon = "egypt:sword:khopesh-crescent-lotus:mythic" })
-	yes(mythic.power / base.power < 1.35, "mythic is a sidegrade-sized step, not 3x")
+	local mythic = Stats.compute("Warrior", 1, { weapon = "egypt:sword:obelisk-crescent-lotus:mythic" })
+	yes(mythic.power / base.power < 1.35, "mythic is a big step, not 3x")
 end)
 
+-------------------------------------------------------------------------- gear in a fight
+local function geared(role: string, weapon: string?, armour: string?, pos)
+	local w = world()
+	local p = w.cs:addPlayer(1, role, { pos = pos or V(0, 0, 0), loadout = { weapon = weapon, armour = armour } })
+	return w, p
+end
+test("gear speed: a Swift sword finishes the 3-hit combo sooner than a Heavy one", function()
+	local function comboTime(weapon)
+		local w, p = geared("Warrior", weapon)
+		w.cs:addEnemy(10, DUMMY, V(0, 0, -4))
+		p.lock = 10
+		w.tap(1, "attack")
+		local m = w.find("move")[1]
+		return p.busyUntil - m.start
+	end
+	local swift = comboTime("norse:sword:seax-bar-lobed:mythic")
+	local heavy = comboTime("norse:sword:bearded-bar-lobed:mythic")
+	near(swift, 0.36 / Stats.compute("Warrior", 1, { weapon = "norse:sword:seax-bar-lobed:mythic" }).speed, 1e-6)
+	yes(swift < 0.36 and heavy > 0.36, `swift {swift} < 0.36 < heavy {heavy}`)
+end)
+test("gear reach: a Long blade hits a dummy that a Swift blade can't reach", function()
+	local function hits(weapon)
+		local w, p = geared("Warrior", weapon)
+		local d = w.cs:addEnemy(10, DUMMY, V(0, 0, -7.9))
+		p.lock = 10
+		w.tap(1, "attack")
+		w.run(0.5)
+		local mv = w.find("move")[1]
+		return 50000 - d.hp, mv.reach
+	end
+	local long, reachL = hits("japan:sword:nodachi-round-tassel:mythic")
+	local swift, reachS = hits("japan:sword:chokuto-round-tassel:mythic")
+	yes(long > 0, "Long reaches")
+	eq(swift, 0, "Swift is too short")
+	yes(reachL > 1 and reachS < 1, "the move event carries reach for the visuals")
+end)
+test("gear guard break: a Heavy blade fills a god's stagger bar faster", function()
+	local function bar(weapon)
+		local w, p = geared("Warrior", weapon)
+		local d = w.cs:addEnemy(10, DUMMY, V(0, 0, -4))
+		p.lock = 10
+		w.tap(1, "attack")
+		w.run(0.5)
+		return d.stagger
+	end
+	yes(bar("egypt:sword:obelisk-wings-lotus:epic") > bar("egypt:sword:scorpion-wings-lotus:epic"))
+end)
+test("gear Bulwark: a raised shield covers allies further away than a Buckler's", function()
+	local bul = Stats.compute("Shield", 1, { weapon = "japan:shield:tate-tomoe:mythic" })
+	local buc = Stats.compute("Shield", 1, { weapon = "japan:shield:maru-tomoe:mythic" })
+	yes(bul.cover > 1 and buc.cover == 1)
+	-- engine: an ally 16 studs behind (past the base 14) is covered only by the Bulwark
+	local function covered(weapon)
+		local w = world()
+		local s = w.cs:addPlayer(1, "Shield", { pos = V(0, 0, 0), loadout = { weapon = weapon } })
+		local ally = w.cs:addPlayer(2, "Mage", { pos = V(0, 0, 16) })
+		local brute = w.cs:addEnemy(10, { name = "Spitter", maxHp = 3000, radius = 2, speed = 0, range = 0, moves = {}, boss = true, firstDelay = 99 }, V(0, 0, -6))
+		s.facing = V(0, 0, -1)
+		w.press(1, "skill")
+		w.run(0.5)
+		brute.lock = 2
+		local spit = { id = "T_Spit", name = "Spit", role = "Enemy", button = "enemy", duration = 1, cancelFrom = 1, fx = "enemy.swing",
+			hits = { { at = 0.5, shape = { kind = "circle", radius = 3 }, center = "aim", damage = 80, stagger = 0 } } }
+		w.cs:startMove(brute, spit, w.t, 0, nil, nil)
+		w.run(1)
+		return ally.hp == ally.stats.maxHp
+	end
+	yes(covered("japan:shield:tate-tomoe:mythic"), "Bulwark covers at 16 studs")
+	yes(not covered("japan:shield:maru-tomoe:mythic"), "Buckler does not")
+end)
 -------------------------------------------------------------------------- attacks
 test("Warrior: three taps run the 3-hit combo and damage the dummy", function()
 	local w = world()
@@ -259,7 +332,7 @@ test("Mage: bolt homes onto the lock; Glyph Orb lands where the target WAS", fun
 	m.lock = 10
 	w.tap(1, "attack")
 	w.run(0.6)
-	eq(50000 - e.hp, math.floor(26 * 1.1 + 0.5), "bolt damage")
+	eq(50000 - e.hp, math.floor(26 * Stats.BASE.Mage.power + 0.5), "bolt damage")
 	local before = e.hp
 	w.press(1, "skill")
 	w.run(0.3)
@@ -375,6 +448,24 @@ test("Warrior parry: perfect Dash Step staggers and counters", function()
 	yes(h.hp < 600, "counter damage")
 	yes(h.openUntil > w.t, "attacker left open")
 	yes(p.ult >= Config.PARRY_ULT, "parry charges ult")
+end)
+test("gear: Duelist parries hit back harder than Heavy ones; Bucklers reflect more", function()
+	local due = Stats.compute("Warrior", 1, { weapon = "greek:sword:makhaira-flared-disc:legendary" })
+	local hvy = Stats.compute("Warrior", 1, { weapon = "greek:sword:kopis-flared-disc:legendary" })
+	yes(due.parry > hvy.parry)
+	local function counter(stats)
+		local w, p, h, impact = huskVs("Warrior")
+		p.stats = stats
+		w.run(impact - w.t - 0.1)
+		w.press(1, "dodge")
+		w.run(0.3)
+		return 1000 - h.hp
+	end
+	local dc, hc = counter(due), counter(hvy)
+	yes(dc > hc, `duelist counter {dc} > heavy counter {hc} despite Heavy's power`)
+	local buc = Stats.compute("Shield", 1, { weapon = "norse:shield:round-straps:legendary" })
+	local bul = Stats.compute("Shield", 1, { weapon = "norse:shield:kite-straps:legendary" })
+	yes(buc.reflect > bul.reflect)
 end)
 test("defender grace: a 80 ms player's in-time dodge arriving late still counts", function()
 	local w, p, _, impact = huskVs("Healer", 0.08)

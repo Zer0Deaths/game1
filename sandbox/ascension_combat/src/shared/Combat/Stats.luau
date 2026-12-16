@@ -9,13 +9,14 @@
 -- e.g. "norse:sword:longsword-knot-hammer:legendary". They are checked against the
 -- gear kit's GearManifest (PR 66), so a made-up item gives nothing.
 --
--- The numbers are PLACEHOLDERS with the right shape:
---   * rarity steps are small (+6% each), so a Mythic is +24% over a Common, not 3x;
---   * the home mythology adds +8% to the role's main stat (GearManifest.affinityBonus),
---     kept small so mixing towers for looks stays viable (vault: Monetisation and Fairness).
+-- Gear numbers live in GearStats.luau (roadmap item 3): each item's TYPE (blade, shield
+-- shape, staff head, armour tower) decides what it's good at, its RARITY scales that,
+-- and the home mythology adds +5% to the role's main stat (GearStats.AFFINITY_BONUS),
+-- kept small so mixing towers for looks stays viable (vault: Monetisation and Fairness).
 
 local Moves = require(script.Parent.Moves)
 local GearManifest = require(script.Parent.GearManifest) :: any
+local GearStats = require(script.Parent.GearStats)
 
 local Stats = {}
 
@@ -26,21 +27,32 @@ export type Stats = {
 	healPower: number, -- multiplies every heal
 	ultCharge: number, -- multiplies ultimate charge gained
 	haste: number, -- multiplies cooldowns (lower is faster)
+	speed: number, -- attack and heavy animation speed (higher is faster)
+	reach: number, -- scales your attack hitboxes (and their visuals)
+	stagger: number, -- multiplies stagger you deal
+	cover: number, -- Shield: how far a raised shield covers allies
+	reflect: number, -- Shield: perfect-block reflect damage
+	parry: number, -- Warrior: parry counter damage
 }
 
 Stats.ARMOR_CAP = 0.6
 
+local function make(maxHp: number, power: number, armor: number): Stats
+	return { maxHp = maxHp, power = power, armor = armor, healPower = 1, ultCharge = 1, haste = 1,
+		speed = 1, reach = 1, stagger = 1, cover = 1, reflect = 1, parry = 1 }
+end
+
 local BASE: { [string]: Stats } = {
-	Warrior = { maxHp = 1000, power = 1.0, armor = 0.15, healPower = 1, ultCharge = 1, haste = 1 },
-	Mage = { maxHp = 750, power = 1.1, armor = 0.05, healPower = 1, ultCharge = 1, haste = 1 },
-	Shield = { maxHp = 1300, power = 0.85, armor = 0.3, healPower = 1, ultCharge = 1, haste = 1 },
-	Healer = { maxHp = 850, power = 0.9, armor = 0.1, healPower = 1, ultCharge = 1, haste = 1 },
+	Warrior = make(1000, 1.0, 0.15),
+	Mage = make(750, 1.0, 0.05), -- was 1.1: a solo Mage won half its first tries on Sobek (gear sim)
+	Shield = make(1300, 0.85, 0.3),
+	Healer = make(850, 0.9, 0.1),
 }
 Stats.BASE = BASE
 
 -- Enemies are built from the same table shape.
 function Stats.enemy(maxHp: number, power: number?, armor: number?): Stats
-	return { maxHp = maxHp, power = power or 1, armor = armor or 0, healPower = 1, ultCharge = 1, haste = 1 }
+	return make(maxHp, power or 1, armor or 0)
 end
 
 Stats.PER_LEVEL = 0.03 -- +3% health and power per role level (tune with item 4)
@@ -51,16 +63,6 @@ Stats.RARITY_STEP = RARITY_STEP
 
 local KIT_ROLE: { [string]: string } = { sword = "Warrior", shield = "Shield", mage_staff = "Mage", healer_staff = "Healer" }
 Stats.KIT_ROLE = KIT_ROLE
-
--- What one rarity step of each kit adds. Placeholders for item 4.
-local GEAR = {
-	sword = { power = 0.06 },
-	shield = { armor = 0.02, power = 0.03 },
-	mage_staff = { power = 0.06 },
-	healer_staff = { healPower = 0.06, power = 0.03 },
-	armour = { maxHp = 0.06, armor = 0.01 },
-}
-Stats.GEAR = GEAR
 
 export type Item = { id: string, tower: string, kit: string, variant: string, rarity: string }
 
@@ -120,20 +122,15 @@ function Stats.compute(role: string, level: number, loadout: Loadout?): (Stats, 
 			table.insert(ignored, `{id}: a {KIT_ROLE[item.kit]} weapon`)
 			return
 		end
-		local steps = RARITY_STEP[item.rarity]
-		local add = (GEAR :: any)[item.kit] :: { [string]: number }
-		-- every item gives one base step even at Common, so equipping anything helps
-		for stat, per in add do
-			local amount = per * (1 + steps)
-			if stat == "armor" then
-				(s :: any)[stat] += amount
-			else
-				(s :: any)[stat] *= 1 + amount
-			end
+		local typeId = GearStats.typeOf(item.tower, item.kit, item.variant)
+		if not typeId then
+			table.insert(ignored, `{id}: no gear type`)
+			return
 		end
+		GearStats.apply(s, GearStats.bonuses(typeId, item.rarity))
 		-- the home mythology's weapon raises the role's main stat by the affinity bonus
 		if not isArmour and isHome(role, item.tower) then
-			(s :: any)[main] *= 1 + GearManifest.affinityBonus
+			(s :: any)[main] *= 1 + GearStats.AFFINITY_BONUS
 		end
 	end
 	if loadout then
@@ -141,6 +138,12 @@ function Stats.compute(role: string, level: number, loadout: Loadout?): (Stats, 
 		apply(loadout.armour, "armour")
 	end
 	s.armor = math.min(s.armor, Stats.ARMOR_CAP)
+	local caps = GearStats.CAPS
+	s.speed = math.min(s.speed, caps.speed)
+	s.reach = math.min(s.reach, caps.reach)
+	s.stagger = math.min(s.stagger, caps.stagger)
+	s.cover = math.min(s.cover, caps.cover)
+	s.haste = math.max(s.haste, caps.haste)
 	s.maxHp = math.floor(s.maxHp + 0.5)
 	return s, ignored
 end

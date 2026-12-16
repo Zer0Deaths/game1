@@ -188,7 +188,7 @@ end
 local function placeholder(ctx: any): () -> ()
 	local def, payload = ctx.def, ctx.payload
 	local colour = Fx.COLOURS[def.role] or Fx.COLOURS.White
-	local scale = Config.RANK_SIZE[payload.rank or 1]
+	local scale = Config.RANK_SIZE[payload.rank or 1] * (payload.reach or 1) -- gear reach (visual size equals hitbox)
 	local parts: { Instance } = {}
 	local alive = true
 

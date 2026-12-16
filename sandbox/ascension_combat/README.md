@@ -22,6 +22,7 @@ It's a separate place. It doesn't touch SHIFT, the Glyph Orb sandbox (PR 65), th
 | `src/shared/Combat/Moves.luau` | Every move as data, the role kits, and the specials' numbers |
 | `src/shared/Combat/Hitbox.luau` | Arc, circle and line geometry shared by server and client |
 | `src/shared/Combat/Stats.luau` | Role stats, level scaling, **gear stats hook** |
+| `src/shared/Combat/GearStats.luau` | **What every chest item does**: 17 types x 5 rarities ([docs/GEAR_STATS.md](docs/GEAR_STATS.md)) |
 | `src/shared/Combat/LockOn.luau` | Target picking and cycling |
 | `src/shared/Combat/Net.luau` | Remote names and every message shape |
 | `src/shared/Combat/GearManifest.luau` | Copy of the gear kit's manifest (PR 66) |
