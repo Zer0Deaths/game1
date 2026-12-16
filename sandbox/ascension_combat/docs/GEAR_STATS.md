@@ -1,6 +1,6 @@
 ---
 title: Gear stats
-status: built and sim-tested, waiting on Jason's OK; not in Studio
+status: re-scaled 16 Dec (gear big, levels small), sim-tested; not in Studio
 date: 2026-12-16
 tags: [ascension, combat, gear, balance]
 ---
@@ -10,6 +10,35 @@ tags: [ascension, combat, gear, balance]
 What each of the 720 chest items does in a fight, balanced against the combat core and the Sobek fight sim.
 Code: `src/shared/Combat/GearStats.luau` (the table), `Stats.luau` (how it stacks), `CombatService.luau` (the new stat hooks).
 Tests: `tests/gear.test.luau` (7 rules), 6 more fight checks in `tests/combat.test.luau`, and the balance runs in `tests/sobek.sim.luau -- gear`.
+
+## 16 Dec re-scale: gear is the big power source
+
+Jason, 16 Dec: levels should be a small edge, and gear should be a lot stronger. Rare is the +15 to 20% step, and Mythic should carry players to very high floors. Robux can buy fixed gear, but never chests. The full design is in the vault note **Levelling and Auras**.
+
+- **Ladder:** every `gain` x `BASE_SCALE` 1.6, rarity x1 / 2.5 / 6.25 / 11.25 / 18.75 (was x1 / 1.5 / 2.1 / 2.8 / 3.5). A full kit is about Common +8%, Rare +20%, Epic +50%, Legendary +90%, Mythic +150%. A Mythic weapon about doubles its main stat.
+- **Caps raised:** attack speed x1.8, reach x1.8, guard break x2.5, cover x2.5, cooldowns no lower than 50%. Armour stays at 60%. `describe()` clips a card's numbers to the caps (Mythic Swift reads "+80% Attack speed").
+- **Levels:** `Stats.PER_LEVEL` 0.03 to 0.002 (+0.2% per level).
+- Drawbacks, types and the 5% home affinity are unchanged. 140 tests pass.
+
+**Sobek sim, home-tower weapon + armour, 12 fights per row**
+
+| Solo | No gear | Common | Rare | Epic | Legendary | Mythic |
+|---|---|---|---|---|---|---|
+| Warrior: won by try 3 | 8% | 54% | 99% | 100% | 100% | 100% |
+| Warrior: 25%-skill bot wins | 0% | 0% | 0% | 100% | 100% | 100% |
+| Warrior: fight length | 2.8 min | 2.4 | 2.2 | 1.7 | 1.3 | 1.0 |
+| Mage: 25%-skill bot wins | 0% | 0% | 17% | 50% | 100% | 100% |
+| Healer: 25%-skill bot wins | 0% | 0% | 0% | 0% | 8% | 92% |
+| Shield: 25%-skill bot wins | 0% | 0% | 0% | 42% | 100% | 100% |
+| Crew of 4: 25%-skill bot wins | 25% | 58% | 92% | 100% | 100% | 100% |
+
+**What it means:** up to Rare, Sobek still has to be learned. From Epic up, a player who ignores most tells beats him, and a Mythic Warrior kills him in a minute. That's by design (Sobek is floor 10, and Mythic is for the deep floors), but it has two knock-on effects:
+
+1. **The first chest is guaranteed Epic or better** ([[Reward Chests]]), and Epic gear can be bought for Robux, so a new player can skip learning Sobek. Suggest dropping the first-chest promise to Rare.
+2. **Later gods and the Ascent must be tuned for geared players**, not ungeared ones: Anubis, Ra and the floors past 30 (+4% enemy health per floor, no loop) are where Epic to Mythic gear gets tested.
+
+
+> The sections below describe the original (halved) ladder from earlier on 16 Dec.
 
 ## The rules
 

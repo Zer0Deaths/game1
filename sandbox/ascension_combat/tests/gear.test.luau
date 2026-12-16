@@ -129,23 +129,26 @@ test("each type is the best in its kit at something", function()
 	end
 end)
 
-test("full Mythic kit is a clear edge, not a different game (vs full Common)", function()
+test("full Mythic kit roughly doubles a role's main stats (vs full Common, 16 Dec ladder)", function()
 	for role, kit in { Warrior = "norse:sword:bearded-bar-lobed", Mage = "japan:mage_staff:magatama", Shield = "greek:shield:pelte-bolt", Healer = "egypt:healer_staff:ankh" } do
 		local armour = ({ Warrior = "norse", Mage = "japan", Shield = "greek", Healer = "egypt" })[role] .. ":armour:base"
 		local c = Stats.compute(role, 1, { weapon = kit .. ":common", armour = armour .. ":common" })
 		local m = Stats.compute(role, 1, { weapon = kit .. ":mythic", armour = armour .. ":mythic" })
+		local top = 0
 		for _, stat in { "power", "maxHp", "healPower", "speed" } do
 			local r = (m :: any)[stat] / (c :: any)[stat]
-			yes(r <= 1.3, `{role} {stat} x{r}`)
+			yes(r <= 2.6, `{role} {stat} x{r}: too far past the ladder`)
+			top = math.max(top, r)
 		end
+		yes(top >= 1.7, `{role}: Mythic's best stat is only x{top} over Common`)
 	end
 end)
 
 test("item cards: describe() lists strengths and the drawback", function()
 	local lines = GearStats.describe("swift", "mythic")
-	yes(lines[1] == "+5% Damage" and lines[2] == "+12% Attack speed" and lines[3] == "-5% Reach", table.concat(lines, ", "))
+	yes(lines[1] == "+45% Damage" and lines[2] == "+80% Attack speed" and lines[3] == "-5% Reach", table.concat(lines, ", "))
 	local armour = GearStats.describe("greek_armour", "rare")
-	yes(table.find(armour, "-2% Damage taken") ~= nil, table.concat(armour, ", "))
+	yes(table.find(armour, "-6% Damage taken") ~= nil, table.concat(armour, ", "))
 end)
 
 print(`\n{passed} passed, {failed} failed`)

@@ -364,7 +364,7 @@ if table.find(process.args, "gear") then
 			if only and not table.find(string.split(only, ","), table.concat(roles, "+")) then
 				continue
 			end
-			for _, rarity in { false, "common", "epic", "mythic" } do
+			for _, rarity in { false, "common", "rare", "epic", "legendary", "mythic" } do
 				local lo = {}
 				for i, role in roles do
 					lo[i] = kit(role, LADDER[role], rarity or nil)

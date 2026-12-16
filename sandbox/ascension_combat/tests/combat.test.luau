@@ -167,11 +167,11 @@ test("stats: level, gear type and rarity, affinity and bad items", function()
 	local base = Stats.compute("Warrior", 1, nil)
 	eq(base.maxHp, 1000)
 	local lv10 = Stats.compute("Warrior", 10, nil)
-	near(lv10.power, 1.27, 1e-6, "+3% per level")
+	near(lv10.power, 1.018, 1e-6, "+0.2% per level")
 	-- the bearded axe-sword is Heavy: +11% power at Common, x2.2 at Legendary
 	local norse = Stats.compute("Warrior", 1, { weapon = "norse:sword:bearded-bar-lobed:legendary" })
 	local greek = Stats.compute("Warrior", 1, { weapon = "greek:sword:kopis-flared-disc:legendary" })
-	near(greek.power, 1 + GearStats.TYPES.heavy.gain.power * GearStats.RARITY.legendary, 1e-6, "Heavy legendary power")
+	near(greek.power, 1 + GearStats.TYPES.heavy.gain.power * GearStats.BASE_SCALE * GearStats.RARITY.legendary, 1e-6, "Heavy legendary power")
 	near(norse.power, greek.power * (1 + GearStats.AFFINITY_BONUS), 1e-6, "home mythology bonus to the main stat")
 	near(greek.speed, 1 + GearStats.TYPES.heavy.cost.speed, 1e-6, "Heavy's drawback is fixed")
 	local _, ignored = Stats.compute("Mage", 1, { weapon = "norse:sword:long-bar-lobed:legendary", armour = "greek:armour:fake:rare" })
@@ -179,7 +179,8 @@ test("stats: level, gear type and rarity, affinity and bad items", function()
 	local shield = Stats.compute("Shield", 1, { weapon = "greek:shield:tower-laurel:mythic", armour = "greek:armour:base:mythic" })
 	yes(shield.armor <= Stats.ARMOR_CAP, "armour is capped")
 	local mythic = Stats.compute("Warrior", 1, { weapon = "egypt:sword:obelisk-crescent-lotus:mythic" })
-	yes(mythic.power / base.power < 1.35, "mythic is a big step, not 3x")
+	local ratio = mythic.power / base.power
+	yes(ratio > 1.9 and ratio < 2.5, "a Mythic weapon about doubles its main stat: " .. ratio)
 end)
 
 -------------------------------------------------------------------------- gear in a fight

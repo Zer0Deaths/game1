@@ -55,7 +55,7 @@ function Stats.enemy(maxHp: number, power: number?, armor: number?): Stats
 	return make(maxHp, power or 1, armor or 0)
 end
 
-Stats.PER_LEVEL = 0.03 -- +3% health and power per role level (tune with item 4)
+Stats.PER_LEVEL = 0.002 -- +0.2% health and power per role level: levels are a small edge, gear is the big one (16 Dec, vault: Levelling and Auras)
 Stats.MAX_LEVEL = 50
 
 local RARITY_STEP: { [string]: number } = { common = 0, rare = 1, epic = 2, legendary = 3, mythic = 4 }

@@ -9,8 +9,9 @@
 --      is good at one thing and, for most, pays for it with a small fixed drawback.
 --      Guards, pommels and shield faces are looks only.
 --   2. its RARITY, which multiplies the type's strengths (never its drawback), so a
---      higher rarity is always better than a lower one of the same type, and Mythic
---      is about 2.75x a Common's bonus: a clear upgrade, not a new game.
+--      higher rarity is always better than a lower one of the same type. Since 16 Dec
+--      (Jason: levels small, gear big) the ladder is steep: a full kit is about
+--      Common +8%, Rare +20%, Epic +50%, Legendary +90%, Mythic +150%.
 --
 -- Every tower has every type for every role, so no type is locked to one mythology.
 -- The tower a weapon comes from only adds the +8% affinity bonus (Stats.luau).
@@ -29,7 +30,11 @@
 local GearStats = {}
 
 -- Rarity multiplies a type's strengths. Common is the floor, Mythic the top.
-GearStats.RARITY = { common = 1.0, rare = 1.5, epic = 2.1, legendary = 2.8, mythic = 3.5 }
+-- 16 Dec re-scale (vault: Levelling and Auras): was x1 / 1.5 / 2.1 / 2.8 / 3.5 with a full
+-- Mythic kit about +17%. Gear is now the main power source and levels are a small edge.
+GearStats.RARITY = { common = 1.0, rare = 2.5, epic = 6.25, legendary = 11.25, mythic = 18.75 }
+-- Every `gain` in TYPES is multiplied by this too (Common went from about +5% to +8%).
+GearStats.BASE_SCALE = 1.6
 GearStats.RARITY_ORDER = { "common", "rare", "epic", "legendary", "mythic" }
 
 -- A weapon from the role's home mythology (Norse Warrior, Greek Shield, Japan Mage, Egypt
@@ -40,13 +45,15 @@ GearStats.AFFINITY_BONUS = 0.05
 
 -- Hard caps after everything stacks (gear, affinity, level). Keep these even if the
 -- table below changes, so a future Relic or Blessing can't break a fight.
-GearStats.CAPS = { speed = 1.3, reach = 1.4, stagger = 1.6, haste = 0.75, cover = 1.5 }
+-- Raised 16 Dec so the steep ladder isn't eaten by the caps (was speed 1.3, reach 1.4,
+-- stagger 1.6, haste 0.75, cover 1.5). Armour stays capped at 60% in Stats.luau.
+GearStats.CAPS = { speed = 1.8, reach = 1.8, stagger = 2.5, haste = 0.5, cover = 2.5 }
 
 export type TypeDef = {
 	name: string, -- shown to players
 	kit: string,
 	blurb: string, -- one line for the item card
-	gain: { [string]: number }, -- at Common; x the rarity multiplier
+	gain: { [string]: number }, -- at Common before BASE_SCALE; x the rarity multiplier
 	cost: { [string]: number }?, -- fixed drawback, the same at every rarity
 }
 
@@ -150,6 +157,7 @@ function GearStats.bonuses(typeId: string, rarity: string): { [string]: number }
 	local t = TYPES[typeId]
 	local mult = GearStats.RARITY[rarity]
 	assert(t and mult, "unknown gear type or rarity")
+	mult *= GearStats.BASE_SCALE
 	local out = {}
 	for stat, v in t.gain do
 		out[stat] = (out[stat] or 0) + v * mult
@@ -168,7 +176,7 @@ function GearStats.apply(s: any, bonus: { [string]: number })
 		if stat == "armor" then
 			s.armor += v
 		elseif stat == "haste" then
-			s.haste *= 1 - v -- lower haste = shorter cooldowns
+			s.haste *= math.max(0, 1 - v) -- lower haste = shorter cooldowns (capped in Stats)
 		else
 			s[stat] *= 1 + v
 		end
@@ -183,9 +191,18 @@ local LABEL = {
 GearStats.LABEL = LABEL
 local ORDER = { "power", "speed", "reach", "stagger", "healPower", "maxHp", "armor", "haste", "ultCharge", "cover", "reflect", "parry" }
 
--- Item card lines, e.g. Swift at Mythic: { "+5% Damage", "+12% Attack speed", "-5% Reach" }.
+-- Item card lines, e.g. Swift at Mythic: { "+45% Damage", "+80% Attack speed", "-5% Reach" }
+-- (its speed bonus is clipped to the x1.8 cap).
 function GearStats.describe(typeId: string, rarity: string): { string }
 	local b = GearStats.bonuses(typeId, rarity)
+	-- Show what the item can actually do: a bonus past a hard cap is clipped to it.
+	local caps = GearStats.CAPS
+	for stat, cap in caps do
+		local v = b[stat]
+		if v then
+			b[stat] = if stat == "haste" then math.min(v, 1 - cap) else math.min(v, cap - 1)
+		end
+	end
 	local lines = {}
 	for _, stat in ORDER do
 		local v = b[stat]
