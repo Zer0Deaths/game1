@@ -473,7 +473,7 @@ for name, r in results do
 		-- Real crews are messier; confirm this in a Studio playtest before tuning further.
 		print("  info " .. name .. ": first-try wins " .. pct(r.chance[1]) .. " (bots; needs a real playtest)")
 	elseif name == "Shield" then
-		-- ACCEPTED 17 Dec: the solo Shield got +40% damage (vault "The Four Roles") so its fight
+		-- ACCEPTED 17 Dec: the solo Shield got +25% damage (vault "The Four Roles"; Jason 17 Dec: about 75% first-try wins) so its fight
 		-- isn't 6.5 minutes; as the toughest role it now wins most first tries on Sobek. Jason,
 		-- 16 Dec: Sobek can be a really easy first boss. Gods past floor 30 get far more HP.
 		print("  info Shield: first-try wins " .. pct(r.chance[1]) .. " (toughest role; Sobek is meant to be easy)")

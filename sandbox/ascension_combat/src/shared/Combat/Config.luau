@@ -57,7 +57,7 @@ Config.ULT_PER_DAMAGE = 0.05 -- ult % per point dealt (about one ult per 45 s of
 Config.ULT_PER_HEAL = 0.06
 Config.ULT_PER_BLOCKED = 0.08
 Config.ALLY_HEAL_FRACTION = 0.12 -- Healer: hits heal the lowest ally (GDD said 30%; the Sobek sim showed crews with a Healer could not lose)
-Config.SOLO_SHIELD_DAMAGE = 1.4 -- Shield alone: all its damage (bash, charge, reflects) x this, so a solo Shield isn't a 6.5-minute fight (vault: The Four Roles)
+Config.SOLO_SHIELD_DAMAGE = 1.25 -- Shield alone: all its damage (bash, charge, reflects) x this, so a solo Shield isn't a 6.5-minute fight (vault: The Four Roles)
 Config.SOLO_HEAL_FRACTION = 0.05 -- Healer alone heals self (GDD said 100%: a solo Healer who never dodged still beat Sobek every time; 0.1 still won 83% of first tries in the gear sim)
 
 -- Lock-on --------------------------------------------------------------------------
