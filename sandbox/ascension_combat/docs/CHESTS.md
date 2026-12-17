@@ -32,7 +32,7 @@ seals, one broken per hit. Power gear inside (Jason, 15 Dec), so **earned only**
    seal with the right odds. Nothing is bolted onto hit 5.
 4. **Pity.** Legendary or better within 40 chests, Mythic within 150, counted across all
    chests. The odds card switches to the promised odds before you open it.
-5. **First chest.** A player's first chest ever is promised Epic or better (`FIRST_CHEST`).
+5. **First chest.** A player's first chest ever is always **Rare or Epic** (Jason, 17 Dec): `FIRST_CHEST` = rare is the floor and `FIRST_CHEST_MAX` = epic the ceiling, so gear doesn't carry a new player past the first gods. The item can be any weapon for their role or any armour, from any tower. A first Wayfarer shows Rare 75% / Epic 25% on its card; a first Gilded Rare 57.8% / Epic 42.2%. The cap doesn't touch chests that start at Epic or above.
 6. **Duplicates.** An item is `tower:kit:variant:rarity` (720). Legendary and Mythic never
    repeat while the pool has one you don't own. Common/Rare/Epic repeats pay 5/15/40 Shards
    (Legendary 120, Mythic 300 once a set is complete). Shard Shop prices unchanged (30 to 1,800).
@@ -88,7 +88,7 @@ New player journey (Egypt to 10 h, Japan to 25 h, Norse to 45 h, Rome): first Le
 
 ## Open calls (Jason's veto)
 
-- Per-hit chances, pity 40/150, first-chest Epic, Divine curse scaling.
+- Per-hit chances, pity 40/150, first-chest Rare to Epic, Divine curse scaling.
 - Gilded no longer has Commons (the old card had 15%) and costs 4,000 Marks (was 1,500).
 - Key chances and tower multipliers; one Cursed run in four is a guess.
 - Mythic pity counts chests, so a player who opens few chests waits longer in hours.

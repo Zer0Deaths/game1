@@ -97,9 +97,13 @@ ChestConfig.PITY = {
 	mythic = 150, -- a Mythic within 150 chests, see docs/CHESTS.md for the hours this means
 }
 
--- A player's very first chest is promised at least this, so the first reveal climbs and
--- the new player walks off with a real weapon. nil turns it off.
-ChestConfig.FIRST_CHEST = "epic" :: string?
+-- A player's very first chest is promised at least FIRST_CHEST and never goes past
+-- FIRST_CHEST_MAX (Jason, 17 Dec: "the first chest should be rare-epic"), so the first
+-- reveal climbs but gear doesn't carry a new player past learning the first gods. The item
+-- can be any weapon for the opener's role or any armour, from any tower. nil turns it off.
+-- The cap only applies to chests that start below it (Wayfarer, Gilded).
+ChestConfig.FIRST_CHEST = "rare" :: string?
+ChestConfig.FIRST_CHEST_MAX = "epic" :: string?
 
 -- DUPLICATES. An item is tower:kit:variant:rarity (720 in all).
 --  * Legendary and Mythic never repeat while you're missing any item of that rarity in the

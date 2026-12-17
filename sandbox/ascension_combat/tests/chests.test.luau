@@ -262,16 +262,32 @@ test("40th chest without a Legendary is promised one, and the card says so first
 	yes(saw > 50, "pity case barely exercised: " .. saw)
 end)
 
-test("a player's very first chest is promised at least Epic", function()
+test("a player's very first chest is Rare or Epic, any Mage weapon or any armour", function()
 	if not ChestConfig.FIRST_CHEST then
 		return
 	end
-	for _ = 1, 300 do
+	local seen, kinds = {}, {}
+	for _ = 1, 600 do
 		local d = newProfile({ Marks = 1000 })
 		local first = openAll(d, "Mage", "wayfarer")
 		yes(RANK[first.rarity] >= RANK[ChestConfig.FIRST_CHEST], "first chest " .. first.rarity)
+		yes(RANK[first.rarity] <= RANK[ChestConfig.FIRST_CHEST_MAX :: string], "first chest above the cap: " .. first.rarity)
 		yes(d.ChestsOpened == 1)
+		seen[first.rarity] = true
+		local kit = string.split(first.item, ":")[2]
+		yes(kit == "mage_staff" or kit == "armour", "first chest gave another role's weapon: " .. first.item)
+		kinds[kit] = true
 	end
+	yes(seen.rare and seen.epic, "first chest should land on both Rare and Epic")
+	yes(kinds.mage_staff and kinds.armour, "first chest should give weapons and armour")
+	-- the card shows the same range
+	local card = ChestService.cards(newProfile({ Marks = 1000 }))[1]
+	for _, o in card.odds do
+		yes(RANK[o.rarity] >= RANK.rare and RANK[o.rarity] <= RANK.epic, "card shows " .. o.rarity)
+	end
+	-- the second chest is back to normal odds
+	local d = newProfile({ Marks = 1000, ChestsOpened = 1 })
+	yes(#ChestService.cards(d)[1].odds >= 4, "cap must only apply to the first chest")
 end)
 
 test("10,000 players never go more than 40 chests without a Legendary or 150 without a Mythic", function()

@@ -64,17 +64,19 @@ local function raw(chest: Chest, curse: number?): { number }
 end
 
 -- Exact chance of each final rarity, { common = .., ..., mythic = .. }, summing to 1.
-function ChestOdds.final(chest: Chest, promise: string?, curse: number?): { [string]: number }
+-- `cap` (optional) is the highest rarity this chest may end at (the first-chest rule).
+function ChestOdds.final(chest: Chest, promise: string?, curse: number?, cap: string?): { [string]: number }
 	local v = raw(chest, curse)
 	local m = promiseRank(chest, promise)
+	local top = if cap then math.max(m, math.min(TOP, RANK[cap])) else TOP
 	local total = 0
-	for r = m, TOP do
+	for r = m, top do
 		total += v[r]
 	end
 	assert(total > 0, `{chest.id} can't reach {RARITIES[m]}`)
 	local out = {}
 	for r = 1, TOP do
-		out[RARITIES[r]] = if r >= m then v[r] / total else 0
+		out[RARITIES[r]] = if r >= m and r <= top then v[r] / total else 0
 	end
 	return out
 end
@@ -101,7 +103,26 @@ export type Hit = { rarity: string, up: boolean } -- the chest's rarity after th
 
 -- Draws all five hits. `rng` returns a number in [0, 1).
 -- Returns the hits in order and the final rarity.
-function ChestOdds.sequence(chest: Chest, rng: () -> number, promise: string?, curse: number?): ({ Hit }, string)
+-- `cap` (optional): redraw until the chest ends at or below it. Redrawing keeps the hits
+-- exactly as likely as any other run that ends in range, so a capped chest has no tell.
+function ChestOdds.sequence(chest: Chest, rng: () -> number, promise: string?, curse: number?, cap: string?): ({ Hit }, string)
+	if cap and RANK[cap] >= promiseRank(chest, promise) and RANK[cap] < TOP then
+		local hits, rarity
+		for _ = 1, 500 do
+			hits, rarity = ChestOdds.sequence(chest, rng, promise, curse)
+			if RANK[rarity] <= RANK[cap] then
+				return hits, rarity
+			end
+		end
+		-- practically unreachable: walk the last draw back down to the cap
+		for _, h in hits do
+			if RANK[h.rarity] > RANK[cap] then
+				h.rarity = cap
+				h.up = false
+			end
+		end
+		return hits, cap
+	end
 	local p = chances(chest, curse)
 	local m = promiseRank(chest, promise)
 	local reach = reachTable(p, m)
@@ -157,9 +178,9 @@ end
 
 -- What the shop shows on the chest card: final odds for THIS player (pity included) and
 -- the per-hit chances. `pity` is the player's counters, { legendary = n, mythic = n }.
-function ChestOdds.display(chest: Chest, curse: number?, pity: { [string]: number }?, extra: string?): Display
+function ChestOdds.display(chest: Chest, curse: number?, pity: { [string]: number }?, extra: string?, cap: string?): Display
 	local promise = ChestOdds.higher(if pity then ChestOdds.pityPromise(pity) else nil, extra)
-	local final = ChestOdds.final(chest, promise, curse)
+	local final = ChestOdds.final(chest, promise, curse, cap)
 	local odds = {}
 	for r = RANK[chest.start], TOP do
 		local rarity = RARITIES[r]

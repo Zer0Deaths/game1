@@ -41,6 +41,16 @@ function ChestService.pity(d: any): { [string]: number }
 	return { legendary = if type(d.Pity) == "number" then d.Pity else 0, mythic = 0 }
 end
 
+-- The highest rarity this player's next open of `chest` may give: FIRST_CHEST_MAX on their
+-- very first chest when the chest starts below it, otherwise nil (no cap).
+function ChestService.firstCap(d: any, chest: any): string?
+	local cap = ChestConfig.FIRST_CHEST_MAX
+	if (d.ChestsOpened or 0) ~= 0 or not cap or ChestConfig.RANK[chest.start] >= ChestConfig.RANK[cap] then
+		return nil
+	end
+	return cap
+end
+
 -- What the shop card shows for this player right now.
 function ChestService.cards(d: any): { any }
 	local pity = ChestService.pity(d)
@@ -48,7 +58,7 @@ function ChestService.cards(d: any): { any }
 	local out = {}
 	for _, chest in ChestConfig.chests do
 		local curse = if chest.id == "divine" and type(d.DivineCurses) == "table" then d.DivineCurses[1] else nil
-		local card = ChestOdds.display(chest, curse, pity, first) :: any
+		local card = ChestOdds.display(chest, curse, pity, first, ChestService.firstCap(d, chest)) :: any
 		card.sources = chest.sources
 		card.pity = {
 			legendary = ChestConfig.PITY.legendary - pity.legendary,
@@ -121,13 +131,14 @@ function ChestService.open(d: any, role: string?, chestId: string, pay: string?,
 	end
 	local pity = ChestService.pity(d)
 	local promise = ChestOdds.pityPromise(pity)
-	if (d.ChestsOpened or 0) == 0 and ChestConfig.FIRST_CHEST then
+	local isFirst = (d.ChestsOpened or 0) == 0
+	if isFirst and ChestConfig.FIRST_CHEST then
 		promise = ChestOdds.higher(promise, ChestConfig.FIRST_CHEST)
 	end
-	local hits, rarity = ChestOdds.sequence(chest, rng, promise, curse)
+	local hits, rarity = ChestOdds.sequence(chest, rng, promise, curse, ChestService.firstCap(d, chest))
 
 	local gear = if type(d.Inventory) == "table" and type(d.Inventory.gear) == "table" then d.Inventory.gear else {}
-	local item, duplicate = ChestLoot.pick(rarity, role, gear, rng)
+	local item, duplicate = ChestLoot.pick(rarity, role, gear, rng, isFirst and ChestConfig.FIRST_CHEST ~= nil)
 	local shards = if duplicate then ChestConfig.SHARDS_FOR_DUPLICATE[rarity] else 0
 
 	-- commit everything at once; saved tables are replaced, never edited in place
