@@ -446,7 +446,8 @@ end
 local N = if QUICK then 8 else 12
 print("SOBEK fight simulation (" .. N .. " fights per row; skill = share of telegraphs answered)\n")
 local CREWS_ONLY = table.find(process.args, "crews") ~= nil
-local crews = if CREWS_ONLY then { { "Warrior", "Healer" }, { "Warrior", "Healer", "Mage", "Shield" } } elseif QUICK then { { "Warrior" }, { "Warrior", "Healer", "Mage", "Shield" } }
+local SOLOS_ONLY = table.find(process.args, "solos") ~= nil -- `-- solos`: the four solo rows only
+local crews = if SOLOS_ONLY then { { "Warrior" }, { "Healer" }, { "Mage" }, { "Shield" } } elseif CREWS_ONLY then { { "Warrior", "Healer" }, { "Warrior", "Healer", "Mage", "Shield" } } elseif QUICK then { { "Warrior" }, { "Warrior", "Healer", "Mage", "Shield" } }
 	else { { "Warrior" }, { "Healer" }, { "Mage" }, { "Shield" }, { "Warrior", "Healer" }, { "Warrior", "Healer", "Mage" }, { "Warrior", "Healer", "Mage", "Shield" } }
 local results = {}
 for _, roles in crews do
@@ -471,6 +472,11 @@ for name, r in results do
 		-- KNOWN GAP: bot crews revive and focus perfectly, so they win most first tries.
 		-- Real crews are messier; confirm this in a Studio playtest before tuning further.
 		print("  info " .. name .. ": first-try wins " .. pct(r.chance[1]) .. " (bots; needs a real playtest)")
+	elseif name == "Shield" then
+		-- ACCEPTED 17 Dec: the solo Shield got +40% damage (vault "The Four Roles") so its fight
+		-- isn't 6.5 minutes; as the toughest role it now wins most first tries on Sobek. Jason,
+		-- 16 Dec: Sobek can be a really easy first boss. Gods past floor 30 get far more HP.
+		print("  info Shield: first-try wins " .. pct(r.chance[1]) .. " (toughest role; Sobek is meant to be easy)")
 	else
 		check(r.chance[1] <= 0.4, name .. ": a first try rarely wins (" .. pct(r.chance[1]) .. ")")
 	end

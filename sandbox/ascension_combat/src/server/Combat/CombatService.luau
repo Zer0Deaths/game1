@@ -602,6 +602,9 @@ function CombatService:damageFoe(e: any, foe: any, hit: any, run: any, origin: V
 	if foe.staggeredUntil > now then
 		amount *= Config.STAGGERED_DAMAGE_MULT
 	end
+	if e.role == "Shield" and #self:crew() == 1 then
+		amount *= Config.SOLO_SHIELD_DAMAGE
+	end
 	amount = math.floor(amount * (1 - foe.stats.armor) + 0.5)
 	if amount <= 0 then
 		return 0

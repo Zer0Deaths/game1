@@ -43,7 +43,7 @@ local function make(maxHp: number, power: number, armor: number): Stats
 end
 
 local BASE: { [string]: Stats } = {
-	Warrior = make(1000, 1.0, 0.15),
+	Warrior = make(1000, 1.1, 0.15), -- 1.0 -> 1.1: top one-target damage (vault: The Four Roles)
 	Mage = make(750, 1.0, 0.05), -- was 1.1: a solo Mage won half its first tries on Sobek (gear sim)
 	Shield = make(1300, 0.85, 0.3),
 	Healer = make(850, 0.9, 0.1),

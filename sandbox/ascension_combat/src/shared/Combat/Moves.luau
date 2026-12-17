@@ -76,7 +76,7 @@ local DEFS: { Move } = {
 
 	---------------------------------------------------------------- MAGE: the artillery
 	{ id = "M_Bolt", name = "Arcane Bolt", role = "Mage", button = "attack", duration = 0.34, cancelFrom = 0.16, snap = true, rankable = true, fx = "mage.bolt",
-		hits = { { at = 0.1, shape = { kind = "line", length = 60, width = 3 }, damage = 26, stagger = 3, projectile = 120, maxTargets = 1 } } },
+		hits = { { at = 0.1, shape = { kind = "line", length = 60, width = 3 }, damage = 23, stagger = 3, projectile = 120, maxTargets = 1 } } },
 	{ id = "M_Lance", name = "Lance", role = "Mage", button = "heavy", duration = 0.55, cancelFrom = 0.35, snap = true, rankable = true, fx = "mage.lance",
 		hits = { { at = 0.12, shape = { kind = "line", length = 45, width = 3 }, damage = 90, stagger = 18, heavy = true } } },
 	{ id = "M_Blink", name = "Blink", role = "Mage", button = "dodge", duration = 0.25, cancelFrom = 0.25, iframes = { 0, 0.3 }, rankable = true, fx = "mage.blink",
@@ -89,7 +89,7 @@ local DEFS: { Move } = {
 
 	---------------------------------------------------------------- SHIELD: the wall
 	{ id = "S_Bash", name = "Shield Bash", role = "Shield", button = "attack", duration = 0.46, cancelFrom = 0.28, snap = true, rankable = true, fx = "shield.bash",
-		hits = { { at = 0.17, shape = { kind = "arc", radius = 6, angle = 90 }, damage = 22, stagger = 10, knockback = 8 } } },
+		hits = { { at = 0.17, shape = { kind = "arc", radius = 6, angle = 90 }, damage = 26, stagger = 10, knockback = 8 } } },
 	{ id = "S_Charge", name = "Shoulder Charge", role = "Shield", button = "heavy", duration = 0.7, cancelFrom = 0.5, snap = true, rankable = true, fx = "shield.charge",
 		motion = { kind = "charge", distance = 12, at = 0, time = 0.4 },
 		hits = { { at = 0.35, shape = { kind = "arc", radius = 5, angle = 120 }, damage = 40, stagger = 20, knockback = 10, heavy = true } } },
@@ -102,11 +102,11 @@ local DEFS: { Move } = {
 
 	---------------------------------------------------------------- HEALER: the reaper who gives life
 	{ id = "H_Staff1", name = "Staff Strike", role = "Healer", button = "attack", duration = 0.36, cancelFrom = 0.2, snap = true, rankable = true, fx = "healer.strike",
-		hits = { { at = 0.13, shape = { kind = "arc", radius = 6, angle = 100 }, damage = 24, stagger = 5 } } },
+		hits = { { at = 0.13, shape = { kind = "arc", radius = 6, angle = 100 }, damage = 22, stagger = 5 } } },
 	{ id = "H_Staff2", name = "Staff Strike", role = "Healer", button = "attack", duration = 0.36, cancelFrom = 0.2, snap = true, rankable = true, fx = "healer.strike",
-		hits = { { at = 0.13, shape = { kind = "arc", radius = 6, angle = 100 }, damage = 24, stagger = 5 } } },
+		hits = { { at = 0.13, shape = { kind = "arc", radius = 6, angle = 100 }, damage = 22, stagger = 5 } } },
 	{ id = "H_Staff3", name = "Rising Strike", role = "Healer", button = "attack", duration = 0.5, cancelFrom = 0.3, snap = true, rankable = true, fx = "healer.strike_rise",
-		hits = { { at = 0.2, shape = { kind = "arc", radius = 6.5, angle = 140 }, damage = 34, stagger = 9 } } },
+		hits = { { at = 0.2, shape = { kind = "arc", radius = 6.5, angle = 140 }, damage = 32, stagger = 9 } } },
 	{ id = "H_Siphon", name = "Siphon", role = "Healer", button = "heavy", duration = 0.2, cancelFrom = 0.2, snap = true, rankable = true, fx = "healer.siphon",
 		special = "siphon", slow = 0.5, hits = {} }, -- a channel while held, up to 3 s
 	{ id = "H_Step", name = "Spirit Step", role = "Healer", button = "dodge", duration = 0.28, cancelFrom = 0.28, iframes = { 0, 0.32 }, rankable = true, fx = "healer.step",
