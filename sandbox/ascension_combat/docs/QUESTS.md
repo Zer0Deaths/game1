@@ -1,11 +1,15 @@
 ---
 title: Side quests (Omens, First Blood, Weekly Trial, Petitions)
-status: DRAFT for Jason, 17 Dec 2026. Code and tests built in the sandbox; not wired into the Convergence build
+status: approved by Jason 17 Dec 01:04. Code and tests built in the sandbox; not wired into the Convergence build
 date: 2026-12-17
 tags: [ascension, progression, quests, retention]
 ---
 
 # Side quests: why you come back between climbs
+
+> **Approved 17 Dec 2026 (01:04).** Defaults kept: 00:00 UTC reset, a full Gilded key for First Blood, the Trial as an opt-in rule on a floor-1 climb, Petition titles and engravings never sold. Astra: build from **For Astra** at the bottom.
+
+![[Side_Quests_board.png]]
 
 Roadmap item 9. Builds on [[Floor Rewards]], [[Reward Chests]], [[Levelling and Auras]], [[Every Run Starts at Floor 1]], [[Save System]], [[Hub and Matchmaking]] and the vault's [[Progression and Return Loops]] (timed restocks yes, punishing absence no).
 
@@ -106,7 +110,7 @@ Hours to level 50 barely move (dailies are capped). A 1 h/day player gets about 
 
 ## For Astra (wiring into the Convergence build)
 
-The code is in `~/Desktop/Ascension/30_Side_Quests/code`. The server decides everything. The client only shows what it's sent. Don't write your own quest logic.
+The code is in `~/Desktop/Ascension/31_Side_Quests/code`. The server decides everything. The client only shows what it's sent. Don't write your own quest logic.
 
 1. **Copy the modules.** `Quests/QuestConfig, QuestClock, Trials, Petitions` into ReplicatedStorage as a `Quests` folder. `Quests/QuestBoard, QuestService` into ServerScriptService as a `Quests` folder.
 2. **Create one service** in `init.server.luau` after saves load: `QuestService.new({ now = os.time, rng = function() return draw:NextNumber() end, data = function(p) return profiles[p] and profiles[p].data end, userId = function(p) return p.UserId end, giveXp = <your XP path in reward(), so level-up Marks and keys still fire>, relic = <grant a missing <Role>Relic of that god, return true>, commit = <SaveService commit>, notify = function(p, k, t) Signal:FireClient(p, "quests", k, t) end })`. Call `quests:view(p)` on join and send it.
