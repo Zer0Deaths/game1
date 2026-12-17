@@ -102,6 +102,8 @@ local function payment(d: any, chest: ChestConfig.Chest, pay: string?): (any?, s
 	return nil, "Choose a valid payment."
 end
 
+local draw: (d: any, role: string?, chest: ChestConfig.Chest, cost: any?, rng: () -> number) -> Result
+
 -- `rng` returns [0, 1); on Roblox pass `function() return random:NextNumber() end`.
 function ChestService.open(d: any, role: string?, chestId: string, pay: string?, rng: () -> number): Result
 	if d.ChestReveal then
@@ -124,7 +126,24 @@ function ChestService.open(d: any, role: string?, chestId: string, pay: string?,
 	if not cost then
 		return reject(why or "Choose a valid payment.")
 	end
+	return draw(d, role, chest, cost, rng)
+end
 
+-- A free chest the server gives (the First Ascent tutorial's prologue chest). Never call it
+-- from a client request: the caller guards that it happens once (Tutorial.chest).
+function ChestService.grant(d: any, role: string?, chestId: string, rng: () -> number): Result
+	if d.ChestReveal then
+		return reject("Finish opening your last chest first.")
+	end
+	local chest = ChestConfig.chest(chestId)
+	if not chest then
+		return reject("Unknown chest.")
+	end
+	return draw(d, role, chest, nil, rng)
+end
+
+-- Draws all hits and the item, banks the item and starts the reveal. `cost` nil = free.
+draw = function(d: any, role: string?, chest: ChestConfig.Chest, cost: any?, rng: () -> number): Result
 	local curse = nil
 	if chest.id == "divine" and type(d.DivineCurses) == "table" and #d.DivineCurses > 0 then
 		curse = d.DivineCurses[1]
@@ -149,8 +168,10 @@ function ChestService.open(d: any, role: string?, chestId: string, pay: string?,
 	inventory.gear = table.clone(gear)
 	inventory.gear[item] = 1
 	d.Inventory = inventory
-	d[cost.field] -= cost.amount
-	if cost.field == "DivineChests" and type(d.DivineCurses) == "table" and #d.DivineCurses > 0 then
+	if cost then
+		d[cost.field] -= cost.amount
+	end
+	if cost and cost.field == "DivineChests" and type(d.DivineCurses) == "table" and #d.DivineCurses > 0 then
 		local curses = table.clone(d.DivineCurses)
 		table.remove(curses, 1)
 		d.DivineCurses = curses

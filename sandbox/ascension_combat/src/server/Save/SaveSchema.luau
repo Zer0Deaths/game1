@@ -31,6 +31,29 @@ SaveSchema.COUNTERS = {
 	"Warrior", "Mage", "Healer", "Shield",
 }
 
+-- step 0..10 of the prologue; chest = the free prologue chest was granted (never twice);
+-- firstRun = the in-run hints are on (cleared after the first run ends); hints = id -> times
+-- shown; guided = lobby guides already shown (web, loadout, climb).
+function SaveSchema.freshTutorial(): { [string]: any }
+	return { v = 1, step = 0, done = false, skipped = false, chest = false, item = "", firstRun = false, hints = {}, guided = {} }
+end
+
+-- Played before the tutorial shipped: any XP, a chest, a floor or a god.
+function SaveSchema.isVeteran(d: { [string]: any }): boolean
+	for _, role in SaveSchema.ROLES do
+		if type(d[role]) == "number" and d[role] > 0 then
+			return true
+		end
+	end
+	for _, k in { "ChestsOpened", "Best", "Gate", "Wins" } do
+		if type(d[k]) == "number" and d[k] > 0 then
+			return true
+		end
+	end
+	local inv = d.Inventory
+	return type(inv) == "table" and type(inv.gear) == "table" and next(inv.gear) ~= nil
+end
+
 local function defaults(): { [string]: any }
 	local d: { [string]: any } = {
 		-- wallet (earned only: Robux never buys any of these)
@@ -59,6 +82,9 @@ local function defaults(): { [string]: any }
 		-- looks (Robux buys looks only)
 		Tint = 0,
 		Cosmetics = { owned = {}, equipped = {} },
+		-- First Ascent tutorial (vault: First Ascent Tutorial). A save made before the
+		-- tutorial existed gets it marked done in sanitize(), so veterans never see it.
+		Tutorial = SaveSchema.freshTutorial(),
 		-- meta
 		Created = 0,
 		LastSeen = 0,
@@ -121,6 +147,8 @@ end
 -- Never removes a field it doesn't know.
 function SaveSchema.sanitize(raw: any): { [string]: any }
 	local d: { [string]: any } = if type(raw) == "table" then plain(raw, 0) else {}
+	local hadTutorial = type(d.Tutorial) == "table"
+	local veteran = not hadTutorial and SaveSchema.isVeteran(d)
 	local base = defaults()
 	for k, v in base do
 		if d[k] == nil or type(d[k]) ~= type(v) then
@@ -179,6 +207,8 @@ function SaveSchema.sanitize(raw: any): { [string]: any }
 		return type(v) == "number"
 	end)
 
+	d.Tutorial = SaveSchema.sanitizeTutorial(d.Tutorial, veteran)
+
 	local r = d.ChestReveal
 	if r ~= nil then
 		-- a reveal that can't be finished is dropped: its item is already in the Bag
@@ -190,6 +220,30 @@ function SaveSchema.sanitize(raw: any): { [string]: any }
 		end
 	end
 	return d
+end
+
+function SaveSchema.sanitizeTutorial(t: any, veteran: boolean): { [string]: any }
+	local out = SaveSchema.freshTutorial()
+	if veteran then
+		out.step, out.done, out.chest = 10, true, true
+		out.guided = { web = true, loadout = true, climb = true }
+		return out
+	end
+	if type(t) ~= "table" then
+		return out
+	end
+	out.step = math.clamp(count(t.step) or 0, 0, 10)
+	for _, k in { "done", "skipped", "chest", "firstRun" } do
+		out[k] = t[k] == true
+	end
+	out.item = if type(t.item) == "string" and #t.item <= 128 then t.item else ""
+	out.hints = strings(t.hints, function(v)
+		return type(v) == "number" and v >= 0 and v <= 99
+	end)
+	out.guided = strings(t.guided, function(v)
+		return v == true
+	end)
+	return out
 end
 
 -- MIGRATIONS[n] turns a version n-1 table into version n. Each runs once per player, in

@@ -95,7 +95,16 @@ local function requireNode(n)
 	assert(src, "harness: no file " .. file)
 	-- the parent node of a module file is its directory
 	local dir = string.match(file, "^(.*)/[^/]+$")
-	local parent = node(dir, nil)
+	-- parents go up to the mounted folder (script.Parent.Parent works like in Studio)
+	local function up(d: string): any
+		local above = string.match(d, "^(.*)/[^/]+$")
+		local mounted = false
+		for _, m in MOUNTS do
+			mounted = mounted or d == m
+		end
+		return node(d, if mounted or not above then nil else up(above))
+	end
+	local parent = up(dir)
 	local selfNode = node(path, parent)
 	local env = setmetatable({
 		script = selfNode,
