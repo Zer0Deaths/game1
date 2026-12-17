@@ -262,7 +262,7 @@ test("40th chest without a Legendary is promised one, and the card says so first
 	yes(saw > 50, "pity case barely exercised: " .. saw)
 end)
 
-test("a player's very first chest is Rare or Epic, any Mage weapon or any armour", function()
+test("a player's very first chest is Rare or Epic, any weapon or armour", function()
 	if not ChestConfig.FIRST_CHEST then
 		return
 	end
@@ -275,11 +275,10 @@ test("a player's very first chest is Rare or Epic, any Mage weapon or any armour
 		yes(d.ChestsOpened == 1)
 		seen[first.rarity] = true
 		local kit = string.split(first.item, ":")[2]
-		yes(kit == "mage_staff" or kit == "armour", "first chest gave another role's weapon: " .. first.item)
 		kinds[kit] = true
 	end
 	yes(seen.rare and seen.epic, "first chest should land on both Rare and Epic")
-	yes(kinds.mage_staff and kinds.armour, "first chest should give weapons and armour")
+	yes(kinds.mage_staff and kinds.sword and kinds.shield and kinds.healer_staff and kinds.armour, "first chest should range over every weapon kit and armour")
 	-- the card shows the same range
 	local card = ChestService.cards(newProfile({ Marks = 1000 }))[1]
 	for _, o in card.odds do

@@ -138,7 +138,10 @@ function ChestService.open(d: any, role: string?, chestId: string, pay: string?,
 	local hits, rarity = ChestOdds.sequence(chest, rng, promise, curse, ChestService.firstCap(d, chest))
 
 	local gear = if type(d.Inventory) == "table" and type(d.Inventory.gear) == "table" then d.Inventory.gear else {}
-	local item, duplicate = ChestLoot.pick(rarity, role, gear, rng, isFirst and ChestConfig.FIRST_CHEST ~= nil)
+	-- the first chest can be any weapon (any role) or any armour; the reveal card offers a role
+	-- switch when the weapon is for another role (First Ascent Tutorial)
+	local firstAny = isFirst and ChestConfig.FIRST_CHEST ~= nil
+	local item, duplicate = ChestLoot.pick(rarity, if firstAny then nil else role, gear, rng)
 	local shards = if duplicate then ChestConfig.SHARDS_FOR_DUPLICATE[rarity] else 0
 
 	-- commit everything at once; saved tables are replaced, never edited in place

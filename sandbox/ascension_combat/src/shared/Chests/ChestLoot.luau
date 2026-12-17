@@ -70,9 +70,8 @@ end
 
 -- Picks the item. `owned` is the player's gear set (id -> 1).
 -- Returns the id and whether the player already owned it.
--- `ownRole` forces the pool to the opener's weapons and all armour (the first chest).
-function ChestLoot.pick(rarity: string, role: string?, owned: { [string]: any }, rng: () -> number, ownRole: boolean?): (string, boolean)
-	local useRole = role ~= nil and (ownRole == true or rng() < ChestConfig.ROLE_BIAS)
+function ChestLoot.pick(rarity: string, role: string?, owned: { [string]: any }, rng: () -> number): (string, boolean)
+	local useRole = role ~= nil and rng() < ChestConfig.ROLE_BIAS
 	local pool: { Base } = {}
 	for _, b in BASES do
 		if not useRole or forRole(b, role) then

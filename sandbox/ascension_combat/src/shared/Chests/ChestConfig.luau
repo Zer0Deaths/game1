@@ -100,7 +100,7 @@ ChestConfig.PITY = {
 -- A player's very first chest is promised at least FIRST_CHEST and never goes past
 -- FIRST_CHEST_MAX (Jason, 17 Dec: "the first chest should be rare-epic"), so the first
 -- reveal climbs but gear doesn't carry a new player past learning the first gods. The item
--- can be any weapon for the opener's role or any armour, from any tower. nil turns it off.
+-- can be any weapon (any role's) or any armour, from any tower. nil turns it off.
 -- The cap only applies to chests that start below it (Wayfarer, Gilded).
 ChestConfig.FIRST_CHEST = "rare" :: string?
 ChestConfig.FIRST_CHEST_MAX = "epic" :: string?

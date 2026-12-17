@@ -32,7 +32,7 @@ seals, one broken per hit. Power gear inside (Jason, 15 Dec), so **earned only**
    seal with the right odds. Nothing is bolted onto hit 5.
 4. **Pity.** Legendary or better within 40 chests, Mythic within 150, counted across all
    chests. The odds card switches to the promised odds before you open it.
-5. **First chest.** A player's first chest ever is always **Rare or Epic** (Jason, 17 Dec): `FIRST_CHEST` = rare is the floor and `FIRST_CHEST_MAX` = epic the ceiling, so gear doesn't carry a new player past the first gods. The item can be any weapon for their role or any armour, from any tower. A first Wayfarer shows Rare 75% / Epic 25% on its card; a first Gilded Rare 57.8% / Epic 42.2%. The cap doesn't touch chests that start at Epic or above.
+5. **First chest.** A player's first chest ever is always **Rare or Epic** (Jason, 17 Dec): `FIRST_CHEST` = rare is the floor and `FIRST_CHEST_MAX` = epic the ceiling, so gear doesn't carry a new player past the first gods. The item can be any weapon (any role's) or any armour, from any tower; the reveal card offers a role switch if it's another role's weapon. A first Wayfarer shows Rare 75% / Epic 25% on its card; a first Gilded Rare 57.8% / Epic 42.2%. The cap doesn't touch chests that start at Epic or above.
 6. **Duplicates.** An item is `tower:kit:variant:rarity` (720). Legendary and Mythic never
    repeat while the pool has one you don't own. Common/Rare/Epic repeats pay 5/15/40 Shards
    (Legendary 120, Mythic 300 once a set is complete). Shard Shop prices unchanged (30 to 1,800).
