@@ -34,7 +34,8 @@ It's a separate place. It doesn't touch SHIFT, the Glyph Orb sandbox (PR 65), th
 | `src/client/Combat/Controls.luau` | Touch buttons, keyboard and gamepad |
 | `src/client/Combat/Shapes.luau` | Draws hitbox shapes on the floor |
 | `src/server/Save/` | **Save system** (roadmap item 7): session-locked DataStore saves, migrations, receipts. See `docs/SAVE.md` |
-| `tests/` | Lune harness and rule tests (`save.test.luau`: 34 save tests on a fake DataStore) |
+| `src/server/Hub/` | **Hub and matchmaking** (roadmap item 6): private run servers, cross-server Quick Play, rejoin, crew return. See `docs/HUB.md` |
+| `tests/` | Lune harness and rule tests (`save.test.luau`: 34 save tests on a fake DataStore; `hub.test.luau`: 36 hub/matchmaking tests on a fake MemoryStore) |
 
 ## Commands
 
