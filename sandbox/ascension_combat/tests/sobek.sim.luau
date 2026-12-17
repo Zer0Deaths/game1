@@ -19,6 +19,18 @@ local V = H.Vector3.new
 local Moves = H.shared("Moves")
 local Hitbox = H.shared("Hitbox")
 local Sobek = H.shared("Bosses/Sobek")
+-- DEEP_HP / DEEP_DMG (armour set B check, 17 Dec): stand Sobek in for a deep-floor god by
+-- multiplying his health and damage, so defensive and offensive gear can be compared.
+if process.env.DEEP_HP or process.env.DEEP_DMG then
+	local hpK, dmgK = tonumber(process.env.DEEP_HP) or 1, tonumber(process.env.DEEP_DMG) or 1
+	Sobek.BASE_HP *= hpK
+	local scaleFor = Sobek.scaleFor
+	Sobek.scaleFor = function(n)
+		local sc = table.clone(scaleFor(n))
+		sc.power *= dmgK
+		return sc
+	end
+end
 local Brain = H.server("Bosses/SobekBrain")
 local CombatService = H.server("CombatService")
 
@@ -338,12 +350,23 @@ if table.find(process.args, "gear") then
 		Mage = { focus = "japan:mage_staff:magatama", flow = "japan:mage_staff:kitsune", wide = "japan:mage_staff:lantern" },
 		Healer = { mender = "egypt:healer_staff:ankh", reaper = "egypt:healer_staff:isis", chanter = "egypt:healer_staff:sistrum" },
 	}
+	-- ARMOUR=b wears each role's home set B (Wolfskin, Myrmidon, Onmyoji, Jackal); ARMOUR=a (default) set A.
+	-- ARMOUR_TOWER=norse etc. forces one tower's armour for every role.
+	local SET_B = { norse = "wolfskin", greek = "myrmidon", japan = "onmyoji", egypt = "jackal" }
+	local function ARMOUR(role)
+		local t = process.env.ARMOUR_TOWER or HOME[role]
+		return if process.env.ARMOUR == "b" then SET_B[t] else "base"
+	end
 	local LADDER = { Warrior = "heavy", Shield = "striker", Mage = "focus", Healer = "mender" }
 	local function kit(role, typeId, rarity)
 		if not rarity then
 			return nil
 		end
-		return { weapon = MODEL[role][typeId] .. ":" .. rarity, armour = HOME[role] .. ":armour:base:" .. rarity }
+		local own = process.env["ARMOUR_" .. role] -- e.g. ARMOUR_Healer=egypt:jackal
+		if own then
+			return { weapon = MODEL[role][typeId] .. ":" .. rarity, armour = string.gsub(own, ":", ":armour:") .. ":" .. rarity }
+		end
+		return { weapon = MODEL[role][typeId] .. ":" .. rarity, armour = (process.env.ARMOUR_TOWER or HOME[role]) .. ":armour:" .. ARMOUR(role) .. ":" .. rarity }
 	end
 	local ONLY = process.args[table.find(process.args, "gear") :: number + 1]
 	if ONLY == "probe" then
@@ -354,6 +377,18 @@ if table.find(process.args, "gear") then
 		local lo = { kit(role, typeId, if rarity == "none" then nil else rarity) }
 		local p, t = rate({ role }, skill, n, lo)
 		print(string.format("%s %s %s skill %.2f: win %s, fight %.2f min", role, typeId, rarity, skill, pct(p), t / 60))
+		return
+	end
+	if ONLY == "crew" then
+		local i = table.find(process.args, "crew") :: number
+		local rarity, skill, n = process.args[i + 1], tonumber(process.args[i + 2]) or 0.6, tonumber(process.args[i + 3]) or 24
+		local roles = { "Warrior", "Healer", "Mage", "Shield" }
+		local lo = {}
+		for k, role in roles do
+			lo[k] = kit(role, LADDER[role], rarity)
+		end
+		local p, t = rate(roles, skill, n, lo)
+		print(string.format("crew %s skill %.2f: win %s, fight %.2f min", rarity, skill, pct(p), t / 60))
 		return
 	end
 	if ONLY ~= "types" then

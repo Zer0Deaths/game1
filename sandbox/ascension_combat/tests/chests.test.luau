@@ -417,7 +417,7 @@ end)
 print("items and duplicates")
 
 test("every item a chest can give exists in the gear kit and has GearStats", function()
-	yes(#ChestLoot.BASES == 144, "bases " .. #ChestLoot.BASES)
+	yes(#ChestLoot.BASES == 148, "bases " .. #ChestLoot.BASES) -- 144 + armour set B (17 Dec)
 	for _, b in ChestLoot.BASES do
 		yes(GearStats.typeOf(b.tower, b.kit, b.variant) ~= nil, ChestLoot.id(b, "common"))
 		for _, rarity in ChestConfig.RARITIES do
@@ -427,12 +427,14 @@ test("every item a chest can give exists in the gear kit and has GearStats", fun
 	end
 	local card = ChestLoot.describe("egypt:sword:khopesh-wings-lotus:mythic")
 	yes(card and card.name == "Duelist Sword" and #card.lines > 0)
+	local b = ChestLoot.describe("egypt:armour:jackal:epic")
+	yes(b and #b.lines > 0, "set B armour card")
 end)
 
 test("Legendary and Mythic never repeat while the pool has one you don't own", function()
 	local owned = {}
 	local count = 0
-	for _ = 1, 144 do
+	for _ = 1, #ChestLoot.BASES do
 		local id, dup = ChestLoot.pick("legendary", nil, owned, rng)
 		yes(not dup, "repeat Legendary after " .. count)
 		owned[id] = 1

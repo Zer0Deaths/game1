@@ -40,7 +40,7 @@ local function worth(typeId: string, rarity: string): number
 	return v
 end
 
-test("all 720 items have a type and give stats to their role", function()
+test("all 740 items have a type and give stats to their role", function()
 	local n = 0
 	for tower, t in GearManifest.towers do
 		for kit, k in t.kits do
@@ -58,7 +58,7 @@ test("all 720 items have a type and give stats to their role", function()
 			end
 		end
 	end
-	yes(n == 720, "expected 720 items, got " .. n)
+	yes(n == 740, "expected 740 items (720 + armour set B), got " .. n)
 end)
 
 test("every tower has every weapon type for every role (no type is locked to a mythology)", function()
@@ -141,6 +141,28 @@ test("full Mythic kit roughly doubles a role's main stats (vs full Common, 16 De
 			top = math.max(top, r)
 		end
 		yes(top >= 1.7, `{role}: Mythic's best stat is only x{top} over Common`)
+	end
+end)
+
+test("armour set B: one per tower, home-role lean, and no Mythic kit runs away (17 Dec)", function()
+	local SET_B = { norse = "wolfskin", greek = "myrmidon", japan = "onmyoji", egypt = "jackal" }
+	for tower, vid in SET_B do
+		yes(GearManifest.towers[tower].kits.armour.variants[vid] ~= nil, tower .. " has no " .. vid)
+		yes(GearStats.typeOf(tower, "armour", vid) == vid, vid .. " type")
+		yes(GearStats.typeOf(tower, "armour", "base") == tower .. "_armour", tower .. " set A keeps its type")
+	end
+	yes(GearStats.typeOf("norse", "armour", "jackal") == "jackal", "a set's type follows the set, not the tower")
+	-- weapon + set B at Mythic vs the same at Common: a home-role lean stacks a little past set A's x2.6 line (Mender + Jackal Healing is x3.05)
+	for role, kit in { Warrior = "norse:sword:bearded-bar-lobed", Mage = "japan:mage_staff:magatama", Shield = "greek:shield:pelte-bolt", Healer = "egypt:healer_staff:ankh" } do
+		for tower, vid in SET_B do
+			local c = Stats.compute(role, 1, { weapon = kit .. ":common", armour = `{tower}:armour:{vid}:common` })
+			local m = Stats.compute(role, 1, { weapon = kit .. ":mythic", armour = `{tower}:armour:{vid}:mythic` })
+			for _, stat in { "power", "maxHp", "healPower", "speed" } do
+				local r = (m :: any)[stat] / (c :: any)[stat]
+				yes(r <= 3.1, `{role} in {vid} {stat} x{r}`)
+			end
+			yes(m.maxHp >= c.maxHp, `{role} in {vid}: Mythic must not have less health than Common`)
+		end
 	end
 end)
 

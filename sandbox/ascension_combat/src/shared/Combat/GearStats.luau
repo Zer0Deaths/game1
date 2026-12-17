@@ -103,6 +103,17 @@ local TYPES: { [string]: TypeDef } = {
 		gain = { maxHp = 0.02, haste = 0.03 } },
 	egypt_armour = { name = "Pharaoh", kit = "armour", blurb = "Charges your ultimate faster.",
 		gain = { maxHp = 0.02, ultCharge = 0.04 } },
+
+	-- Armour set B (roadmap item 13, 17 Dec): one more set per tower, each leaning to
+	-- the tower's home role. Any role can wear them. Set A soaks; set B specialises.
+	wolfskin = { name = "Wolfskin", kit = "armour", blurb = "Hit harder and faster, with less health. The solo damage pick.",
+		gain = { power = 0.012, speed = 0.008 }, cost = { maxHp = -0.025 } },
+	myrmidon = { name = "Myrmidon", kit = "armour", blurb = "Shields reflect more and cover allies further. Takes less damage.",
+		gain = { armor = 0.01, maxHp = 0.01, reflect = 0.1, cover = 0.05 } },
+	onmyoji = { name = "Onmyoji", kit = "armour", blurb = "More damage, shorter cooldowns, bigger spells. Less health.",
+		gain = { power = 0.015, haste = 0.012, reach = 0.02 }, cost = { maxHp = -0.03 } },
+	jackal = { name = "Jackal Priest", kit = "armour", blurb = "Stronger heals and a faster ultimate. The crew Healer's pick.",
+		gain = { healPower = 0.025, ultCharge = 0.03, maxHp = 0.015 } },
 }
 GearStats.TYPES = TYPES
 
@@ -141,8 +152,10 @@ GearStats.BY_PART = BY_PART
 -- The type id of a (tower, kit, variant), or nil if the model isn't known.
 function GearStats.typeOf(tower: string, kit: string, variant: string): string?
 	if kit == "armour" then
-		local id = tower .. "_armour"
-		return if TYPES[id] then id else nil
+		-- set A is the variant "base" (one type per tower); set B's variant id is its type
+		local id = if variant == "base" then tower .. "_armour" else variant
+		local t = TYPES[id]
+		return if t and t.kit == "armour" then id else nil
 	end
 	local map = BY_PART[kit]
 	if not map then
