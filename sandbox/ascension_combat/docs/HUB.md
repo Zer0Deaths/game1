@@ -26,7 +26,7 @@ The current build runs **one fight per server**. `deploy()` refuses with "Anothe
 5. **Safety.** The server decides everything. The ticket lives in MemoryStore, never in TeleportData (clients can read and edit that). If MemoryStore or teleports fail, nobody moves, and teleports retry at 2, 4 and 8 s. If a lobby server crashes mid-search, its queue entries are ignored after 20 s, so nobody waits on a ghost.
 6. **Studio.** TeleportService doesn't work in Studio, so `launchCrew` calls `onLocalLaunch`, which is today's same-server `deploy()`. Studio testing keeps working exactly as now.
 
-## Files (Desktop `27_Hub_and_Matchmaking`, repo `sandbox/ascension_combat/src/server/Hub/`)
+## Files (Desktop `29_Hub_and_Matchmaking`, repo `sandbox/ascension_combat/src/server/Hub/`)
 | File | Job |
 |---|---|
 | `HubConfig.luau` | Every number above (timers, launch rules, open towers) |
